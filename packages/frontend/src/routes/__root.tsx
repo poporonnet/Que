@@ -1,6 +1,13 @@
+import {
+  ColorSchemeScript,
+  MantineProvider,
+  mantineHtmlProps,
+} from "@mantine/core";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+
+import mantineCss from "@mantine/core/styles.css?url";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -16,24 +23,25 @@ export const Route = createRootRoute({
         title: "TanStack Start Starter",
       },
     ],
-    // links: [
-    //   {
-    //     rel: 'stylesheet',
-    //     href: appCss,
-    //   },
-    // ],
+    links: [
+      {
+        rel: "stylesheet",
+        href: mantineCss,
+      },
+    ],
   }),
   shellComponent: RootDocument,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="ja" {...mantineHtmlProps}>
       <head>
         <HeadContent />
+        <ColorSchemeScript />
       </head>
       <body>
-        {children}
+        <MantineProvider>{children}</MantineProvider>
         <TanStackDevtools
           config={{
             position: "bottom-right",
