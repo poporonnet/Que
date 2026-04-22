@@ -10,8 +10,6 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "format": "biome format",
-    "lint": "biome lint",
     "check": "biome check"
   },
   "dependencies": {
