@@ -12,7 +12,8 @@
     "test": "vitest run",
     "check": "biome check",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "ci": "tsc && biome ci"
   },
   "dependencies": {
     "@mantine/core": "^9.1.0",
