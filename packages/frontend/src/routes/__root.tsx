@@ -2,8 +2,6 @@ import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
-import appCss from '../styles.css?url'
-
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -18,12 +16,12 @@ export const Route = createRootRoute({
         title: 'TanStack Start Starter',
       },
     ],
-    links: [
-      {
-        rel: 'stylesheet',
-        href: appCss,
-      },
-    ],
+    // links: [
+    //   {
+    //     rel: 'stylesheet',
+    //     href: appCss,
+    //   },
+    // ],
   }),
   shellComponent: RootDocument,
 })
