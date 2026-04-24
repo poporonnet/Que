@@ -6,6 +6,7 @@ import {
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { theme } from "#/theme";
 
 import mantineCss from "@mantine/core/styles.css?url";
 
@@ -41,7 +42,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <ColorSchemeScript />
       </head>
       <body>
-        <MantineProvider>{children}</MantineProvider>
+        <MantineProvider theme={theme}>{children}</MantineProvider>
         <TanStackDevtools
           config={{
             position: "bottom-right",
