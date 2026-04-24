@@ -1,0 +1,43 @@
+import { ColorSchemeScript, MantineProvider } from "@mantine/core";
+import type { Preview } from "@storybook/react-vite";
+import { theme } from "#/theme";
+import "@mantine/core/styles.css";
+
+const preview: Preview = {
+  parameters: {
+    controls: {
+      matchers: {
+        color: /(background|color)$/i,
+        date: /Date$/i,
+      },
+    },
+    backgrounds: { disable: true },
+  },
+  decorators: [
+    (Story, context) => {
+      const scheme = (context.globals.theme || "light") as "light" | "dark";
+      return (
+        <MantineProvider theme={theme} forceColorScheme={scheme}>
+          <ColorSchemeScript />
+          <Story />
+        </MantineProvider>
+      );
+    },
+  ],
+  globalTypes: {
+    theme: {
+      name: "Theme",
+      description: "Mantine color scheme",
+      defaultValue: "light",
+      toolbar: {
+        icon: "mirror",
+        items: [
+          { value: "light", title: "Light" },
+          { value: "dark", title: "Dark" },
+        ],
+      },
+    },
+  },
+};
+
+export default preview;
