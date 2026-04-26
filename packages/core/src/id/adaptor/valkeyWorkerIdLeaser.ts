@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { TimeUnit, type GlideClient } from "@valkey/valkey-glide";
+import { type GlideClient, TimeUnit } from "@valkey/valkey-glide";
 import type { WorkerIdLeaser } from "../model/workerIdLeaser.js";
 
 const KEY_PREFIX = "worker:lease:";
@@ -68,7 +68,9 @@ export class ValkeyWorkerIdLeaser implements WorkerIdLeaser {
         return;
       }
       await this.#client.expire(key, LEASE_TTL_SEC);
-      console.log(`[ValkeyWorkerIdLeaser] renewed lease for worker ID ${this.#workerId}`);
+      console.log(
+        `[ValkeyWorkerIdLeaser] renewed lease for worker ID ${this.#workerId}`,
+      );
     }, intervalMs);
     // Note: リース更新が残っていてもNode.jsプロセスが終了できるようにする
     this.#renewalTimer.unref();
