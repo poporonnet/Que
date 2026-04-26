@@ -12,6 +12,7 @@ const preview: Preview = {
       },
     },
     backgrounds: { disable: true },
+    layout: "centered",
   },
   decorators: [
     (Story, context) => {
