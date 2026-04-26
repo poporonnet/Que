@@ -12,6 +12,7 @@ const preview: Preview = {
       },
     },
     backgrounds: { disable: true },
+    layout: "centered",
   },
   decorators: [
     (Story, context) => {
@@ -38,6 +39,7 @@ const preview: Preview = {
       },
     },
   },
+  tags: ["autodocs"],
 };
 
 export default preview;
