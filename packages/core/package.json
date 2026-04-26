@@ -15,6 +15,7 @@
     "vitest": "4.1.4"
   },
   "dependencies": {
+    "@poporonnet/snowflakegen": "0.1.0",
     "@valkey/valkey-glide": "2.3.1"
   }
 }
