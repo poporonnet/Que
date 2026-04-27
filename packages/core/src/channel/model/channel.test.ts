@@ -51,7 +51,7 @@ describe("Channel.new", () => {
       { label: "記号を含む", name: "hello-world" },
     ];
     for (const { label, name } of validCases) {
-      it(`成功: ${label}`, () => {
+      it(`name が${label}でも生成できる`, () => {
         expect(Result.isOk(makeChannel({ name }))).toBe(true);
       });
     }
@@ -63,7 +63,7 @@ describe("Channel.new", () => {
       { label: "改行文字", name: "hello\nworld" },
     ];
     for (const { label, name } of invalidCases) {
-      it(`エラー: ${label}`, () => {
+      it(`name が${label}の場合はエラーになる`, () => {
         expect(Result.isErr(makeChannel({ name }))).toBe(true);
       });
     }
@@ -76,7 +76,7 @@ describe("Channel.new", () => {
       { label: "日本語", topic: "これはトピックです" },
     ];
     for (const { label, topic } of validCases) {
-      it(`成功: ${label}`, () => {
+      it(`topic が${label}でも生成できる`, () => {
         expect(Result.isOk(makeChannel({ topic }))).toBe(true);
       });
     }
@@ -86,7 +86,7 @@ describe("Channel.new", () => {
       { label: "制御文字", topic: "topic\x01" },
     ];
     for (const { label, topic } of invalidCases) {
-      it(`エラー: ${label}`, () => {
+      it(`topic が${label}の場合はエラーになる`, () => {
         expect(Result.isErr(makeChannel({ topic }))).toBe(true);
       });
     }
@@ -134,7 +134,7 @@ describe("updateName", () => {
     { label: "32文字", name: "b".repeat(32) },
   ];
   for (const { label, name } of validCases) {
-    it(`成功: ${label} → 名前が変わり nameChanged イベント発行`, () => {
+    it(`name が${label}の場合は名前が変わり nameChanged イベントが発行される`, () => {
       const ch = Result.unwrap(makeChannel());
       ch.pullEvents(); // new のイベントを捨てる
       const res = ch.updateName(ACTOR, name);
@@ -152,7 +152,7 @@ describe("updateName", () => {
     { label: "制御文字", name: "bad\x00name" },
   ];
   for (const { label, name } of invalidCases) {
-    it(`エラー: ${label} → 名前が変わらずイベントなし`, () => {
+    it(`name が${label}の場合はエラーになり名前が変わらずイベントも発行されない`, () => {
       const ch = Result.unwrap(makeChannel());
       const before = ch.getName();
       ch.pullEvents();
@@ -163,7 +163,7 @@ describe("updateName", () => {
     });
   }
 
-  it("イベントの before/after が正しい", () => {
+  it("nameChanged イベントの before/after に変更前後の名前が入る", () => {
     const ch = Result.unwrap(makeChannel({ name: "old" }));
     ch.pullEvents();
     ch.updateName(ACTOR, "new");
@@ -179,7 +179,7 @@ describe("updateTopic", () => {
     { label: "256文字", topic: "t".repeat(256) },
   ];
   for (const { label, topic } of validCases) {
-    it(`成功: ${label} → トピックが変わり topicChanged イベント発行`, () => {
+    it(`topic が${label}の場合はトピックが変わり topicChanged イベントが発行される`, () => {
       const ch = Result.unwrap(makeChannel());
       ch.pullEvents();
       const res = ch.updateTopic(ACTOR, topic);
@@ -196,7 +196,7 @@ describe("updateTopic", () => {
     { label: "制御文字", topic: "bad\x01topic" },
   ];
   for (const { label, topic } of invalidCases) {
-    it(`エラー: ${label} → トピックが変わらずイベントなし`, () => {
+    it(`topic が${label}の場合はエラーになりトピックが変わらずイベントも発行されない`, () => {
       const ch = Result.unwrap(makeChannel({ topic: "original" }));
       ch.pullEvents();
       const res = ch.updateTopic(ACTOR, topic);
@@ -206,7 +206,7 @@ describe("updateTopic", () => {
     });
   }
 
-  it("イベントの before/after が正しい", () => {
+  it("topicChanged イベントの before/after に変更前後のトピックが入る", () => {
     const ch = Result.unwrap(makeChannel({ topic: "before-topic" }));
     ch.pullEvents();
     ch.updateTopic(ACTOR, "after-topic");
@@ -217,7 +217,7 @@ describe("updateTopic", () => {
 });
 
 describe("archive", () => {
-  it("archive すると isArchived が true になり archived イベント発行", () => {
+  it("archive するとアーカイブ済みになり archived イベントが発行される", () => {
     const ch = Result.unwrap(makeChannel());
     ch.pullEvents();
     ch.archive(ACTOR);
@@ -238,7 +238,7 @@ describe("archive", () => {
 });
 
 describe("unarchive", () => {
-  it("unarchive すると isArchived が false になり unarchived イベント発行", () => {
+  it("unarchive するとアーカイブが解除され unarchived イベントが発行される", () => {
     const ch = Result.unwrap(makeChannel());
     ch.archive(ACTOR);
     ch.pullEvents();
@@ -259,7 +259,7 @@ describe("unarchive", () => {
 });
 
 describe("changeParent", () => {
-  it("別の親チャンネルに変更できる positionChanged イベントが発行される", () => {
+  it("別の親チャンネルに変更すると positionChanged イベントが発行される", () => {
     const ch = Result.unwrap(makeChannel());
     ch.pullEvents();
     ch.changeParent(ACTOR, Option.some(PARENT_ID));
@@ -269,14 +269,14 @@ describe("changeParent", () => {
     expect(events[0].eventName).toBe("channel.position.changed");
   });
 
-  it("Option.none() に変更するとトップレベルになる", () => {
+  it("親チャンネルなしに変更するとトップレベルになる", () => {
     const ch = Result.unwrap(makeChannel({ parentChannelId: validBase32 }));
     ch.pullEvents();
     ch.changeParent(ACTOR, Option.none());
     expect(Option.isNone(ch.getParentChannelId())).toBe(true);
   });
 
-  it("イベントの before/after が正しい (none のときは空文字)", () => {
+  it("positionChanged イベントの before/after に変更前後の親チャンネルIDが入る（親なしのときは空文字）", () => {
     const ch = Result.unwrap(makeChannel());
     ch.pullEvents();
     ch.changeParent(ACTOR, Option.some(PARENT_ID));
