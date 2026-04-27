@@ -1,7 +1,7 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
 import { describe, expect, it, vi } from "vitest";
-import type { ChannelID } from "./channel.js";
+import type { ChannelId } from "./channel.js";
 import { Channel } from "./channel.js";
 
 vi.mock("#/id/idGenerator.js", async () => {
@@ -38,7 +38,7 @@ function makeChannel(
     topic: overrides.topic ?? "話題",
     actor: ACTOR,
     parentChannelId:
-      overrides.parentChannelId as unknown as Option.Option<ChannelID>,
+      overrides.parentChannelId as unknown as Option.Option<ChannelId>,
   });
 }
 
@@ -109,7 +109,7 @@ describe("Channel.new", () => {
           name: "general",
           topic: "話題",
           actor: ACTOR,
-          parentChannelId: Option.some("not-base32!!" as unknown as ChannelID),
+          parentChannelId: Option.some("not-base32!!" as unknown as ChannelId),
         }),
       ),
     ).toBe(true);

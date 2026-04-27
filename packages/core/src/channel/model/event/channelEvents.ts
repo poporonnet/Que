@@ -1,3 +1,4 @@
+import type { Option } from "@mikuroxina/mini-fn";
 import type { ID } from "@poporonnet/snowflakegen";
 import { idGenerator } from "#/id/idGenerator.js";
 import type { DomainEvent, DomainEventNameOf } from "#/types/event.js";
@@ -80,7 +81,7 @@ export const channelEventFactory = {
 };
 
 export interface ChannelCreatedEvent
-  extends DomainEvent<ChannelId, "channel.created", string> {}
+  extends DomainEvent<ChannelId, "channel.created", Option.Option<string>> {}
 export interface ChannelNameChangedEvent
   extends DomainEvent<ChannelId, "channel.name.changed", string> {}
 export interface ChannelTopicChangedEvent

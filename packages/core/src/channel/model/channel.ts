@@ -45,7 +45,7 @@ export const createChannelArgsSchema = v.object({
   parentChannelId: v.optional(v.pipe(v.string(), v.regex(/^[A-Z2-7]+=*$/))),
 });
 
-export type ChannelId = Id<Channel>;
+export type ChannelId = ID<Channel>;
 
 export class Channel {
   #events: ChannelEvent[];
@@ -85,7 +85,7 @@ export class Channel {
       actor: args.actor,
       target: id,
       eventName: "channel.created",
-      changes: { before: "", after: args.name },
+      changes: { before: Option.none(), after: Option.some(args.name) },
     });
 
     return Result.ok(

@@ -4,7 +4,7 @@ import type { ID } from "@poporonnet/snowflakegen";
 type AccountId = ID<"AccountId">;
 
 // Note: 本来はDomainEventを入れるべきだが，DomainEventがジェネリックなのでとりあえずstringを入れておく
-export type EventId = Id<"EventId">;
+export type EventId = ID<"EventId">;
 
 /**
  * @description DomainEvent.eventNameのリテラル型を取得する型
