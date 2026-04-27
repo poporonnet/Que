@@ -25,6 +25,9 @@ export type CreateChannelArgs = Omit<
   actor: AccountId;
 };
 
+// Note: valibotにBase32の表現がないのでパディングつきBase32の正規表現を書いておく
+const parentChannelIdSchema = v.pipe(v.string(), v.regex(/^[A-Z2-7]+=*$/));
+
 export const createChannelArgsSchema = v.object({
   /*
   Note: UTF-8可視文字のみ許可している
@@ -41,8 +44,6 @@ export const createChannelArgsSchema = v.object({
     v.regex(/^[\p{L}\p{N}\p{P}\p{S}\p{Zs}]*$/u),
     v.maxLength(256),
   ),
-  // Note: valibotにBase32の表現がないのでパディングつきBase32の正規表現を書いておく
-  parentChannelId: v.optional(v.pipe(v.string(), v.regex(/^[A-Z2-7]+=*$/))),
 });
 
 export type ChannelId = ID<Channel>;
@@ -76,10 +77,21 @@ export class Channel {
       );
     }
 
+    if (Option.isSome(args.parentChannelId)) {
+      const parentIdParsed = v.safeParse(
+        parentChannelIdSchema,
+        Option.unwrap(args.parentChannelId),
+      );
+      if (!parentIdParsed.success) {
+        return Result.err(
+          new Error(`Invalid parentChannelId`, {
+            cause: { issues: parentIdParsed.issues },
+          }),
+        );
+      }
+    }
+
     const id = idGenerator.encodeWithBase32<Channel>();
-    const parentChannelId = parsedRes.output.parentChannelId
-      ? Option.some(parsedRes.output.parentChannelId as ChannelId)
-      : Option.none();
 
     const createdEvent = channelEventFactory.created({
       actor: args.actor,
@@ -95,7 +107,7 @@ export class Channel {
           isArchived: false,
           name: args.name,
           topic: args.topic,
-          parentChannelId,
+          parentChannelId: args.parentChannelId,
         },
         [createdEvent],
       ),

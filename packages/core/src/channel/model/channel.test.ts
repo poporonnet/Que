@@ -37,7 +37,10 @@ function makeChannel(
     name: overrides.name ?? "general",
     topic: overrides.topic ?? "話題",
     actor: ACTOR,
-    parentChannelId: Option.some(overrides.parentChannelId as ChannelId),
+    parentChannelId:
+      overrides.parentChannelId !== undefined
+        ? Option.some(overrides.parentChannelId as ChannelId)
+        : Option.none(),
   });
 }
 
