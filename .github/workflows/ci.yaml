@@ -22,6 +22,6 @@ jobs:
       - name: Code check
         run: bun run ci
       - name: Install browsers
-        run: bun run playwright install --with-deps
+        run: bun run playwright install chromium --with-deps
       - name: Test
         run: bun run test
