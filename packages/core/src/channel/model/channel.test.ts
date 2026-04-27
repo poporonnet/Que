@@ -37,8 +37,7 @@ function makeChannel(
     name: overrides.name ?? "general",
     topic: overrides.topic ?? "話題",
     actor: ACTOR,
-    parentChannelId:
-      overrides.parentChannelId as unknown as Option.Option<ChannelId>,
+    parentChannelId: Option.some(overrides.parentChannelId as ChannelId),
   });
 }
 
@@ -109,7 +108,7 @@ describe("Channel.new", () => {
           name: "general",
           topic: "話題",
           actor: ACTOR,
-          parentChannelId: Option.some("not-base32!!" as unknown as ChannelId),
+          parentChannelId: Option.some("not-base32!!" as ChannelId),
         }),
       ),
     ).toBe(true);
