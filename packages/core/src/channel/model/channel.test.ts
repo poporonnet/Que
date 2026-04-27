@@ -104,12 +104,7 @@ describe("Channel.new", () => {
   it("無効な parentChannelId でエラー", () => {
     expect(
       Result.isErr(
-        Channel.new({
-          name: "general",
-          topic: "話題",
-          actor: ACTOR,
-          parentChannelId: Option.some("not-base32!!" as ChannelId),
-        }),
+        makeChannel({ parentChannelId: "invalid-base32!!" }),
       ),
     ).toBe(true);
   });
