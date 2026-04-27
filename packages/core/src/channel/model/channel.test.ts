@@ -1,14 +1,13 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
-import {
-  DefaultClock,
-  SnowflakeIdGenerator,
-} from "@poporonnet/snowflakegen";
+import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
 import { describe, expect, it, vi } from "vitest";
 import type { ChannelID } from "./channel.js";
 import { Channel } from "./channel.js";
 
 vi.mock("#/id/idGenerator.js", async () => {
-  const { SnowflakeIdGenerator, DefaultClock } = await import("@poporonnet/snowflakegen");
+  const { SnowflakeIdGenerator, DefaultClock } = await import(
+    "@poporonnet/snowflakegen"
+  );
   return {
     idGenerator: new SnowflakeIdGenerator({
       clock: DefaultClock,
@@ -24,21 +23,22 @@ const testIdGenerator = new SnowflakeIdGenerator({
   workerId: 0,
 });
 
-const ACTOR = testIdGenerator.encodeWithBase32() as unknown as Parameters<Channel["archive"]>[0];
+const ACTOR = testIdGenerator.encodeWithBase32() as unknown as Parameters<
+  Channel["archive"]
+>[0];
 const PARENT_ID = testIdGenerator.encodeWithBase32<Channel>();
 
 const validBase32 = "MFRA====";
 
-function makeChannel(overrides: {
-  name?: string;
-  topic?: string;
-  parentChannelId?: string;
-} = {}): ReturnType<typeof Channel.new> {
+function makeChannel(
+  overrides: { name?: string; topic?: string; parentChannelId?: string } = {},
+): ReturnType<typeof Channel.new> {
   return Channel.new({
     name: overrides.name ?? "general",
     topic: overrides.topic ?? "話題",
     actor: ACTOR,
-    parentChannelId: overrides.parentChannelId as unknown as Option.Option<ChannelID>,
+    parentChannelId:
+      overrides.parentChannelId as unknown as Option.Option<ChannelID>,
   });
 }
 
