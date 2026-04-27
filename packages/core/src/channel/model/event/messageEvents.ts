@@ -13,7 +13,7 @@ export type MessageEventName = DomainEventNameOf<MessageEvents>;
 
 type MessageEventArgs<T extends MessageEvents> = Omit<
   T,
-  "id" | "timestamp" | "virsion"
+  "id" | "timestamp" | "version"
 >;
 
 export const messageEventFactory = {
@@ -22,7 +22,7 @@ export const messageEventFactory = {
       ...args,
       id: idGenerator.encodeWithBase32<"EventID">(),
       timestamp: new Date(),
-      virsion: 1,
+      version: 1,
     };
   },
   edited(args: MessageEventArgs<MessageEditedEvent>): MessageEditedEvent {
@@ -30,7 +30,7 @@ export const messageEventFactory = {
       ...args,
       id: idGenerator.encodeWithBase32<"EventID">(),
       timestamp: new Date(),
-      virsion: 1,
+      version: 1,
     };
   },
   deleted(args: MessageEventArgs<MessageDeletedEvent>): MessageDeletedEvent {
@@ -38,7 +38,7 @@ export const messageEventFactory = {
       ...args,
       id: idGenerator.encodeWithBase32<"EventID">(),
       timestamp: new Date(),
-      virsion: 1,
+      version: 1,
     };
   },
 };

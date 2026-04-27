@@ -17,7 +17,7 @@ export type ChannelEventName = DomainEventNameOf<ChannelEvents>;
 
 type ChannelEventArgs<T extends ChannelEvents> = Omit<
   T,
-  "id" | "timestamp" | "virsion"
+  "id" | "timestamp" | "version"
 >;
 
 export const channelEventFactory = {
@@ -26,7 +26,7 @@ export const channelEventFactory = {
       ...args,
       id: idGenerator.encodeWithBase32<"EventID">(),
       timestamp: new Date(),
-      virsion: 1,
+      version: 1,
     };
   },
   nameChanged(
@@ -36,7 +36,7 @@ export const channelEventFactory = {
       ...args,
       id: idGenerator.encodeWithBase32<"EventID">(),
       timestamp: new Date(),
-      virsion: 1,
+      version: 1,
     };
   },
   topicChanged(
@@ -46,7 +46,7 @@ export const channelEventFactory = {
       ...args,
       id: idGenerator.encodeWithBase32<"EventID">(),
       timestamp: new Date(),
-      virsion: 1,
+      version: 1,
     };
   },
   archived(args: ChannelEventArgs<ChannelArchivedEvent>): ChannelArchivedEvent {
@@ -54,7 +54,7 @@ export const channelEventFactory = {
       ...args,
       id: idGenerator.encodeWithBase32<"EventID">(),
       timestamp: new Date(),
-      virsion: 1,
+      version: 1,
     };
   },
   unarchived(
@@ -64,7 +64,7 @@ export const channelEventFactory = {
       ...args,
       id: idGenerator.encodeWithBase32<"EventID">(),
       timestamp: new Date(),
-      virsion: 1,
+      version: 1,
     };
   },
   positionChanged(
@@ -74,7 +74,7 @@ export const channelEventFactory = {
       ...args,
       id: idGenerator.encodeWithBase32<"EventID">(),
       timestamp: new Date(),
-      virsion: 1,
+      version: 1,
     };
   },
 };

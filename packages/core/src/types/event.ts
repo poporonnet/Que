@@ -23,5 +23,5 @@ export interface DomainEvent<TargetID, EventName, Diff> {
     after: Diff;
   };
   timestamp: Date;
-  virsion: 1;
+  version: 1;
 }
