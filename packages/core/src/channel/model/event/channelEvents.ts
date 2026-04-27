@@ -5,7 +5,7 @@ import type { Channel } from "../channel.js";
 
 type ChannelID = ID<Channel>;
 
-export type ChannelEvents =
+export type ChannelEvent =
   | ChannelCreatedEvent
   | ChannelNameChangedEvent
   | ChannelTopicChangedEvent
@@ -13,9 +13,9 @@ export type ChannelEvents =
   | ChannelUnarchivedEvent
   | ChannelPositionChangedEvent;
 
-export type ChannelEventName = DomainEventNameOf<ChannelEvents>;
+export type ChannelEventName = DomainEventNameOf<ChannelEvent>;
 
-type ChannelEventArgs<T extends ChannelEvents> = Omit<
+type ChannelEventArgs<T extends ChannelEvent> = Omit<
   T,
   "id" | "timestamp" | "version"
 >;

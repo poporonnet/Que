@@ -3,7 +3,7 @@ import type { ID } from "@poporonnet/snowflakegen";
 import * as v from "valibot";
 import { idGenerator } from "#/id/idGenerator.js";
 import {
-  type ChannelEvents,
+  type ChannelEvent,
   channelEventFactory,
 } from "./event/channelEvents.js";
 
@@ -48,7 +48,7 @@ export const createChannelArgsSchema = v.object({
 export type ChannelID = ID<Channel>;
 
 export class Channel {
-  #events: ChannelEvents[];
+  #events: ChannelEvent[];
 
   readonly #id: ChannelID;
   #name: string;
@@ -58,7 +58,7 @@ export class Channel {
 
   private constructor(
     args: ChannelConstructorArgs,
-    events: ChannelEvents[] = [],
+    events: ChannelEvent[] = [],
   ) {
     this.#id = args.id;
     this.#name = args.name;
@@ -210,7 +210,7 @@ export class Channel {
     );
   }
 
-  pullEvents(): ChannelEvents[] {
+  pullEvents(): ChannelEvent[] {
     return this.#events.splice(0);
   }
 
