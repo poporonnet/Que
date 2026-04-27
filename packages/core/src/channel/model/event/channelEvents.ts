@@ -1,4 +1,5 @@
 import type { ID } from "@poporonnet/snowflakegen";
+import { idGenerator } from "#/id/idGenerator.js";
 import type { DomainEvent, DomainEventNameOf } from "#/types/event.js";
 
 type ChannelID = ID<"ChannelID">;
@@ -12,6 +13,29 @@ export type ChannelEvents =
   | ChannelPositionChangedEvent;
 
 export type ChannelEventName = DomainEventNameOf<ChannelEvents>;
+
+type ChannelEventArgs<T extends ChannelEvents> = Omit<T, "id" | "timestamp" | "virsion">;
+
+export const channelEventFactory = {
+  created(args: ChannelEventArgs<ChannelCreatedEvent>): ChannelCreatedEvent {
+    return { ...args, id: idGenerator.encodeWithBase32<"EventID">(), timestamp: new Date(), virsion: 1 };
+  },
+  nameChanged(args: ChannelEventArgs<ChannelNameChangedEvent>): ChannelNameChangedEvent {
+    return { ...args, id: idGenerator.encodeWithBase32<"EventID">(), timestamp: new Date(), virsion: 1 };
+  },
+  topicChanged(args: ChannelEventArgs<ChannelTopicChangedEvent>): ChannelTopicChangedEvent {
+    return { ...args, id: idGenerator.encodeWithBase32<"EventID">(), timestamp: new Date(), virsion: 1 };
+  },
+  archived(args: ChannelEventArgs<ChannelArchivedEvent>): ChannelArchivedEvent {
+    return { ...args, id: idGenerator.encodeWithBase32<"EventID">(), timestamp: new Date(), virsion: 1 };
+  },
+  unarchived(args: ChannelEventArgs<ChannelUnarchivedEvent>): ChannelUnarchivedEvent {
+    return { ...args, id: idGenerator.encodeWithBase32<"EventID">(), timestamp: new Date(), virsion: 1 };
+  },
+  positionChanged(args: ChannelEventArgs<ChannelPositionChangedEvent>): ChannelPositionChangedEvent {
+    return { ...args, id: idGenerator.encodeWithBase32<"EventID">(), timestamp: new Date(), virsion: 1 };
+  },
+};
 
 export interface ChannelCreatedEvent
   extends DomainEvent<ChannelID, "channel.created", string> {}

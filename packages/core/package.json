@@ -15,7 +15,9 @@
     "vitest": "4.1.4"
   },
   "dependencies": {
-    "@poporonnet/snowflakegen": "0.1.0",
-    "@valkey/valkey-glide": "2.3.1"
+    "@mikuroxina/mini-fn": "7.2.0",
+    "@poporonnet/snowflakegen": "0.1.2",
+    "@valkey/valkey-glide": "2.3.1",
+    "valibot": "1.3.1"
   }
 }
