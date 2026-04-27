@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { waitFor } from "storybook/test";
 import { expect } from "vitest";
 import { SectionsUI } from "./SectionsUI";
 import { SectionUI } from "./SectionUI";
@@ -32,12 +33,12 @@ export const Default: Story = {
 
     await userEvent.click(button1);
 
-    expect(content1).toBeVisible();
+    await waitFor(() => expect(content1).toBeVisible());
 
     await userEvent.click(button2);
 
     expect(content1).toBeVisible();
-    expect(content2).toBeVisible();
+    await waitFor(() => expect(content2).toBeVisible());
   },
 };
 
