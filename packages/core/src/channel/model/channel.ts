@@ -3,8 +3,8 @@ import type { ID } from "@poporonnet/snowflakegen";
 import * as v from "valibot";
 import { idGenerator } from "#/id/idGenerator.js";
 import {
-  channelEventFactory,
   type ChannelEvents,
+  channelEventFactory,
 } from "./event/channelEvents.js";
 
 // ToDo: AccountIDが定義されたらそちらを使う
@@ -175,7 +175,7 @@ export class Channel {
     if (!this.isArchived()) return;
 
     this.#isArchived = false;
-    
+
     this.#events.push(
       channelEventFactory.unarchived({
         actor,
@@ -187,7 +187,7 @@ export class Channel {
   }
 
   /**
-   * @param actor 
+   * @param actor
    * @param newParentChannelId Option.none()であればトップレベルに移動する
    */
   changeParent(
