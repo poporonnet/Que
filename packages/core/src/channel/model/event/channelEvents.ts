@@ -1,8 +1,9 @@
 import type { ID } from "@poporonnet/snowflakegen";
 import { idGenerator } from "#/id/idGenerator.js";
 import type { DomainEvent, DomainEventNameOf } from "#/types/event.js";
+import type { Channel } from "../channel.js";
 
-type ChannelID = ID<"ChannelID">;
+type ChannelID = ID<Channel>;
 
 export type ChannelEvents =
   | ChannelCreatedEvent
@@ -44,8 +45,8 @@ export interface ChannelNameChangedEvent
 export interface ChannelTopicChangedEvent
   extends DomainEvent<ChannelID, "channel.topic.changed", string> {}
 export interface ChannelArchivedEvent
-  extends DomainEvent<ChannelID, "channel.archived", string> {}
+  extends DomainEvent<ChannelID, "channel.archived", void> {}
 export interface ChannelUnarchivedEvent
-  extends DomainEvent<ChannelID, "channel.unarchived", string> {}
+  extends DomainEvent<ChannelID, "channel.unarchived", void> {}
 export interface ChannelPositionChangedEvent
   extends DomainEvent<ChannelID, "channel.position.changed", string> {}
