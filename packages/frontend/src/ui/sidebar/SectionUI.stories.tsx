@@ -31,9 +31,6 @@ export const Default: Story = {
 
     await userEvent.click(button);
 
-    await waitFor(
-      () => expect(canvas.getByText("セクション1")).not.toBeVisible(),
-      { timeout: 1000 },
-    );
+    await waitFor(() => expect(content).not.toBeVisible(), { timeout: 1000 });
   },
 };
