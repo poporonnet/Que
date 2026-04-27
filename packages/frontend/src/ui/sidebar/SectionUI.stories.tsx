@@ -27,7 +27,7 @@ export const Default: Story = {
 
     await userEvent.click(button);
 
-    await expect(content).toBeVisible();
+    await waitFor(() => expect(content).toBeVisible(), { timeout: 1000 });
 
     await userEvent.click(button);
 
