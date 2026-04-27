@@ -31,13 +31,13 @@ export class ValkeyWorkerIdLeaser implements WorkerIdLeaser {
       });
       if (result === "OK") {
         this.#workerId = id;
-        console.log(`[ValkeyWorkerIdLeaser] acquired worker ID ${id}`);
+        console.log(`[ValkeyWorkerIdLeaser] acquired worker Id ${id}`);
         this.#startRenewal(key);
         return id;
       }
     }
 
-    throw new Error("No available worker ID (all leases are taken)");
+    throw new Error("No available worker Id (all leases are taken)");
   }
 
   async release(): Promise<void> {
@@ -53,7 +53,7 @@ export class ValkeyWorkerIdLeaser implements WorkerIdLeaser {
       await this.#client.del([key]);
     }
 
-    console.log(`[ValkeyWorkerIdLeaser] released worker ID ${this.#workerId}`);
+    console.log(`[ValkeyWorkerIdLeaser] released worker Id ${this.#workerId}`);
     this.#workerId = undefined;
   }
 
@@ -69,7 +69,7 @@ export class ValkeyWorkerIdLeaser implements WorkerIdLeaser {
       }
       await this.#client.expire(key, LEASE_TTL_SEC);
       console.log(
-        `[ValkeyWorkerIdLeaser] renewed lease for worker ID ${this.#workerId}`,
+        `[ValkeyWorkerIdLeaser] renewed lease for worker Id ${this.#workerId}`,
       );
     }, intervalMs);
     // Note: リース更新が残っていてもNode.jsプロセスが終了できるようにする

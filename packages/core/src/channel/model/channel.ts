@@ -7,14 +7,14 @@ import {
   channelEventFactory,
 } from "./event/channelEvents.js";
 
-// ToDo: AccountIDが定義されたらそちらを使う
-type AccountID = ID<"AccountID">;
+// ToDo: AccountIdが定義されたらそちらを使う
+type AccountId = ID<"AccountId">;
 
 export interface ChannelConstructorArgs {
-  id: ChannelID;
+  id: ChannelId;
   name: string;
   topic: string;
-  parentChannelId: Option.Option<ChannelID>;
+  parentChannelId: Option.Option<ChannelId>;
   isArchived: boolean;
 }
 
@@ -22,7 +22,7 @@ export type CreateChannelArgs = Omit<
   ChannelConstructorArgs,
   "id" | "isArchived"
 > & {
-  actor: AccountID;
+  actor: AccountId;
 };
 
 export const createChannelArgsSchema = v.object({
@@ -45,15 +45,15 @@ export const createChannelArgsSchema = v.object({
   parentChannelId: v.optional(v.pipe(v.string(), v.regex(/^[A-Z2-7]+=*$/))),
 });
 
-export type ChannelID = ID<Channel>;
+export type ChannelId = Id<Channel>;
 
 export class Channel {
   #events: ChannelEvent[];
 
-  readonly #id: ChannelID;
+  readonly #id: ChannelId;
   #name: string;
   #topic: string;
-  #parentChannelId: Option.Option<ChannelID>;
+  #parentChannelId: Option.Option<ChannelId>;
   #isArchived: boolean;
 
   private constructor(
@@ -78,7 +78,7 @@ export class Channel {
 
     const id = idGenerator.encodeWithBase32<Channel>();
     const parentChannelId = parsedRes.output.parentChannelId
-      ? Option.some(parsedRes.output.parentChannelId as ChannelID)
+      ? Option.some(parsedRes.output.parentChannelId as ChannelId)
       : Option.none();
 
     const createdEvent = channelEventFactory.created({
@@ -106,7 +106,7 @@ export class Channel {
     return new Channel(args);
   }
 
-  updateName(actor: AccountID, newName: string): Result.Result<Error, void> {
+  updateName(actor: AccountId, newName: string): Result.Result<Error, void> {
     const parsedRes = v.safeParse(
       createChannelArgsSchema.entries.name,
       newName,
@@ -130,7 +130,7 @@ export class Channel {
     return Result.ok(undefined);
   }
 
-  updateTopic(actor: AccountID, newTopic: string): Result.Result<Error, void> {
+  updateTopic(actor: AccountId, newTopic: string): Result.Result<Error, void> {
     const parsedRes = v.safeParse(
       createChannelArgsSchema.entries.topic,
       newTopic,
@@ -155,7 +155,7 @@ export class Channel {
     return Result.ok(undefined);
   }
 
-  archive(actor: AccountID): void {
+  archive(actor: AccountId): void {
     // Note: すでにアーカイブ済みなら無視
     if (this.isArchived()) return;
 
@@ -171,7 +171,7 @@ export class Channel {
     );
   }
 
-  unarchive(actor: AccountID): void {
+  unarchive(actor: AccountId): void {
     if (!this.isArchived()) return;
 
     this.#isArchived = false;
@@ -191,8 +191,8 @@ export class Channel {
    * @param newParentChannelId Option.none()であればトップレベルに移動する
    */
   changeParent(
-    actor: AccountID,
-    newParentChannelId: Option.Option<ChannelID>,
+    actor: AccountId,
+    newParentChannelId: Option.Option<ChannelId>,
   ): void {
     const oldParentChannelId = this.#parentChannelId;
     this.#parentChannelId = newParentChannelId;
@@ -215,7 +215,7 @@ export class Channel {
   }
 
   // getter
-  getId(): ChannelID {
+  getId(): ChannelId {
     return this.#id;
   }
   getName(): string {
@@ -224,7 +224,7 @@ export class Channel {
   getTopic(): string {
     return this.#topic;
   }
-  getParentChannelId(): Option.Option<ChannelID> {
+  getParentChannelId(): Option.Option<ChannelId> {
     return this.#parentChannelId;
   }
 

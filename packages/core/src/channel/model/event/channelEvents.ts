@@ -3,7 +3,7 @@ import { idGenerator } from "#/id/idGenerator.js";
 import type { DomainEvent, DomainEventNameOf } from "#/types/event.js";
 import type { Channel } from "../channel.js";
 
-type ChannelID = ID<Channel>;
+type ChannelId = ID<Channel>;
 
 export type ChannelEvent =
   | ChannelCreatedEvent
@@ -24,7 +24,7 @@ export const channelEventFactory = {
   created(args: ChannelEventArgs<ChannelCreatedEvent>): ChannelCreatedEvent {
     return {
       ...args,
-      id: idGenerator.encodeWithBase32<"EventID">(),
+      id: idGenerator.encodeWithBase32<"EventId">(),
       timestamp: new Date(),
       version: 1,
     };
@@ -34,7 +34,7 @@ export const channelEventFactory = {
   ): ChannelNameChangedEvent {
     return {
       ...args,
-      id: idGenerator.encodeWithBase32<"EventID">(),
+      id: idGenerator.encodeWithBase32<"EventId">(),
       timestamp: new Date(),
       version: 1,
     };
@@ -44,7 +44,7 @@ export const channelEventFactory = {
   ): ChannelTopicChangedEvent {
     return {
       ...args,
-      id: idGenerator.encodeWithBase32<"EventID">(),
+      id: idGenerator.encodeWithBase32<"EventId">(),
       timestamp: new Date(),
       version: 1,
     };
@@ -52,7 +52,7 @@ export const channelEventFactory = {
   archived(args: ChannelEventArgs<ChannelArchivedEvent>): ChannelArchivedEvent {
     return {
       ...args,
-      id: idGenerator.encodeWithBase32<"EventID">(),
+      id: idGenerator.encodeWithBase32<"EventId">(),
       timestamp: new Date(),
       version: 1,
     };
@@ -62,7 +62,7 @@ export const channelEventFactory = {
   ): ChannelUnarchivedEvent {
     return {
       ...args,
-      id: idGenerator.encodeWithBase32<"EventID">(),
+      id: idGenerator.encodeWithBase32<"EventId">(),
       timestamp: new Date(),
       version: 1,
     };
@@ -72,7 +72,7 @@ export const channelEventFactory = {
   ): ChannelPositionChangedEvent {
     return {
       ...args,
-      id: idGenerator.encodeWithBase32<"EventID">(),
+      id: idGenerator.encodeWithBase32<"EventId">(),
       timestamp: new Date(),
       version: 1,
     };
@@ -80,14 +80,14 @@ export const channelEventFactory = {
 };
 
 export interface ChannelCreatedEvent
-  extends DomainEvent<ChannelID, "channel.created", string> {}
+  extends DomainEvent<ChannelId, "channel.created", string> {}
 export interface ChannelNameChangedEvent
-  extends DomainEvent<ChannelID, "channel.name.changed", string> {}
+  extends DomainEvent<ChannelId, "channel.name.changed", string> {}
 export interface ChannelTopicChangedEvent
-  extends DomainEvent<ChannelID, "channel.topic.changed", string> {}
+  extends DomainEvent<ChannelId, "channel.topic.changed", string> {}
 export interface ChannelArchivedEvent
-  extends DomainEvent<ChannelID, "channel.archived", void> {}
+  extends DomainEvent<ChannelId, "channel.archived", void> {}
 export interface ChannelUnarchivedEvent
-  extends DomainEvent<ChannelID, "channel.unarchived", void> {}
+  extends DomainEvent<ChannelId, "channel.unarchived", void> {}
 export interface ChannelPositionChangedEvent
-  extends DomainEvent<ChannelID, "channel.position.changed", string> {}
+  extends DomainEvent<ChannelId, "channel.position.changed", string> {}

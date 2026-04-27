@@ -2,7 +2,7 @@ import type { ID } from "@poporonnet/snowflakegen";
 import { idGenerator } from "#/id/idGenerator.js";
 import type { DomainEvent, DomainEventNameOf } from "#/types/event.js";
 
-type MessageID = ID<"MessageID">;
+type MessageId = ID<"MessageId">;
 
 export type MessageEvents =
   | MessageCreatedEvent
@@ -20,7 +20,7 @@ export const messageEventFactory = {
   created(args: MessageEventArgs<MessageCreatedEvent>): MessageCreatedEvent {
     return {
       ...args,
-      id: idGenerator.encodeWithBase32<"EventID">(),
+      id: idGenerator.encodeWithBase32<"EventId">(),
       timestamp: new Date(),
       version: 1,
     };
@@ -28,7 +28,7 @@ export const messageEventFactory = {
   edited(args: MessageEventArgs<MessageEditedEvent>): MessageEditedEvent {
     return {
       ...args,
-      id: idGenerator.encodeWithBase32<"EventID">(),
+      id: idGenerator.encodeWithBase32<"EventId">(),
       timestamp: new Date(),
       version: 1,
     };
@@ -36,7 +36,7 @@ export const messageEventFactory = {
   deleted(args: MessageEventArgs<MessageDeletedEvent>): MessageDeletedEvent {
     return {
       ...args,
-      id: idGenerator.encodeWithBase32<"EventID">(),
+      id: idGenerator.encodeWithBase32<"EventId">(),
       timestamp: new Date(),
       version: 1,
     };
@@ -44,8 +44,8 @@ export const messageEventFactory = {
 };
 
 export interface MessageCreatedEvent
-  extends DomainEvent<MessageID, "message.created", string> {}
+  extends DomainEvent<MessageId, "message.created", string> {}
 export interface MessageEditedEvent
-  extends DomainEvent<MessageID, "message.edited", string> {}
+  extends DomainEvent<MessageId, "message.edited", string> {}
 export interface MessageDeletedEvent
-  extends DomainEvent<MessageID, "message.deleted", string> {}
+  extends DomainEvent<MessageId, "message.deleted", string> {}
