@@ -1,10 +1,10 @@
 import { Result } from "@mikuroxina/mini-fn";
 import type { ID } from "@poporonnet/snowflakegen";
+import * as v from "valibot";
 import { idGenerator } from "#/id/idGenerator.js";
 import type { ChannelId } from "./channel.js";
-import * as v from "valibot";
-import { messageEventFactory } from "./event/messageEvents.js";
 import type { MessageEvent } from "./event/messageEvents.js";
+import { messageEventFactory } from "./event/messageEvents.js";
 
 // ToDo: AccountIdが定義されたらそちらを使う
 type AccountId = ID<"AccountId">;
@@ -15,9 +15,9 @@ export const createMessageArgsSchema = v.object({
     // Note: アタッチメントが存在するときは0文字も許可する
     // ToDo: Attachmentは未実装だが，将来的にこうなるので0文字にしてある
     v.minLength(0),
-    v.maxLength(4000)
-  )
-})
+    v.maxLength(4000),
+  ),
+});
 
 export interface MessageConstructorArgs {
   id: MessageId;
@@ -56,7 +56,11 @@ export class Message {
   static new(args: CreateMessageArgs): Result.Result<Error, Message> {
     const parsedRes = v.safeParse(createMessageArgsSchema, args);
     if (!parsedRes.success) {
-      return Result.err(new Error(`Invalid CreateMessageArgs`, {cause: {issues: parsedRes.issues}}));
+      return Result.err(
+        new Error(`Invalid CreateMessageArgs`, {
+          cause: { issues: parsedRes.issues },
+        }),
+      );
     }
 
     if (args.text.length === 0) {
@@ -79,7 +83,9 @@ export class Message {
   edit(text: string): Result.Result<Error, void> {
     const parsedRes = v.safeParse(createMessageArgsSchema.entries.text, text);
     if (!parsedRes.success) {
-      return Result.err(new Error(`Invalid text`, {cause: {issues: parsedRes.issues}}));
+      return Result.err(
+        new Error(`Invalid text`, { cause: { issues: parsedRes.issues } }),
+      );
     }
 
     const oldText = this.#text;

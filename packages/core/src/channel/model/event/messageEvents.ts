@@ -1,4 +1,4 @@
-import type { MessageId} from "#/channel/model/message.js";
+import type { MessageId } from "#/channel/model/message.js";
 import { idGenerator } from "#/id/idGenerator.js";
 import type { DomainEvent, DomainEventNameOf } from "#/types/event.js";
 
