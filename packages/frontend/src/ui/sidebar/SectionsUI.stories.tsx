@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { waitFor } from "storybook/test";
-import { expect } from "vitest";
+import { expect, waitFor } from "storybook/test";
 import { SectionsUI } from "./SectionsUI";
 import { SectionUI } from "./SectionUI";
 
