@@ -87,6 +87,9 @@ export class Message {
         new Error(`Invalid text`, { cause: { issues: parsedRes.issues } }),
       );
     }
+    if (text.length === 0) {
+      return Result.err(new Error(`Text must be at least 1 character long`));
+    }
 
     const oldText = this.#text;
     this.#text = parsedRes.output;
