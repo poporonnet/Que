@@ -1,17 +1,15 @@
-import type { ID } from "@poporonnet/snowflakegen";
+import type { MessageId} from "#/channel/model/message.js";
 import { idGenerator } from "#/id/idGenerator.js";
 import type { DomainEvent, DomainEventNameOf } from "#/types/event.js";
 
-type MessageId = ID<"MessageId">;
-
-export type MessageEvents =
+export type MessageEvent =
   | MessageCreatedEvent
   | MessageEditedEvent
   | MessageDeletedEvent;
 
-export type MessageEventName = DomainEventNameOf<MessageEvents>;
+export type MessageEventName = DomainEventNameOf<MessageEvent>;
 
-type MessageEventArgs<T extends MessageEvents> = Omit<
+type MessageEventArgs<T extends MessageEvent> = Omit<
   T,
   "id" | "timestamp" | "version"
 >;
