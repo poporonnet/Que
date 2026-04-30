@@ -12,6 +12,7 @@ type AccountId = ID<"AccountId">;
 export const createMessageArgsSchema = v.object({
   text: v.pipe(
     v.string(),
+    v.transform((s) => s.trim()),
     // Note: アタッチメントが存在するときは0文字も許可する
     // ToDo: Attachmentは未実装だが，将来的にこうなるので0文字にしてある
     v.minLength(0),
@@ -63,7 +64,7 @@ export class Message {
       );
     }
 
-    if (args.text.length === 0) {
+    if (parsedRes.output.text.length === 0) {
       // ToDo: Attachmentが存在するときだけ0文字のtextが許可されるが，現在未実装なのでエラーにする
       return Result.err(new Error(`Text must be at least 1 character long`));
     }
@@ -87,7 +88,7 @@ export class Message {
         new Error(`Invalid text`, { cause: { issues: parsedRes.issues } }),
       );
     }
-    if (text.length === 0) {
+    if (parsedRes.output.length === 0) {
       return Result.err(new Error(`Text must be at least 1 character long`));
     }
 
