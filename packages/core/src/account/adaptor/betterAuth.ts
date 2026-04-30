@@ -8,8 +8,10 @@ export const betterAuthClient = betterAuth({
   }),
   socialProviders: {
     github: { // TODO: 正しいクレデンシャルを渡す
+      enabled: true,
       clientId: "",
       clientSecret: "",
     },
   },
+  trustedOrigins: ["http://localhost:5173"],
 });
