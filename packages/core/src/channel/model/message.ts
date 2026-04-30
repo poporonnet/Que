@@ -1,0 +1,129 @@
+import { Result } from "@mikuroxina/mini-fn";
+import type { ID } from "@poporonnet/snowflakegen";
+import * as v from "valibot";
+import { idGenerator } from "#/id/idGenerator.js";
+import type { ChannelId } from "./channel.js";
+import type { MessageEvent } from "./event/messageEvents.js";
+import { messageEventFactory } from "./event/messageEvents.js";
+
+// ToDo: AccountIdが定義されたらそちらを使う
+type AccountId = ID<"AccountId">;
+
+export const createMessageArgsSchema = v.object({
+  text: v.pipe(
+    v.string(),
+    v.transform((s) => s.trim()),
+    // Note: アタッチメントが存在するときは0文字も許可する
+    // ToDo: Attachmentは未実装だが，将来的にこうなるので0文字にしてある
+    v.minLength(0),
+    v.maxLength(4000),
+  ),
+});
+
+export interface MessageConstructorArgs {
+  id: MessageId;
+
+  text: string;
+
+  channelId: ChannelId;
+  authorId: AccountId;
+}
+export type CreateMessageArgs = Omit<MessageConstructorArgs, "id"> & {
+  actor: AccountId;
+};
+
+export type MessageId = ID<Message>;
+
+export class Message {
+  #events: MessageEvent[];
+
+  readonly #id: MessageId;
+  readonly #channelId: ChannelId;
+  readonly #authorId: AccountId;
+  #text: string;
+
+  private constructor(
+    args: MessageConstructorArgs,
+    events: MessageEvent[] = [],
+  ) {
+    this.#id = args.id;
+    this.#channelId = args.channelId;
+    this.#authorId = args.authorId;
+    this.#text = args.text;
+
+    this.#events = events;
+  }
+
+  static new(args: CreateMessageArgs): Result.Result<Error, Message> {
+    const parsedRes = v.safeParse(createMessageArgsSchema, args);
+    if (!parsedRes.success) {
+      return Result.err(
+        new Error("Invalid CreateMessageArgs", {
+          cause: { issues: parsedRes.issues },
+        }),
+      );
+    }
+
+    if (parsedRes.output.text.length === 0) {
+      // ToDo: Attachmentが存在するときだけ0文字のtextが許可されるが，現在未実装なのでエラーにする
+      return Result.err(new Error("Text must be at least 1 character long"));
+    }
+
+    const id = idGenerator.encodeWithBase32<Message>();
+
+    return Result.ok(
+      new Message({
+        id,
+        channelId: args.channelId,
+        authorId: args.actor,
+        text: parsedRes.output.text,
+      }),
+    );
+  }
+
+  edit(text: string): Result.Result<Error, void> {
+    const parsedRes = v.safeParse(createMessageArgsSchema.entries.text, text);
+    if (!parsedRes.success) {
+      return Result.err(
+        new Error("Invalid text", { cause: { issues: parsedRes.issues } }),
+      );
+    }
+    if (parsedRes.output.length === 0) {
+      return Result.err(new Error("Text must be at least 1 character long"));
+    }
+
+    const oldText = this.#text;
+    this.#text = parsedRes.output;
+
+    const editedEvent = messageEventFactory.edited({
+      actor: this.#authorId,
+      target: this.#id,
+      eventName: "message.edited",
+      changes: { before: oldText, after: this.#text },
+    });
+    this.#events.push(editedEvent);
+
+    return Result.ok(undefined);
+  }
+
+  pullEvents(): MessageEvent[] {
+    return this.#events.splice(0);
+  }
+
+  // getter
+  getId(): MessageId {
+    return this.#id;
+  }
+
+  getChannelId(): ChannelId {
+    return this.#channelId;
+  }
+
+  getAuthorId(): AccountId {
+    return this.#authorId;
+  }
+
+  getText(): string {
+    return this.#text;
+  }
+}
