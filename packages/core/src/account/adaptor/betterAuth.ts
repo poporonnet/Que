@@ -7,6 +7,18 @@ export const betterAuthClient = betterAuth({
   database: drizzleAdapter(drizzleClient, {
     provider: "pg",
   }),
+  user: {
+    modelName: "auth_user",
+  },
+  session: {
+    modelName: "auth_session",
+  },
+  account: {
+    modelName: "auth_account",
+  },
+  verification: {
+    modelName: "auth_verification",
+  },
   advanced: {
     database: {
       generateId: () => idGenerator.encodeWithBase32(),
