@@ -1,6 +1,6 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import { SectionsUI } from "./SectionsUI";
 import { SectionUI } from "./SectionUI";
 import { SidebarUI } from "./SidebarUI";
@@ -31,6 +31,24 @@ export const Default: Story = {
   args: {
     width: 200,
     expanded: true,
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const collapse = canvas.getByLabelText("Collapse");
+    const search = canvas.getByLabelText("Search");
+    const home = canvas.getByText("ホーム");
+    const settings = canvas.getByLabelText("Settings");
+
+    await userEvent.click(collapse);
+    await expect(args.toggleExpand).toHaveBeenCalledOnce();
+
+    await userEvent.click(search);
+    await expect(args.onClickSearch).toHaveBeenCalledOnce();
+
+    await userEvent.click(home);
+    await expect(args.onClickHome).toHaveBeenCalledOnce();
+
+    await userEvent.click(settings);
+    await expect(args.onClickSettings).toHaveBeenCalledOnce();
   },
 };
 
