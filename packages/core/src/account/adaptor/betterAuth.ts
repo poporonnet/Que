@@ -6,4 +6,10 @@ export const betterAuthClient = betterAuth({
   database: drizzleAdapter(drizzleClient, {
     provider: "pg",
   }),
+  socialProviders: {
+    github: { // TODO: 正しいクレデンシャルを渡す
+      clientId: "",
+      clientSecret: "",
+    },
+  },
 });
