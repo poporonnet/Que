@@ -5,19 +5,26 @@
   "scripts": {
     "test": "vitest run",
     "check": "tsc --noEmit && biome check",
-    "ci": "tsc && biome ci"
+    "ci": "tsc && biome ci",
+    "db": "drizzle-kit"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.12",
     "@types/node": "22.19.17",
+    "@types/pg": "8.20.0",
     "@vitest/coverage-v8": "4.1.4",
+    "drizzle-kit": "0.31.10",
     "typescript": "6.0.3",
     "vitest": "4.1.4"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "1.6.9",
     "@mikuroxina/mini-fn": "7.2.0",
     "@poporonnet/snowflakegen": "0.1.2",
     "@valkey/valkey-glide": "2.3.1",
+    "better-auth": "1.6.9",
+    "drizzle-orm": "0.45.2",
+    "pg": "8.20.0",
     "valibot": "1.3.1"
   }
 }
