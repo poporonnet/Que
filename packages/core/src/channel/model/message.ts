@@ -58,7 +58,7 @@ export class Message {
     const parsedRes = v.safeParse(createMessageArgsSchema, args);
     if (!parsedRes.success) {
       return Result.err(
-        new Error(`Invalid CreateMessageArgs`, {
+        new Error("Invalid CreateMessageArgs", {
           cause: { issues: parsedRes.issues },
         }),
       );
@@ -66,7 +66,7 @@ export class Message {
 
     if (parsedRes.output.text.length === 0) {
       // ToDo: Attachmentが存在するときだけ0文字のtextが許可されるが，現在未実装なのでエラーにする
-      return Result.err(new Error(`Text must be at least 1 character long`));
+      return Result.err(new Error("Text must be at least 1 character long"));
     }
 
     const id = idGenerator.encodeWithBase32<Message>();
@@ -85,11 +85,11 @@ export class Message {
     const parsedRes = v.safeParse(createMessageArgsSchema.entries.text, text);
     if (!parsedRes.success) {
       return Result.err(
-        new Error(`Invalid text`, { cause: { issues: parsedRes.issues } }),
+        new Error("Invalid text", { cause: { issues: parsedRes.issues } }),
       );
     }
     if (parsedRes.output.length === 0) {
-      return Result.err(new Error(`Text must be at least 1 character long`));
+      return Result.err(new Error("Text must be at least 1 character long"));
     }
 
     const oldText = this.#text;
