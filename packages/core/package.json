@@ -5,7 +5,8 @@
   "scripts": {
     "test": "vitest run",
     "check": "tsc --noEmit && biome check",
-    "ci": "tsc && biome ci"
+    "ci": "tsc && biome ci",
+    "db": "drizzle-kit"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.12",
