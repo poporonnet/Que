@@ -1,5 +1,6 @@
 import { ColorSchemeScript, MantineProvider } from "@mantine/core";
 import type { Preview } from "@storybook/react-vite";
+import { themes } from "storybook/theming";
 import { theme } from "#/theme";
 import "@mantine/core/styles.css";
 
@@ -11,12 +12,14 @@ const preview: Preview = {
         date: /Date$/i,
       },
     },
-    backgrounds: { disable: true },
     layout: "centered",
+    docs: {
+      theme: themes.dark,
+    },
   },
   decorators: [
     (Story, context) => {
-      const scheme = (context.globals.theme || "light") as "light" | "dark";
+      const scheme = (context.globals.theme || "dark") as "light" | "dark";
       return (
         <MantineProvider theme={theme} forceColorScheme={scheme}>
           <ColorSchemeScript />

@@ -1,0 +1,5 @@
+.slot {
+  overflow: hidden;
+  text-wrap: nowrap;
+  transition: all 0.2s;
+}
