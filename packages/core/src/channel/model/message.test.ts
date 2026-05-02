@@ -7,6 +7,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import type { ChannelId } from "./channel.js";
 import { Message } from "./message.js";
+import type { AccountId } from "#/account/model/account.js";
 
 vi.mock("#/id/idGenerator.js", async () => {
   const { SnowflakeIdGenerator, DefaultClock } = await import(
@@ -26,8 +27,6 @@ const testIdGenerator = new SnowflakeIdGenerator({
   epochSecond: 166985280n,
   workerId: 0,
 });
-
-type AccountId = ID<"AccountId">;
 
 const ACTOR = testIdGenerator.encodeWithBase32() as AccountId;
 const CHANNEL_ID = testIdGenerator.encodeWithBase32() as unknown as ChannelId;

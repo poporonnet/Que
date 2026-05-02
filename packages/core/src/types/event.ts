@@ -1,7 +1,5 @@
+import type { AccountId } from "#/account/model/account.js";
 import type { ID } from "@poporonnet/snowflakegen";
-
-// ToDo: AccountIdが定義されたらそちらを使う
-type AccountId = ID<"AccountId">;
 
 // Note: 本来はDomainEventを入れるべきだが，DomainEventがジェネリックなのでとりあえずstringを入れておく
 export type EventId = ID<"EventId">;

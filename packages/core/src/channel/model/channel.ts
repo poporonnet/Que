@@ -6,9 +6,7 @@ import {
   type ChannelEvent,
   channelEventFactory,
 } from "./event/channelEvents.js";
-
-// ToDo: AccountIdが定義されたらそちらを使う
-type AccountId = ID<"AccountId">;
+import type { AccountId } from "#/account/model/account.js";
 
 export interface ChannelConstructorArgs {
   id: ChannelId;
