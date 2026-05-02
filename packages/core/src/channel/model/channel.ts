@@ -1,12 +1,12 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
 import type { ID } from "@poporonnet/snowflakegen";
 import * as v from "valibot";
+import type { AccountId } from "#/account/model/account.js";
 import { idGenerator } from "#/id/idGenerator.js";
 import {
   type ChannelEvent,
   channelEventFactory,
 } from "./event/channelEvents.js";
-import type { AccountId } from "#/account/model/account.js";
 
 export interface ChannelConstructorArgs {
   id: ChannelId;

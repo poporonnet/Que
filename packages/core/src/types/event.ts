@@ -1,5 +1,5 @@
-import type { AccountId } from "#/account/model/account.js";
 import type { ID } from "@poporonnet/snowflakegen";
+import type { AccountId } from "#/account/model/account.js";
 
 // Note: 本来はDomainEventを入れるべきだが，DomainEventがジェネリックなのでとりあえずstringを入れておく
 export type EventId = ID<"EventId">;

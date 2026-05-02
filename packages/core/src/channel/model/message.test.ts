@@ -1,13 +1,9 @@
 import { Result } from "@mikuroxina/mini-fn";
-import {
-  DefaultClock,
-  type ID,
-  SnowflakeIdGenerator,
-} from "@poporonnet/snowflakegen";
+import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
 import { describe, expect, it, vi } from "vitest";
+import type { AccountId } from "#/account/model/account.js";
 import type { ChannelId } from "./channel.js";
 import { Message } from "./message.js";
-import type { AccountId } from "#/account/model/account.js";
 
 vi.mock("#/id/idGenerator.js", async () => {
   const { SnowflakeIdGenerator, DefaultClock } = await import(

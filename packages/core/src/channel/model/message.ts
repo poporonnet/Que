@@ -1,11 +1,11 @@
 import { Result } from "@mikuroxina/mini-fn";
 import type { ID } from "@poporonnet/snowflakegen";
 import * as v from "valibot";
+import type { AccountId } from "#/account/model/account.js";
 import { idGenerator } from "#/id/idGenerator.js";
 import type { ChannelId } from "./channel.js";
 import type { MessageEvent } from "./event/messageEvents.js";
 import { messageEventFactory } from "./event/messageEvents.js";
-import type { AccountId } from "#/account/model/account.js";
 
 export const createMessageArgsSchema = v.object({
   text: v.pipe(
