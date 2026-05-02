@@ -1,5 +1,9 @@
 import { Result } from "@mikuroxina/mini-fn";
-import { DefaultClock, SnowflakeIdGenerator, type ID } from "@poporonnet/snowflakegen";
+import {
+  DefaultClock,
+  type ID,
+  SnowflakeIdGenerator,
+} from "@poporonnet/snowflakegen";
 import { describe, expect, it, vi } from "vitest";
 import type { ChannelId } from "./channel.js";
 import { Message } from "./message.js";
@@ -23,7 +27,7 @@ const testIdGenerator = new SnowflakeIdGenerator({
   workerId: 0,
 });
 
-type AccountId = ID<"AccountId">
+type AccountId = ID<"AccountId">;
 
 const ACTOR = testIdGenerator.encodeWithBase32() as AccountId;
 const CHANNEL_ID = testIdGenerator.encodeWithBase32() as unknown as ChannelId;
@@ -72,16 +76,48 @@ describe("Message.new", () => {
     const trimCases = [
       { label: "先頭の改行が削除される", input: "\nHello", expected: "Hello" },
       { label: "末尾の改行が削除される", input: "Hello\n", expected: "Hello" },
-      { label: "先頭末尾の改行が削除される", input: "\nHello\n", expected: "Hello" },
+      {
+        label: "先頭末尾の改行が削除される",
+        input: "\nHello\n",
+        expected: "Hello",
+      },
       { label: "先頭の空白が削除される", input: "   Hello", expected: "Hello" },
       { label: "末尾の空白が削除される", input: "Hello   ", expected: "Hello" },
-      { label: "先頭末尾の空白と改行が削除される", input: "\n  Hello  \n", expected: "Hello" },
-      { label: "中間の改行は保持される", input: "Hello\nWorld", expected: "Hello\nWorld" },
-      { label: "複数行テキスト", input: "Hello\nWorld\nFoo", expected: "Hello\nWorld\nFoo" },
-      { label: "先頭に改行がある複数行テキスト", input: "\nHello\nWorld", expected: "Hello\nWorld" },
-      { label: "末尾に改行がある複数行テキスト", input: "Hello\nWorld\n", expected: "Hello\nWorld" },
-      { label: "先頭末尾に改行がある複数行テキスト", input: "\nHello\nWorld\n", expected: "Hello\nWorld" },
-      { label: "複数行の間に空行がある", input: "Hello\n\nWorld", expected: "Hello\n\nWorld" },
+      {
+        label: "先頭末尾の空白と改行が削除される",
+        input: "\n  Hello  \n",
+        expected: "Hello",
+      },
+      {
+        label: "中間の改行は保持される",
+        input: "Hello\nWorld",
+        expected: "Hello\nWorld",
+      },
+      {
+        label: "複数行テキスト",
+        input: "Hello\nWorld\nFoo",
+        expected: "Hello\nWorld\nFoo",
+      },
+      {
+        label: "先頭に改行がある複数行テキスト",
+        input: "\nHello\nWorld",
+        expected: "Hello\nWorld",
+      },
+      {
+        label: "末尾に改行がある複数行テキスト",
+        input: "Hello\nWorld\n",
+        expected: "Hello\nWorld",
+      },
+      {
+        label: "先頭末尾に改行がある複数行テキスト",
+        input: "\nHello\nWorld\n",
+        expected: "Hello\nWorld",
+      },
+      {
+        label: "複数行の間に空行がある",
+        input: "Hello\n\nWorld",
+        expected: "Hello\n\nWorld",
+      },
     ];
     for (const { label, input, expected } of trimCases) {
       it(label, () => {
@@ -153,16 +189,56 @@ describe("edit", () => {
 
   describe("edit時の先頭末尾の改行と空白処理", () => {
     const editTrimCases = [
-      { label: "先頭の改行が削除される", input: "\nnew text", expected: "new text" },
-      { label: "末尾の改行が削除される", input: "new text\n", expected: "new text" },
-      { label: "先頭末尾の改行が削除される", input: "\nnew text\n", expected: "new text" },
-      { label: "先頭末尾の空白と改行が削除される", input: "\n  new text  \n", expected: "new text" },
-      { label: "中間の改行は保持される", input: "new\ntext", expected: "new\ntext" },
-      { label: "複数行テキスト", input: "line1\nline2\nline3", expected: "line1\nline2\nline3" },
-      { label: "先頭に改行がある複数行テキスト", input: "\nline1\nline2", expected: "line1\nline2" },
-      { label: "末尾に改行がある複数行テキスト", input: "line1\nline2\n", expected: "line1\nline2" },
-      { label: "先頭末尾に改行がある複数行テキスト", input: "\nline1\nline2\n", expected: "line1\nline2" },
-      { label: "複数行の間に空行がある", input: "line1\n\nline2", expected: "line1\n\nline2" },
+      {
+        label: "先頭の改行が削除される",
+        input: "\nnew text",
+        expected: "new text",
+      },
+      {
+        label: "末尾の改行が削除される",
+        input: "new text\n",
+        expected: "new text",
+      },
+      {
+        label: "先頭末尾の改行が削除される",
+        input: "\nnew text\n",
+        expected: "new text",
+      },
+      {
+        label: "先頭末尾の空白と改行が削除される",
+        input: "\n  new text  \n",
+        expected: "new text",
+      },
+      {
+        label: "中間の改行は保持される",
+        input: "new\ntext",
+        expected: "new\ntext",
+      },
+      {
+        label: "複数行テキスト",
+        input: "line1\nline2\nline3",
+        expected: "line1\nline2\nline3",
+      },
+      {
+        label: "先頭に改行がある複数行テキスト",
+        input: "\nline1\nline2",
+        expected: "line1\nline2",
+      },
+      {
+        label: "末尾に改行がある複数行テキスト",
+        input: "line1\nline2\n",
+        expected: "line1\nline2",
+      },
+      {
+        label: "先頭末尾に改行がある複数行テキスト",
+        input: "\nline1\nline2\n",
+        expected: "line1\nline2",
+      },
+      {
+        label: "複数行の間に空行がある",
+        input: "line1\n\nline2",
+        expected: "line1\n\nline2",
+      },
     ];
     for (const { label, input, expected } of editTrimCases) {
       it(label, () => {
