@@ -1,10 +1,12 @@
 import { idGenerator } from "#/id/idGenerator.js";
 import type { DomainEvent, DomainEventNameOf } from "#/types/event.js";
+import type { Option } from "@mikuroxina/mini-fn";
 import type { AccountId } from "../account.js";
 
 export type AccountEvent =
   | AccountCreatedEvent
   | AccountActivatedEvent
+  | AccountDeactivatedEvent
   | AccountSessionStartedEvent
   | AccountSessionEndedEvent
   | AccountAvatarSetEvent
@@ -31,6 +33,16 @@ export const accountEventFactory = {
   activated(
     args: AccountEventArgs<AccountActivatedEvent>,
   ): AccountActivatedEvent {
+    return {
+      ...args,
+      id: idGenerator.encodeWithBase32<"EventId">(),
+      timestamp: new Date(),
+      version: 1,
+    };
+  },
+  deactivated(
+    args: AccountEventArgs<AccountDeactivatedEvent>,
+  ): AccountDeactivatedEvent {
     return {
       ...args,
       id: idGenerator.encodeWithBase32<"EventId">(),
@@ -101,9 +113,11 @@ export const accountEventFactory = {
 };
 
 export interface AccountCreatedEvent
-  extends DomainEvent<AccountId, "channel.created", void> {}
+  extends DomainEvent<AccountId, "account.created", void> {}
 export interface AccountActivatedEvent
   extends DomainEvent<AccountId, "account.activated", void> {}
+export interface AccountDeactivatedEvent
+  extends DomainEvent<AccountId, "account.deactivated", void> {}
 
 export interface AccountSessionStartedEvent
   extends DomainEvent<
@@ -121,7 +135,7 @@ export interface AccountAvatarSetEvent
     "account.avatar.set",
     // Note: AvatarIdを入れる？
     // ToDo: AvatarIdが定義されたらそちらを使う
-    string
+    Option.Option<string>
   > {}
 export interface AccountAvatarChangedEvent
   extends DomainEvent<AccountId, "account.avatar.changed", string> {}
