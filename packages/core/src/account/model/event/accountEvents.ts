@@ -1,7 +1,8 @@
+import type { Option } from "@mikuroxina/mini-fn";
 import { idGenerator } from "#/id/idGenerator.js";
 import type { DomainEvent, DomainEventNameOf } from "#/types/event.js";
-import type { Option } from "@mikuroxina/mini-fn";
 import type { AccountId } from "../account.js";
+import type { PendingAccountId } from "../pendingAccount.js";
 
 export type AccountEvent =
   | AccountCreatedEvent
@@ -113,7 +114,7 @@ export const accountEventFactory = {
 };
 
 export interface AccountCreatedEvent
-  extends DomainEvent<AccountId, "account.created", void> {}
+  extends DomainEvent<PendingAccountId, "account.created", void> {}
 export interface AccountActivatedEvent
   extends DomainEvent<AccountId, "account.activated", void> {}
 export interface AccountDeactivatedEvent

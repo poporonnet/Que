@@ -2,7 +2,7 @@ import { Option, Result } from "@mikuroxina/mini-fn";
 import type { ID } from "@poporonnet/snowflakegen";
 import * as v from "valibot";
 import { idGenerator } from "#/id/idGenerator.js";
-import { Account, usernameSchema } from "./account.js";
+import { Account, type AccountId, usernameSchema } from "./account.js";
 import type { AccountEvent } from "./event/accountEvents.js";
 import { accountEventFactory } from "./event/accountEvents.js";
 
@@ -26,11 +26,12 @@ export class PendingAccount {
   }
 
   static new(): PendingAccount {
-    const id = idGenerator.encodeWithBase32<PendingAccount>();
+    const id: PendingAccountId = idGenerator.encodeWithBase32<PendingAccount>();
 
     const createdEvent = accountEventFactory.created({
-      actor: id as any, // PendingAccountId を AccountId としてキャスト（同じ値）
-      target: id as any,
+      // Note: actorはAccountIdでないといけないが，自己登録した場合は仮アカウントのidを入れたいのでunknownを通してキャストする
+      actor: id as unknown as AccountId,
+      target: id,
       eventName: "account.created",
       changes: { before: undefined, after: undefined },
     });

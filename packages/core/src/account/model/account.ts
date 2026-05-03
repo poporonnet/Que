@@ -3,13 +3,13 @@ import type { ID } from "@poporonnet/snowflakegen";
 import * as v from "valibot";
 import type { AccountEvent } from "./event/accountEvents.js";
 import { accountEventFactory } from "./event/accountEvents.js";
-import { InactiveAccount } from "./inactiveAccount.js";
+import { InactiveAccount, type InactiveAccountId } from "./inactiveAccount.js";
 
 export type AccountId = ID<Account>;
 
 export const usernameSchema = v.pipe(
   v.string(),
-  v.regex(/^[A-Za-z0-9_]$/),
+  v.regex(/^[A-Za-z0-9_]+$/),
   v.minLength(3),
   v.maxLength(32),
 );
@@ -145,8 +145,9 @@ export class Account {
     });
     this.#events.push(event);
 
-    return InactiveAccount.reconstruct({
-      id: this.#id as any, // AccountId を InactiveAccountId としてキャスト
+    return InactiveAccount.new({
+      // Note: AccountIdはInactiveAccountIdのサブタイプなのでunknownを通してキャストする
+      id: this.#id as unknown as InactiveAccountId,
       username: this.#username,
       nickname: this.#nickname,
       avatarId: this.#avatarId,

@@ -1,4 +1,4 @@
-import { Option } from "@mikuroxina/mini-fn";
+import type { Option } from "@mikuroxina/mini-fn";
 import type { ID } from "@poporonnet/snowflakegen";
 
 export type InactiveAccountId = ID<InactiveAccount>;
@@ -26,7 +26,7 @@ export class InactiveAccount {
     this.#bio = args.bio;
   }
 
-  static reconstruct(args: InactiveAccountConstructorArgs): InactiveAccount {
+  static new(args: InactiveAccountConstructorArgs): InactiveAccount {
     return new InactiveAccount(args);
   }
 
