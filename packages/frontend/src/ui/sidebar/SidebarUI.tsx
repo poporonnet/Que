@@ -20,7 +20,7 @@ import type { ReactNode } from "react";
 import styles from "./SidebarUI.module.css";
 
 export type SidebarUIProps = {
-  width: number;
+  width: number | string;
   accountName: string;
   accountIcon: string;
   expanded: boolean;
