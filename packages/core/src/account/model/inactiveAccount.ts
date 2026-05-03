@@ -1,5 +1,6 @@
 import type { Option } from "@mikuroxina/mini-fn";
 import type { ID } from "@poporonnet/snowflakegen";
+import type { AvatarId } from "./account.js";
 
 export type InactiveAccountId = ID<InactiveAccount>;
 
@@ -7,7 +8,7 @@ export interface InactiveAccountConstructorArgs {
   id: InactiveAccountId;
   username: string;
   nickname: Option.Option<string>;
-  avatarId: Option.Option<string>;
+  avatarId: Option.Option<AvatarId>;
   bio: string;
 }
 
@@ -15,7 +16,7 @@ export class InactiveAccount {
   readonly #id: InactiveAccountId;
   readonly #username: string;
   readonly #nickname: Option.Option<string>;
-  readonly #avatarId: Option.Option<string>;
+  readonly #avatarId: Option.Option<AvatarId>;
   readonly #bio: string;
 
   private constructor(args: InactiveAccountConstructorArgs) {
@@ -42,7 +43,7 @@ export class InactiveAccount {
     return this.#nickname;
   }
 
-  getAvatarId(): Option.Option<string> {
+  getAvatarId(): Option.Option<AvatarId> {
     return this.#avatarId;
   }
 

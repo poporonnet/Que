@@ -1,7 +1,7 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
 import { describe, expect, it, vi } from "vitest";
-import type { AccountId } from "./account.js";
+import type { AccountId, AvatarId } from "./account.js";
 import { Account } from "./account.js";
 import { InactiveAccount } from "./inactiveAccount.js";
 
@@ -26,6 +26,10 @@ const testIdGenerator = new SnowflakeIdGenerator({
 
 const ACTOR = testIdGenerator.encodeWithBase32() as unknown as AccountId;
 const ACCOUNT_ID = testIdGenerator.encodeWithBase32<Account>();
+const AVATAR_ID =
+  testIdGenerator.encodeWithBase32<"Avatar">() as unknown as AvatarId;
+const AVATAR_ID_2 =
+  testIdGenerator.encodeWithBase32<"Avatar">() as unknown as AvatarId;
 
 function makeAccount(
   overrides: { username?: string; nickname?: string; bio?: string } = {},
@@ -88,7 +92,7 @@ describe("Account.deactivate", () => {
 describe("Account.setAvatar", () => {
   it("アバターを設定すると avatar.set イベントが発行される", () => {
     const account = makeAccount();
-    account.setAvatar(ACTOR, "avatar-id-123");
+    account.setAvatar(ACTOR, AVATAR_ID);
 
     const events = account.pullEvents();
     expect(events).toHaveLength(1);
@@ -100,11 +104,11 @@ describe("Account.setAvatar", () => {
       id: ACCOUNT_ID,
       username: "testuser",
       nickname: Option.none(),
-      avatarId: Option.some("old-avatar"),
+      avatarId: Option.some(AVATAR_ID),
       bio: "",
     });
 
-    account.setAvatar(ACTOR, "new-avatar");
+    account.setAvatar(ACTOR, AVATAR_ID_2);
     const events = account.pullEvents();
     expect(events).toHaveLength(1);
     expect(events[0].eventName).toBe("account.avatar.changed");

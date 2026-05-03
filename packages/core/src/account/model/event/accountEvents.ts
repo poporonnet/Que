@@ -1,7 +1,7 @@
 import type { Option } from "@mikuroxina/mini-fn";
 import { idGenerator } from "#/id/idGenerator.js";
 import type { DomainEvent, DomainEventNameOf } from "#/types/event.js";
-import type { AccountId } from "../account.js";
+import type { AccountId, AvatarId } from "../account.js";
 import type { PendingAccountId } from "../pendingAccount.js";
 
 export type AccountEvent =
@@ -134,14 +134,16 @@ export interface AccountAvatarSetEvent
   extends DomainEvent<
     AccountId,
     "account.avatar.set",
-    // Note: AvatarIdを入れる？
-    // ToDo: AvatarIdが定義されたらそちらを使う
-    Option.Option<string>
+    Option.Option<AvatarId>
   > {}
 export interface AccountAvatarChangedEvent
-  extends DomainEvent<AccountId, "account.avatar.changed", string> {}
+  extends DomainEvent<AccountId, "account.avatar.changed", AvatarId> {}
 export interface AccountAvatarUnsetEvent
-  extends DomainEvent<AccountId, "account.avatar.unset", string> {}
+  extends DomainEvent<
+    AccountId,
+    "account.avatar.unset",
+    Option.Option<AvatarId>
+  > {}
 
 export interface AccountProfileBioChangedEvent
   extends DomainEvent<AccountId, "account.profile.bio.changed", string> {}

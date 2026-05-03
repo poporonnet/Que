@@ -1,6 +1,7 @@
 import { Option } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
 import { describe, expect, it, vi } from "vitest";
+import type { AvatarId } from "./account.js";
 import { InactiveAccount } from "./inactiveAccount.js";
 
 vi.mock("#/id/idGenerator.js", async () => {
@@ -23,13 +24,15 @@ const testIdGenerator = new SnowflakeIdGenerator({
 });
 
 const ACCOUNT_ID = testIdGenerator.encodeWithBase32<InactiveAccount>();
+const AVATAR_ID =
+  testIdGenerator.encodeWithBase32<"Avatar">() as unknown as AvatarId;
 
 function makeInactiveAccount(
   overrides: {
     username?: string;
     nickname?: string;
     bio?: string;
-    avatarId?: string;
+    avatarId?: AvatarId;
   } = {},
 ): InactiveAccount {
   return InactiveAccount.new({
@@ -88,9 +91,9 @@ describe("InactiveAccount.getNickname", () => {
 describe("InactiveAccount.getAvatarId", () => {
   it("アバターIDがある場合は Some で返される", () => {
     const inactiveAccount = makeInactiveAccount({
-      avatarId: "avatar-123",
+      avatarId: AVATAR_ID,
     });
-    expect(inactiveAccount.getAvatarId()).toEqual(Option.some("avatar-123"));
+    expect(inactiveAccount.getAvatarId()).toEqual(Option.some(AVATAR_ID));
   });
 
   it("アバターIDがない場合は None で返される", () => {
@@ -118,14 +121,14 @@ describe("InactiveAccount データ保持", () => {
     const inactiveAccount = makeInactiveAccount({
       username: "john",
       nickname: "John Doe",
-      avatarId: "avatar-456",
+      avatarId: AVATAR_ID,
       bio: "I was active",
     });
 
     expect(inactiveAccount.getId()).toBe(ACCOUNT_ID);
     expect(inactiveAccount.getUsername()).toBe("john");
     expect(inactiveAccount.getNickname()).toEqual(Option.some("John Doe"));
-    expect(inactiveAccount.getAvatarId()).toEqual(Option.some("avatar-456"));
+    expect(inactiveAccount.getAvatarId()).toEqual(Option.some(AVATAR_ID));
     expect(inactiveAccount.getBio()).toBe("I was active");
   });
 });

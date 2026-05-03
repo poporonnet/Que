@@ -6,6 +6,7 @@ import { accountEventFactory } from "./event/accountEvents.js";
 import { InactiveAccount, type InactiveAccountId } from "./inactiveAccount.js";
 
 export type AccountId = ID<Account>;
+export type AvatarId = ID<"Avatar">;
 
 export const usernameSchema = v.pipe(
   v.string(),
@@ -31,7 +32,7 @@ export interface AccountConstructorArgs {
   id: AccountId;
   username: string;
   nickname: Option.Option<string>;
-  avatarId: Option.Option<string>;
+  avatarId: Option.Option<AvatarId>;
   bio: string;
 }
 
@@ -41,7 +42,7 @@ export class Account {
   readonly #id: AccountId;
   #username: string;
   #nickname: Option.Option<string>;
-  #avatarId: Option.Option<string>;
+  #avatarId: Option.Option<AvatarId>;
   #bio: string;
 
   private constructor(
@@ -63,7 +64,7 @@ export class Account {
     return new Account(args, events);
   }
 
-  setAvatar(actor: AccountId, avatarId: string): void {
+  setAvatar(actor: AccountId, avatarId: AvatarId): void {
     const oldAvatarId = this.#avatarId;
     this.#avatarId = Option.some(avatarId);
 
@@ -94,7 +95,7 @@ export class Account {
   }
 
   unsetAvatar(actor: AccountId): void {
-    const oldAvatarId = Option.unwrapOr("")(this.#avatarId);
+    const oldAvatarId = this.#avatarId;
     this.#avatarId = Option.none();
 
     const event = accountEventFactory.avatarUnset({
@@ -103,7 +104,7 @@ export class Account {
       eventName: "account.avatar.unset",
       changes: {
         before: oldAvatarId,
-        after: "",
+        after: Option.none(),
       },
     });
     this.#events.push(event);
@@ -171,7 +172,7 @@ export class Account {
     return this.#nickname;
   }
 
-  getAvatarId(): Option.Option<string> {
+  getAvatarId(): Option.Option<AvatarId> {
     return this.#avatarId;
   }
 
