@@ -42,8 +42,16 @@ export const SidebarUI = ({
   onClickSettings,
   children,
 }: SidebarUIProps) => (
-  <Paper radius="sm" bg="#444444" c="white" p="0.5rem" h="100%" w={width}>
-    <Stack gap={0} h="100%" align={expanded ? "left" : "center"}>
+  <Paper
+    radius="sm"
+    bg="#444444"
+    c="white"
+    p="0.5rem"
+    h="100%"
+    w={width}
+    className={styles.container}
+  >
+    <Stack gap={0} h="100%" align="left">
       <Stack gap="0.5rem" align="left">
         <ActionIcon
           onClick={toggleExpand}
@@ -77,7 +85,7 @@ export const SidebarUI = ({
           p={0}
           h="1.75rem"
         >
-          <Group gap="0.5rem">
+          <Group gap="0.5rem" wrap="nowrap">
             <ThemeIcon variant="transparent" c="white" bd={0}>
               <IconHome />
             </ThemeIcon>
