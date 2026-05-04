@@ -2,7 +2,7 @@ import { Option, Result } from "@mikuroxina/mini-fn";
 import type { ID } from "@poporonnet/snowflakegen";
 import * as v from "valibot";
 import { idGenerator } from "#/id/idGenerator.js";
-import { Account, type AccountId, usernameSchema } from "./account.js";
+import { Account, type AccountId, accountNameSchema } from "./account.js";
 import type { AccountEvent } from "./event/accountEvents.js";
 import { accountEventFactory } from "./event/accountEvents.js";
 
@@ -44,7 +44,7 @@ export class PendingAccount {
   }
 
   activate(username: string): Result.Result<Error, Account> {
-    const parsedRes = v.safeParse(usernameSchema, username);
+    const parsedRes = v.safeParse(accountNameSchema, username);
     if (!parsedRes.success) {
       return Result.err(
         new Error(`Invalid username`, { cause: { issues: parsedRes.issues } }),

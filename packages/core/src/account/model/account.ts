@@ -8,7 +8,7 @@ import { InactiveAccount, type InactiveAccountId } from "./inactiveAccount.js";
 export type AccountId = ID<Account>;
 export type AvatarId = ID<"Avatar">;
 
-export const usernameSchema = v.pipe(
+export const accountNameSchema = v.pipe(
   v.string(),
   v.regex(/^[A-Za-z0-9_]+$/),
   v.minLength(3),
@@ -24,7 +24,7 @@ export const nicknameSchema = v.pipe(
 
 export const bioSchema = v.pipe(
   v.string(),
-  v.regex(/^[\p{L}\p{N}\p{P}\p{S}\p{Zs}]*$/u),
+  v.transform((s) => s.trim()),
   v.maxLength(256),
 );
 
@@ -40,7 +40,7 @@ export class Account {
   #events: AccountEvent[];
 
   readonly #id: AccountId;
-  #username: string;
+  #accountName: string;
   #nickname: Option.Option<string>;
   #avatarId: Option.Option<AvatarId>;
   #bio: string;
@@ -50,7 +50,7 @@ export class Account {
     events: AccountEvent[] = [],
   ) {
     this.#id = args.id;
-    this.#username = args.username;
+    this.#accountName = args.username;
     this.#nickname = args.nickname;
     this.#avatarId = args.avatarId;
     this.#bio = args.bio;
@@ -149,7 +149,7 @@ export class Account {
     return InactiveAccount.new({
       // Note: AccountIdはInactiveAccountIdのサブタイプなのでunknownを通してキャストする
       id: this.#id as unknown as InactiveAccountId,
-      username: this.#username,
+      username: this.#accountName,
       nickname: this.#nickname,
       avatarId: this.#avatarId,
       bio: this.#bio,
@@ -165,7 +165,7 @@ export class Account {
   }
 
   getUsername(): string {
-    return this.#username;
+    return this.#accountName;
   }
 
   getNickname(): Option.Option<string> {
