@@ -47,7 +47,9 @@ export class PendingAccount {
     const parsedRes = v.safeParse(accountNameSchema, accountName);
     if (!parsedRes.success) {
       return Result.err(
-        new Error("Invalid account name", { cause: { issues: parsedRes.issues } }),
+        new Error("Invalid account name", {
+          cause: { issues: parsedRes.issues },
+        }),
       );
     }
 
