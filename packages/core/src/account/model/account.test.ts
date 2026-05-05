@@ -122,6 +122,7 @@ describe("Account.changeProfileBio", () => {
       { label: "256文字", bio: "a".repeat(256) },
       { label: "通常のテキスト", bio: "Hello, world!" },
       { label: "日本語", bio: "こんにちは" },
+      { label: "改行を含む", bio: "1行目\n2行目\n3行目" },
     ];
     for (const { label, bio } of validCases) {
       it(`bio が${label}の場合は変更され profile.bio.changed イベントが発行される`, () => {
