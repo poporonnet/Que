@@ -135,9 +135,7 @@ describe("Account.changeProfileBio", () => {
       });
     }
 
-    const invalidCases = [
-      { label: "257文字", bio: "a".repeat(257) },
-    ];
+    const invalidCases = [{ label: "257文字", bio: "a".repeat(257) }];
     for (const { label, bio } of invalidCases) {
       it(`bio が${label}の場合はエラーになりイベントも発行されない`, () => {
         const account = makeAccount();
