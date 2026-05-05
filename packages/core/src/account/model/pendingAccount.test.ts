@@ -48,42 +48,42 @@ describe("PendingAccount.reconstruct", () => {
 });
 
 describe("PendingAccount.activate", () => {
-  describe("username バリデーション", () => {
+  describe("accountName バリデーション", () => {
     const validCases = [
-      { label: "3文字", username: "abc" },
-      { label: "32文字", username: "a".repeat(32) },
-      { label: "アンダースコアを含む", username: "user_name" },
-      { label: "数字を含む", username: "user123" },
-      { label: "通常の username", username: "validuser" },
+      { label: "3文字", accountName: "abc" },
+      { label: "32文字", accountName: "a".repeat(32) },
+      { label: "アンダースコアを含む", accountName: "user_name" },
+      { label: "数字を含む", accountName: "user123" },
+      { label: "通常", accountName: "validuser" },
     ];
-    for (const { label, username } of validCases) {
-      it(`username が${label}でも Account が作成される`, () => {
+    for (const { label, accountName } of validCases) {
+      it(`accountName が${label}でも Account が作成される`, () => {
         const pending = PendingAccount.new();
         pending.pullEvents();
 
-        const result = pending.activate(username);
+        const result = pending.activate(accountName);
 
         expect(Result.isOk(result)).toBe(true);
         const account = Result.unwrap(result);
         expect(account).toBeInstanceOf(Account);
-        expect(account.getUsername()).toBe(username);
+        expect(account.getUsername()).toBe(accountName);
       });
     }
 
     const invalidCases = [
-      { label: "空文字", username: "" },
-      { label: "2文字", username: "ab" },
-      { label: "33文字", username: "a".repeat(33) },
-      { label: "記号を含む", username: "user@name" },
-      { label: "ハイフンを含む", username: "user-name" },
-      { label: "スペースを含む", username: "user name" },
+      { label: "空文字", accountName: "" },
+      { label: "2文字", accountName: "ab" },
+      { label: "33文字", accountName: "a".repeat(33) },
+      { label: "記号を含む", accountName: "user@name" },
+      { label: "ハイフンを含む", accountName: "user-name" },
+      { label: "スペースを含む", accountName: "user name" },
     ];
-    for (const { label, username } of invalidCases) {
-      it(`username が${label}の場合はエラーになる`, () => {
+    for (const { label, accountName } of invalidCases) {
+      it(`accountName が${label}の場合はエラーになる`, () => {
         const pending = PendingAccount.new();
         pending.pullEvents();
 
-        const result = pending.activate(username);
+        const result = pending.activate(accountName);
 
         expect(Result.isErr(result)).toBe(true);
       });

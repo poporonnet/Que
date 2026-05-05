@@ -43,11 +43,11 @@ export class PendingAccount {
     return new PendingAccount(args);
   }
 
-  activate(username: string): Result.Result<Error, Account> {
-    const parsedRes = v.safeParse(accountNameSchema, username);
+  activate(accountName: string): Result.Result<Error, Account> {
+    const parsedRes = v.safeParse(accountNameSchema, accountName);
     if (!parsedRes.success) {
       return Result.err(
-        new Error(`Invalid username`, { cause: { issues: parsedRes.issues } }),
+        new Error("Invalid account name", { cause: { issues: parsedRes.issues } }),
       );
     }
 
@@ -64,7 +64,7 @@ export class PendingAccount {
     const account = Account.reconstruct(
       {
         id: accountId,
-        username,
+        accountName: accountName,
         nickname: Option.none(),
         avatarId: Option.none(),
         bio: "",

@@ -29,7 +29,7 @@ const AVATAR_ID =
 
 function makeInactiveAccount(
   overrides: {
-    username?: string;
+    accountName?: string;
     nickname?: string;
     bio?: string;
     avatarId?: AvatarId;
@@ -37,7 +37,7 @@ function makeInactiveAccount(
 ): InactiveAccount {
   return InactiveAccount.new({
     id: ACCOUNT_ID,
-    username: overrides.username ?? "testuser",
+    accountName: overrides.accountName ?? "testuser",
     nickname:
       overrides.nickname !== undefined
         ? Option.some(overrides.nickname)
@@ -66,7 +66,7 @@ describe("InactiveAccount.getId", () => {
 
 describe("InactiveAccount.getUsername", () => {
   it("getUsername は正しいユーザー名を返す", () => {
-    const inactiveAccount = makeInactiveAccount({ username: "myusername" });
+    const inactiveAccount = makeInactiveAccount({ accountName: "myusername" });
     expect(inactiveAccount.getUsername()).toBe("myusername");
   });
 
@@ -119,7 +119,7 @@ describe("InactiveAccount.getBio", () => {
 describe("InactiveAccount データ保持", () => {
   it("すべてのデータが正しく保持される", () => {
     const inactiveAccount = makeInactiveAccount({
-      username: "john",
+      accountName: "john",
       nickname: "John Doe",
       avatarId: AVATAR_ID,
       bio: "I was active",

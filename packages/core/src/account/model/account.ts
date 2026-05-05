@@ -30,7 +30,7 @@ export const bioSchema = v.pipe(
 
 export interface AccountConstructorArgs {
   id: AccountId;
-  username: string;
+  accountName: string;
   nickname: Option.Option<string>;
   avatarId: Option.Option<AvatarId>;
   bio: string;
@@ -50,7 +50,7 @@ export class Account {
     events: AccountEvent[] = [],
   ) {
     this.#id = args.id;
-    this.#accountName = args.username;
+    this.#accountName = args.accountName;
     this.#nickname = args.nickname;
     this.#avatarId = args.avatarId;
     this.#bio = args.bio;
@@ -149,7 +149,7 @@ export class Account {
     return InactiveAccount.new({
       // Note: AccountIdはInactiveAccountIdのサブタイプなのでunknownを通してキャストする
       id: this.#id as unknown as InactiveAccountId,
-      username: this.#accountName,
+      accountName: this.#accountName,
       nickname: this.#nickname,
       avatarId: this.#avatarId,
       bio: this.#bio,

@@ -32,11 +32,11 @@ const AVATAR_ID_2 =
   testIdGenerator.encodeWithBase32<"Avatar">() as unknown as AvatarId;
 
 function makeAccount(
-  overrides: { username?: string; nickname?: string; bio?: string } = {},
+  overrides: { accountName?: string; nickname?: string; bio?: string } = {},
 ): Account {
   return Account.reconstruct({
     id: ACCOUNT_ID,
-    username: overrides.username ?? "testuser",
+    accountName: overrides.accountName ?? "testuser",
     nickname:
       overrides.nickname !== undefined
         ? Option.some(overrides.nickname)
@@ -77,7 +77,7 @@ describe("Account.deactivate", () => {
 
   it("deactivate 時にアカウント情報が正しく保持される", () => {
     const account = makeAccount({
-      username: "myname",
+      accountName: "myname",
       nickname: "My Name",
       bio: "Hello world",
     });
@@ -102,7 +102,7 @@ describe("Account.setAvatar", () => {
   it("既存のアバターを変更すると avatar.changed イベントが発行される", () => {
     const account = Account.reconstruct({
       id: ACCOUNT_ID,
-      username: "testuser",
+      accountName: "testuser",
       nickname: Option.none(),
       avatarId: Option.some(AVATAR_ID),
       bio: "",
