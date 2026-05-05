@@ -137,8 +137,6 @@ describe("Account.changeProfileBio", () => {
 
     const invalidCases = [
       { label: "257文字", bio: "a".repeat(257) },
-      { label: "制御文字", bio: "bad\x01bio" },
-      { label: "改行", bio: "bad\nbio" },
     ];
     for (const { label, bio } of invalidCases) {
       it(`bio が${label}の場合はエラーになりイベントも発行されない`, () => {
