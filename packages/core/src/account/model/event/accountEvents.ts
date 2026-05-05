@@ -128,7 +128,7 @@ export interface AccountSessionStartedEvent
     string
   > {}
 export interface AccountSessionEndedEvent
-  extends DomainEvent<AccountId, "account.session.ended", void> {}
+  extends DomainEvent<AccountId, "account.session.ended", string> {}
 
 export interface AccountAvatarSetEvent
   extends DomainEvent<
