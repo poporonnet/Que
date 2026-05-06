@@ -12,7 +12,7 @@ export interface ChannelRepository {
   /**
    * チャンネルを取得する
    * @param parentChannelId 親チャンネルのid。noneの場合はルートチャンネルから取得する
-   * @param depth 取得するチャンネルの深さ．noneの場合は全チャンネルを取得する
+   * @param depth 取得するチャンネルの深さ。noneの場合は全チャンネルを取得する
    */
   find(
     parentChannelId: Option.Option<ChannelId>,
