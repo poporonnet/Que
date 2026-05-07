@@ -1,5 +1,5 @@
 import type { Option } from "@mikuroxina/mini-fn";
-import type { PromiseResult } from "#/types/minifn.js";
+import type { PromiseResult } from "#/types/miniFn.js";
 import type { Channel, ChannelId } from "../channel.js";
 
 export interface ChannelRepository {

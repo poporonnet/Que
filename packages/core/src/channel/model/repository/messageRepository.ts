@@ -1,5 +1,5 @@
 import type { Option } from "@mikuroxina/mini-fn";
-import type { PromiseResult } from "#/types/minifn.js";
+import type { PromiseResult } from "#/types/miniFn.js";
 import type { ChannelId } from "../channel.js";
 import type { Message, MessageId } from "../message.js";
 
@@ -7,9 +7,7 @@ import type { Message, MessageId } from "../message.js";
  * before/afterは両方同時に指定できない
  */
 export interface MessageCursor {
-  cursor: Option.Option<
-    { before: MessageId } | { after: MessageId }
-  >;
+  cursor: Option.Option<{ before: MessageId } | { after: MessageId }>;
   limit: Option.Option<number>;
 }
 
