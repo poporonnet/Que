@@ -1,10 +1,7 @@
 import { Result } from "@mikuroxina/mini-fn";
-import {
-  DefaultClock,
-  type ID,
-  SnowflakeIdGenerator,
-} from "@poporonnet/snowflakegen";
+import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
 import { describe, expect, it, vi } from "vitest";
+import type { AccountId } from "#/account/model/account.js";
 import type { ChannelId } from "./channel.js";
 import { Message } from "./message.js";
 
@@ -26,8 +23,6 @@ const testIdGenerator = new SnowflakeIdGenerator({
   epochSecond: 166985280n,
   workerId: 0,
 });
-
-type AccountId = ID<"AccountId">;
 
 const ACTOR = testIdGenerator.encodeWithBase32() as AccountId;
 const CHANNEL_ID = testIdGenerator.encodeWithBase32() as unknown as ChannelId;
