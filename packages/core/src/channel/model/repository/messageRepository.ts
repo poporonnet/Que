@@ -8,7 +8,7 @@ import type { Message, MessageId } from "../message.js";
  */
 export interface MessageCursor {
   cursor: Option.Option<
-    { before: MessageId; after: never } | { before: never; after: MessageId }
+    { before: MessageId } | { after: MessageId }
   >;
   limit: Option.Option<number>;
 }
