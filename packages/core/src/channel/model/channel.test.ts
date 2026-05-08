@@ -31,9 +31,15 @@ const PARENT_ID = testIdGenerator.encodeWithBase32<Channel>();
 const validBase32 = "MFRA====";
 
 function makeChannel(
-  overrides: { name?: string; topic?: string; parentChannelId?: string } = {},
+  overrides: {
+    name?: string;
+    topic?: string;
+    parentChannelId?: string;
+    ancestors?: ChannelId[];
+  } = {},
 ): ReturnType<typeof Channel.new> {
   return Channel.new({
+    id: testIdGenerator.encodeWithBase32<Channel>(),
     name: overrides.name ?? "general",
     topic: overrides.topic ?? "話題",
     actor: ACTOR,
@@ -41,6 +47,7 @@ function makeChannel(
       overrides.parentChannelId !== undefined
         ? Option.some(overrides.parentChannelId as ChannelId)
         : Option.none(),
+    ancestors: overrides.ancestors ?? [],
   });
 }
 

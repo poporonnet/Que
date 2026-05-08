@@ -15,11 +15,10 @@ export interface ChannelConstructorArgs {
   isArchived: boolean;
 }
 
-export type CreateChannelArgs = Omit<
-  ChannelConstructorArgs,
-  "isArchived"
-> & {
+export type CreateChannelArgs = Omit<ChannelConstructorArgs, "isArchived"> & {
   actor: AccountId;
+  // Note: 自分自身を含む祖先チャンネルのIDリスト．
+  ancestors: ChannelId[];
 };
 
 // Note: valibotにBase32の表現がないのでパディングつきBase32の正規表現を書いておく
@@ -72,6 +71,11 @@ export class Channel {
       return Result.err(
         new Error(`Invalid args`, { cause: { issues: parsedRes.issues } }),
       );
+    }
+
+    // Note: 自分自身を含まないので4
+    if (args.ancestors.length > 4) {
+      return Result.err(new Error("Channel depth exceeds maximum (5)"));
     }
 
     if (Option.isSome(args.parentChannelId)) {
