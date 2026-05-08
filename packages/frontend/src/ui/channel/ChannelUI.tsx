@@ -13,7 +13,7 @@ export const ChannelUI = ({ name, isUnread, onClick }: ChannelUIProps) => (
     component="a"
     onClick={onClick}
     leftSection={
-      <Indicator color="orange" size={5} offset={2.5} disabled={!isUnread}>
+      <Indicator color="orange" size={6} offset={3} disabled={!isUnread}>
         <IconHash />
       </Indicator>
     }
