@@ -8,6 +8,7 @@ import { CreateChannelService } from "./create.js";
 const mockedChannelRepository = {
   save: vi.fn(),
   find: vi.fn(),
+  findById: vi.fn(),
   findAncestorsById: vi.fn(),
 } as const satisfies ChannelRepository;
 

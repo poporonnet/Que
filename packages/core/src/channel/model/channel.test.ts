@@ -264,7 +264,7 @@ describe("changeParent", () => {
   it("別の親チャンネルに変更すると positionChanged イベントが発行される", () => {
     const ch = Result.unwrap(makeChannel());
     ch.pullEvents();
-    ch.changeParent(ACTOR, Option.some(PARENT_ID));
+    ch.changeParent(ACTOR, Option.some(PARENT_ID), []);
     expect(Option.isSome(ch.getParentChannelId())).toBe(true);
     const events = ch.pullEvents();
     expect(events).toHaveLength(1);
@@ -274,17 +274,24 @@ describe("changeParent", () => {
   it("親チャンネルなしに変更するとトップレベルになる", () => {
     const ch = Result.unwrap(makeChannel({ parentChannelId: validBase32 }));
     ch.pullEvents();
-    ch.changeParent(ACTOR, Option.none());
+    ch.changeParent(ACTOR, Option.none(), []);
     expect(Option.isNone(ch.getParentChannelId())).toBe(true);
   });
 
   it("positionChanged イベントの before/after に変更前後の親チャンネルIDが入る（親なしのときは空文字）", () => {
     const ch = Result.unwrap(makeChannel());
     ch.pullEvents();
-    ch.changeParent(ACTOR, Option.some(PARENT_ID));
+    ch.changeParent(ACTOR, Option.some(PARENT_ID), []);
     const [event] = ch.pullEvents();
     expect(event.changes.before).toBe("");
     expect(event.changes.after).toBe(PARENT_ID);
+  });
+
+  it("深さが最大を超える場合はエラーになる", () => {
+    const ch = Result.unwrap(makeChannel());
+    const ancestors = Array.from({ length: 5 }, () => testIdGenerator.encodeWithBase32<Channel>());
+    const newParent = testIdGenerator.encodeWithBase32<Channel>();
+    expect(Result.isErr(ch.changeParent(ACTOR, Option.some(newParent), ancestors))).toBe(true);
   });
 });
 
