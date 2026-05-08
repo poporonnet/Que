@@ -2,7 +2,6 @@ import { Option, Result } from "@mikuroxina/mini-fn";
 import type { ID } from "@poporonnet/snowflakegen";
 import * as v from "valibot";
 import type { AccountId } from "#/account/model/account.js";
-import { idGenerator } from "#/id/idGenerator.js";
 import {
   type ChannelEvent,
   channelEventFactory,
@@ -18,7 +17,7 @@ export interface ChannelConstructorArgs {
 
 export type CreateChannelArgs = Omit<
   ChannelConstructorArgs,
-  "id" | "isArchived"
+  "isArchived"
 > & {
   actor: AccountId;
 };
@@ -89,11 +88,9 @@ export class Channel {
       }
     }
 
-    const id = idGenerator.encodeWithBase32<Channel>();
-
     const createdEvent = channelEventFactory.created({
       actor: args.actor,
-      target: id,
+      target: args.id,
       eventName: "channel.created",
       changes: { before: Option.none(), after: Option.some(args.name) },
     });
@@ -101,7 +98,7 @@ export class Channel {
     return Result.ok(
       new Channel(
         {
-          id,
+          id: args.id,
           isArchived: false,
           name: args.name,
           topic: args.topic,
