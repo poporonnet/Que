@@ -1,5 +1,6 @@
 import { GlideClient } from "@valkey/valkey-glide";
 
+// ToDo: クライアントを初期化したものを渡すようにしたい
 export function createValkeyClient() {
   return GlideClient.createClient({
     addresses: [
