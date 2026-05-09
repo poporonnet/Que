@@ -11,7 +11,6 @@ const meta = {
     </Box>
   ),
   args: {
-    message: "",
     channelName: "general",
     onMessageChange: fn(),
     onSubmit: fn(),
