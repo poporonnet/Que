@@ -10,11 +10,11 @@ export type MessageUIProps = {
 export const MessageUI = ({ icon, name, content }: MessageUIProps) => (
   <Group align="flex-start" gap="xs" wrap="nowrap">
     <Avatar src={icon} size="2.85rem" alt={name} />
-    <Stack gap="0.3rem">
+    <Stack gap={0}>
       <Title
         order={3}
         size="md"
-        lh="1rem"
+        mt="-0.1rem"
         lineClamp={1}
         className={styles.name}
       >
