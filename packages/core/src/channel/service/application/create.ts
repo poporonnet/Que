@@ -37,30 +37,18 @@ export class CreateChannelService {
           Result.ok(this.#idGenerator.encodeWithBase32<Channel>()),
         ),
       )
-      .addM(
-        "parentChannel",
+      .addMWith("ancestorChannels", (_) =>
         Option.mapOr(
-          Promise.resolve(Result.ok(Option.none())) as PromiseResult<
-            Error,
-            Option.Option<Channel>
-          >,
+          Promise.resolve(Result.ok([])) as PromiseResult<Error, Channel[]>,
         )((id: ChannelId) =>
           this.#channelRepository
             .findById(id)
             .then(
-              Result.andThen(
-                Option.okOr(new Error("Parent channel not found")),
+              Result.asyncAndThen(() =>
+                this.#channelRepository.findAncestorsById(id),
               ),
-            )
-            .then(Result.map(Option.some)),
+            ),
         )(args.parentChannelId),
-      )
-      .addMWith("ancestorChannels", ({ parentChannel }) =>
-        Option.mapOr(
-          Promise.resolve(Result.ok([])) as PromiseResult<Error, Channel[]>,
-        )((channel: Channel) =>
-          this.#channelRepository.findAncestorsById(channel.getId()),
-        )(parentChannel),
       )
       .addMWith("channel", ({ id, ancestorChannels }) =>
         Promise.resolve(

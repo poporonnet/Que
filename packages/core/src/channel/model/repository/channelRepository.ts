@@ -23,7 +23,7 @@ export interface ChannelRepository {
    * チャンネルをIDで取得する
    * @param channelId 取得するチャンネルのid
    */
-  findById(channelId: ChannelId): PromiseResult<Error, Option.Option<Channel>>;
+  findById(channelId: ChannelId): PromiseResult<Error, Channel>;
 
   /**
    * あるチャンネルの祖先をすべて取得する(自分自身は含まない)
