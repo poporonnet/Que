@@ -289,9 +289,13 @@ describe("changeParent", () => {
 
   it("深さが最大を超える場合はエラーになる", () => {
     const ch = Result.unwrap(makeChannel());
-    const ancestors = Array.from({ length: 5 }, () => testIdGenerator.encodeWithBase32<Channel>());
+    const ancestors = Array.from({ length: 5 }, () =>
+      testIdGenerator.encodeWithBase32<Channel>(),
+    );
     const newParent = testIdGenerator.encodeWithBase32<Channel>();
-    expect(Result.isErr(ch.changeParent(ACTOR, Option.some(newParent), ancestors))).toBe(true);
+    expect(
+      Result.isErr(ch.changeParent(ACTOR, Option.some(newParent), ancestors)),
+    ).toBe(true);
   });
 });
 

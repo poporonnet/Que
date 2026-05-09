@@ -40,15 +40,24 @@ export class CreateChannelService {
       .addM(
         "parentChannel",
         Option.isSome(args.parentChannelId)
-          ? this.#channelRepository.findById(Option.unwrap(args.parentChannelId))
+          ? this.#channelRepository.findById(
+              Option.unwrap(args.parentChannelId),
+            )
           : Promise.resolve(Result.ok(Option.none())),
       )
       .addMWith("ancestorChannels", ({ parentChannel }) => {
-        if (Option.isSome(args.parentChannelId) && Option.isNone(parentChannel)) {
-          return Promise.resolve(Result.err(new Error("Parent channel not found")));
+        if (
+          Option.isSome(args.parentChannelId) &&
+          Option.isNone(parentChannel)
+        ) {
+          return Promise.resolve(
+            Result.err(new Error("Parent channel not found")),
+          );
         }
         return Option.isSome(args.parentChannelId)
-          ? this.#channelRepository.findAncestorsById(Option.unwrap(args.parentChannelId))
+          ? this.#channelRepository.findAncestorsById(
+              Option.unwrap(args.parentChannelId),
+            )
           : Promise.resolve(Result.ok([]));
       })
       .addMWith("channel", ({ id, ancestorChannels }) =>
