@@ -1,14 +1,12 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
 import type { ID } from "@poporonnet/snowflakegen";
 import * as v from "valibot";
+import type { AccountId } from "#/account/model/account.js";
 import { idGenerator } from "#/id/idGenerator.js";
 import {
   type ChannelEvent,
   channelEventFactory,
 } from "./event/channelEvents.js";
-
-// ToDo: AccountIdが定義されたらそちらを使う
-type AccountId = ID<"AccountId">;
 
 export interface ChannelConstructorArgs {
   id: ChannelId;

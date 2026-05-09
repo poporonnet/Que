@@ -1,11 +1,13 @@
-name: CI
+name: CI (frontend)
 
 on:
   pull_request:
+    paths:
+      - packages/frontend/**
 
 jobs:
-  frontend_check:
-    name: Code check (frontend)
+  check:
+    name: Code check
     runs-on: ubuntu-latest
     defaults:
       run:

@@ -1,10 +1,7 @@
 import type { Option } from "@mikuroxina/mini-fn";
-import type { ID } from "@poporonnet/snowflakegen";
 import { idGenerator } from "#/id/idGenerator.js";
 import type { DomainEvent, DomainEventNameOf } from "#/types/event.js";
-import type { Channel } from "../channel.js";
-
-type ChannelId = ID<Channel>;
+import type { ChannelId } from "../channel.js";
 
 export type ChannelEvent =
   | ChannelCreatedEvent

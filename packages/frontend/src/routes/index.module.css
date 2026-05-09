@@ -1,0 +1,9 @@
+.navbar {
+  transition: all 200ms;
+}
+
+.main {
+  padding-bottom: 0.5rem;
+  padding-right: 1.5rem;
+  place-content: flex-end;
+}
