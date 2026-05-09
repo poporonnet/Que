@@ -8,7 +8,7 @@ export type MessageInputUIProps = {
     message: string,
     onMessageChange: (message: string) => void,
   ) => void;
-  errorMessage : string;
+  errorMessage: string;
 };
 
 export const MessageInputUI = ({
@@ -16,7 +16,7 @@ export const MessageInputUI = ({
   channelName,
   onMessageChange,
   onSubmit,
-  errorMessage
+  errorMessage,
 }: MessageInputUIProps) => {
   const placeholder = `${channelName} への投稿`;
   const ariaLabel = `${channelName} へメッセージを入力`;

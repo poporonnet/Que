@@ -24,7 +24,7 @@ const meta = {
     channelName: "general",
     onMessageChange: fn(),
     onSubmit: fn(),
-    errorMessage: ""
+    errorMessage: "",
   },
 } satisfies Meta<typeof MessageInputUI>;
 
@@ -34,8 +34,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    message: ""
-  }
+    message: "",
+  },
 };
 
 export const WithText: Story = {
@@ -53,6 +53,6 @@ export const Multiline: Story = {
 export const withErrorMessage: Story = {
   args: {
     message: "あ".repeat(4001),
-    errorMessage: "文字数は4000文字以下です"
+    errorMessage: "文字数は4000文字以下です",
   },
 };
