@@ -46,6 +46,4 @@ describe("CreateChannelService", () => {
     expect(savedChannel.getTopic()).toBe(args.topic);
     expect(savedChannel.getParentChannelId()).toEqual(args.parentChannelId);
   });
-
-  it("");
 });
