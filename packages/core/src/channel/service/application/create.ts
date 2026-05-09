@@ -39,27 +39,29 @@ export class CreateChannelService {
       )
       .addM(
         "parentChannel",
-        Option.isSome(args.parentChannelId)
-          ? this.#channelRepository.findById(
-              Option.unwrap(args.parentChannelId),
+        Option.mapOr(
+          Promise.resolve(Result.ok(Option.none())) as PromiseResult<
+            Error,
+            Option.Option<Channel>
+          >,
+        )((id: ChannelId) =>
+          this.#channelRepository
+            .findById(id)
+            .then(
+              Result.andThen(
+                Option.okOr(new Error("Parent channel not found")),
+              ),
             )
-          : Promise.resolve(Result.ok(Option.none())),
+            .then(Result.map(Option.some)),
+        )(args.parentChannelId),
       )
-      .addMWith("ancestorChannels", ({ parentChannel }) => {
-        if (
-          Option.isSome(args.parentChannelId) &&
-          Option.isNone(parentChannel)
-        ) {
-          return Promise.resolve(
-            Result.err(new Error("Parent channel not found")),
-          );
-        }
-        return Option.isSome(args.parentChannelId)
-          ? this.#channelRepository.findAncestorsById(
-              Option.unwrap(args.parentChannelId),
-            )
-          : Promise.resolve(Result.ok([]));
-      })
+      .addMWith("ancestorChannels", ({ parentChannel }) =>
+        Option.mapOr(
+          Promise.resolve(Result.ok([])) as PromiseResult<Error, Channel[]>,
+        )((channel: Channel) =>
+          this.#channelRepository.findAncestorsById(channel.getId()),
+        )(parentChannel),
+      )
       .addMWith("channel", ({ id, ancestorChannels }) =>
         Promise.resolve(
           Channel.new({
