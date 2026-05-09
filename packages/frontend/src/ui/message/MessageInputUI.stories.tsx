@@ -1,22 +1,13 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
-import { fn } from "storybook/test";
-import { MessageInputUI, type MessageInputUIProps } from "./MessageInputUI";
-
-const MessageInputUIStoryHost = (args: MessageInputUIProps) => {
-  const [message, setMessage] = useState(args.message);
-
-  return (
-    <MessageInputUI {...args} message={message} onMessageChange={setMessage} />
-  );
-};
+import { expect, fn } from "storybook/test";
+import { MessageInputUI } from "./MessageInputUI";
 
 const meta = {
   component: MessageInputUI,
   render: (args) => (
     <Box w="20rem">
-      <MessageInputUIStoryHost {...args} />
+      <MessageInputUI {...args} />
     </Box>
   ),
   args: {
@@ -35,6 +26,13 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     message: "",
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const textArea = canvas.getByLabelText("general へメッセージを入力");
+    await userEvent.click(textArea);
+
+    await userEvent.keyboard("{Enter}");
+    expect(args.onSubmit).toHaveBeenCalled();
   },
 };
 
