@@ -27,7 +27,7 @@ export interface AccountRepository {
   delete(id: AccountId): PromiseResult<Error, void>;
 }
 
-export interface InActiveAccountRepository {
+export interface InactiveAccountRepository {
   /**
    * 無効化済みアカウントを新規作成する．
    * @param inactiveAccount
