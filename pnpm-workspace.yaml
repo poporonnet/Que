@@ -1,5 +1,8 @@
 packages:
   - "packages/*"
+allowBuilds:
+  esbuild: true
+  protobufjs: true
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - "@poporonnet/snowflakegen"
