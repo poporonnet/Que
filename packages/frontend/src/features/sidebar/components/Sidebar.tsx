@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { AccountUI } from "#/ui/account/AccountUI";
+import { ChannelUI } from "#/ui/channel/ChannelUI";
 import { SectionsUI } from "#/ui/sidebar/SectionsUI";
 import { SectionUI } from "#/ui/sidebar/SectionUI";
 import { SidebarUI } from "#/ui/sidebar/SidebarUI";
@@ -30,8 +31,21 @@ export const Sidebar = ({ expanded, toggleExpand }: SidebarProps) => {
       onClickSettings={onClickSettings}
     >
       <SectionsUI>
-        <SectionUI title="未読">TODO: ChannelUI</SectionUI>
-        <SectionUI title="ブックマーク">TODO: ChannelUI</SectionUI>
+        <SectionUI title="未読">
+          <ChannelUI
+            name="雑談"
+            isUnread
+            onClick={() => navigate({ to: "/" })}
+          />
+        </SectionUI>
+        <SectionUI title="ブックマーク">
+          <ChannelUI name="general" onClick={() => navigate({ to: "/" })} />
+          <ChannelUI
+            name="雑談"
+            isUnread
+            onClick={() => navigate({ to: "/" })}
+          />
+        </SectionUI>
         <SectionUI title="チャンネル">TODO: ChannelUI</SectionUI>
         <SectionUI title="メンバー">
           <AccountUI icon="" name="popolphin" status="online" />
