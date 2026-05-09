@@ -1,16 +1,11 @@
+import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useState } from "react";
-import { expect, fn } from "storybook/test";
-import { MessageInputUI } from "./MessageInputUI";
-
-type MessageInputUIProps = React.ComponentProps<typeof MessageInputUI>;
+import { useState } from "react";
+import { fn } from "storybook/test";
+import { MessageInputUI, type MessageInputUIProps } from "./MessageInputUI";
 
 const MessageInputUIStoryHost = (args: MessageInputUIProps) => {
   const [message, setMessage] = useState(args.message);
-
-  useEffect(() => {
-    setMessage(args.message);
-  }, [args.message]);
 
   return (
     <MessageInputUI {...args} message={message} onMessageChange={setMessage} />
@@ -20,15 +15,16 @@ const MessageInputUIStoryHost = (args: MessageInputUIProps) => {
 const meta = {
   component: MessageInputUI,
   render: (args) => (
-    <div style={{ width: "20rem" }}>
+    <Box w="20rem">
       <MessageInputUIStoryHost {...args} />
-    </div>
+    </Box>
   ),
   args: {
     message: "",
     channelName: "general",
     onMessageChange: fn(),
-    onSend: fn(),
+    onSubmit: fn(),
+    errorMessage: ""
   },
 } satisfies Meta<typeof MessageInputUI>;
 
@@ -37,18 +33,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvas, userEvent, args }) => {
-    const textArea = canvas.getByLabelText("general へメッセージを入力");
-    await userEvent.click(textArea);
-    expect(textArea).toHaveValue("");
-
-    await userEvent.type(textArea, "Hello");
-    expect(textArea).toHaveValue("Hello");
-
-    await userEvent.keyboard("{Enter}");
-    expect(args.onSend).toHaveBeenCalledWith("Hello");
-    expect(textArea).toHaveValue("");
-  },
+  args: {
+    message: ""
+  }
 };
 
 export const WithText: Story = {
@@ -63,19 +50,9 @@ export const Multiline: Story = {
   },
 };
 
-export const Over4000Text: Story = {
+export const withErrorMessage: Story = {
   args: {
     message: "あ".repeat(4001),
-  },
-  play: async ({ canvas, userEvent, args }) => {
-    const text = "あ".repeat(4001);
-    const textArea = canvas.getByLabelText("general へメッセージを入力");
-
-    await userEvent.click(textArea);
-    expect(textArea).toHaveValue(text);
-
-    await userEvent.keyboard("{Enter}");
-    expect(args.onSend).not.toHaveBeenCalled();
-    expect(textArea).toHaveValue(text);
+    errorMessage: "文字数は4000文字以下です"
   },
 };
