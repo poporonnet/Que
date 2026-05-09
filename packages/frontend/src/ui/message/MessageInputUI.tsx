@@ -6,7 +6,6 @@ export type MessageInputUIProps = {
   onMessageChange: (message: string) => void;
   onSubmit: (
     message: string,
-    onMessageChange: (message: string) => void,
   ) => void;
   errorMessage: string;
 };
@@ -29,7 +28,7 @@ export const MessageInputUI = ({
       maxRows={10}
       value={message}
       onChange={(e) => onMessageChange(e.currentTarget.value)}
-      onKeyDown={() => onSubmit(message, onMessageChange)}
+      onKeyDown={() => onSubmit(message)}
       placeholder={placeholder}
       error={errorMessage}
     />
