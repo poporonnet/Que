@@ -99,6 +99,7 @@ export const SidebarUI = ({
       <Stack
         my="xs"
         opacity={expanded ? 1 : 0}
+        w={expanded ? "100%" : 0}
         flex={1}
         className={styles.slot}
       >
