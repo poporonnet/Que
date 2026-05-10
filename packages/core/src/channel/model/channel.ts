@@ -199,17 +199,11 @@ export class Channel {
   /**
    * @param actor
    * @param newParentChannelId Option.none()であればトップレベルに移動する
-   * @param ancestors 新しい親チャンネルの祖先チャンネルIDリスト(自分自身は含まない)。トップレベルに移動する場合は空配列
    */
   changeParent(
     actor: AccountId,
     newParentChannelId: Option.Option<ChannelId>,
-    ancestors: ChannelId[],
   ): Result.Result<Error, void> {
-    if (ancestors.length > 4) {
-      return Result.err(new Error("Channel depth exceeds maximum (5)"));
-    }
-
     const oldParentChannelId = this.#parentChannelId;
     this.#parentChannelId = newParentChannelId;
 
