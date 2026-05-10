@@ -286,7 +286,6 @@ describe("changeParent", () => {
     expect(event.changes.before).toBe("");
     expect(event.changes.after).toBe(PARENT_ID);
   });
-
 });
 
 describe("pullEvents", () => {
