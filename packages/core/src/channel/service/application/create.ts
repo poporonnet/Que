@@ -38,8 +38,8 @@ export class CreateChannelService {
         ),
       )
       .addMWith("ancestorChannels", (_) =>
-        Option.mapOr(
-          Promise.resolve(Result.ok([])) as PromiseResult<Error, Channel[]>,
+        Option.mapOr<PromiseResult<Error, Channel[]>>(
+          Promise.resolve(Result.ok([])),
         )((id: ChannelId) =>
           this.#channelRepository
             .findById(id)

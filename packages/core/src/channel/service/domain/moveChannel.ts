@@ -26,11 +26,9 @@ export class MoveChannelDomainService {
     return Cat.doT(monad)
       .addM(
         "ancestors",
-        Option.mapOr(
-          Promise.resolve(Result.ok([])) as PromiseResult<Error, Channel[]>,
-        )((parentId: ChannelId) =>
-          this.#channelRepository.findAncestorsById(parentId),
-        )(newParentChannelId),
+        Option.mapOr<PromiseResult<Error, Channel[]>>(
+          Promise.resolve(Result.ok([])),
+        )(this.#channelRepository.findAncestorsById)(newParentChannelId),
       )
       .runWith(async ({ ancestors }) =>
         ancestors.length > 4
