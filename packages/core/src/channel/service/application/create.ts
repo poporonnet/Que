@@ -38,17 +38,11 @@ export class CreateChannelService {
         ),
       )
       .addMWith("ancestorChannels", (_) =>
-        Option.mapOr<PromiseResult<Error, Channel[]>>(
-          Promise.resolve(Result.ok([])),
-        )((id: ChannelId) =>
-          this.#channelRepository
-            .findById(id)
-            .then(
-              Result.asyncAndThen(() =>
-                this.#channelRepository.findAncestorsById(id),
-              ),
-            ),
-        )(args.parentChannelId),
+        Cat.cat(args.parentChannelId).feed(
+          Option.mapOr<PromiseResult<Error, Channel[]>>(
+            Promise.resolve(Result.ok([])),
+          )((id: ChannelId) => this.#channelRepository.findAncestorsById(id)),
+        ).value,
       )
       .addMWith("channel", ({ id, ancestorChannels }) =>
         Promise.resolve(
