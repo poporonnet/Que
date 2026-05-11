@@ -26,8 +26,8 @@
     "@tanstack/react-start": "latest",
     "@tanstack/router-plugin": "1.167.34",
     "better-auth": "1.6.9",
-    "react": "19.2.5",
-    "react-dom": "19.2.5"
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.14",
