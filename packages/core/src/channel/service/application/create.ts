@@ -37,19 +37,27 @@ export class CreateChannelService {
           Result.ok(this.#idGenerator.encodeWithBase32<Channel>()),
         ),
       )
-      .addMWith("ancestorChannels", (_) =>
-        Cat.cat(args.parentChannelId).feed(
-          Option.mapOr<PromiseResult<Error, Channel[]>>(
-            Promise.resolve(Result.ok([])),
-          )((id: ChannelId) => this.#channelRepository.findAncestorsById(id)),
-        ).value,
+      .addMWith(
+        "ancestorChannels",
+        (_) =>
+          Cat.cat(args.parentChannelId).feed(
+            Option.mapOr<PromiseResult<Error, Channel[]>>(
+              Promise.resolve(Result.ok([])),
+            )((id: ChannelId) => this.#channelRepository.findAncestorsById(id)),
+          ).value,
       )
       .addMWith("channel", ({ id, ancestorChannels }) =>
         Promise.resolve(
           Channel.new({
             ...args,
             id,
-            ancestors: ancestorChannels.map((c) => c.getId()),
+            ancestors: Option.mapOr<ChannelId[]>([])(
+              // Note: ancestorChannelsは親チャンネルの祖先を取ったものだが，findAncestorsByIdは親チャンネルを含まないので手動でくっつける
+              (parentId: ChannelId) => [
+                parentId,
+                ...ancestorChannels.map((c) => c.getId()),
+              ],
+            )(args.parentChannelId),
           }),
         ),
       )
