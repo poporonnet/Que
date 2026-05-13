@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import type { AccountId, AvatarId } from "#/account/model/account.js";
 import type { InactiveAccountId } from "#/account/model/inactiveAccount.js";
@@ -7,10 +7,12 @@ import { message } from "./message.js";
 
 export const avatar = pgTable("avatar", {
   id: text("id").$type<AvatarId>().primaryKey(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
+  createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
-    .$onUpdate(() => new Date())
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => sql`now()`)
     .notNull(),
 });
 
@@ -22,19 +24,23 @@ export const account = pgTable("account", {
   avatarId: text("avatar_id").references(() => avatar.id),
   bio: text("bio").notNull(),
   deactivatedAt: timestamp("deactivated_at"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
+  createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
-    .$onUpdate(() => new Date())
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => sql`now()`)
     .notNull(),
 });
 
 export const pendingAccount = pgTable("pending_account", {
   id: text("id").$type<PendingAccountId>().primaryKey(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
+  createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
-    .$onUpdate(() => new Date())
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => sql`now()`)
     .notNull(),
 });
 

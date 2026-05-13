@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
   boolean,
@@ -17,10 +17,12 @@ export const channel = pgTable("channel", {
     (): AnyPgColumn => channel.id,
   ),
   isArchived: boolean("is_archive").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
+  createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
-    .$onUpdate(() => new Date())
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => sql`now()`)
     .notNull(),
 });
 
