@@ -1,0 +1,32 @@
+import { relations } from "drizzle-orm";
+import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import type { AccountId, AvatarId } from "#/account/model/account.js";
+import type { InactiveAccountId } from "#/account/model/inactiveAccount.js";
+import type { PendingAccountId } from "#/account/model/pendingAccount.js";
+import { message } from "./message.js";
+
+export const avatar = pgTable("avatar", {
+  id: text("id").$type<AvatarId>().primaryKey(),
+});
+
+// AccountとInactiveAccountはdeactivatedAtカラムで区別する
+export const account = pgTable("account", {
+  id: text("id").$type<AccountId | InactiveAccountId>().primaryKey(),
+  name: text("name").notNull().unique(),
+  nickname: text("nickname"),
+  avatarId: text("avatar_id").references(() => avatar.id),
+  bio: text("bio").notNull(),
+  deactivatedAt: timestamp("deactivated_at"),
+});
+
+export const pendingAccount = pgTable("pending_account", {
+  id: text("id").$type<PendingAccountId>().primaryKey(),
+});
+
+export const accountRelations = relations(account, ({ one, many }) => ({
+  avatar: one(avatar, {
+    fields: [account.avatarId],
+    references: [avatar.id],
+  }),
+  messages: many(message),
+}));
