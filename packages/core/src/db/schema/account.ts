@@ -7,6 +7,11 @@ import { message } from "./message.js";
 
 export const avatar = pgTable("avatar", {
   id: text("id").$type<AvatarId>().primaryKey(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
 });
 
 // AccountとInactiveAccountはdeactivatedAtカラムで区別する
@@ -17,10 +22,20 @@ export const account = pgTable("account", {
   avatarId: text("avatar_id").references(() => avatar.id),
   bio: text("bio").notNull(),
   deactivatedAt: timestamp("deactivated_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
 });
 
 export const pendingAccount = pgTable("pending_account", {
   id: text("id").$type<PendingAccountId>().primaryKey(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
 });
 
 export const accountRelations = relations(account, ({ one, many }) => ({

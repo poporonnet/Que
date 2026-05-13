@@ -1,5 +1,11 @@
 import { relations } from "drizzle-orm";
-import { type AnyPgColumn, boolean, pgTable, text } from "drizzle-orm/pg-core";
+import {
+  type AnyPgColumn,
+  boolean,
+  pgTable,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 import type { ChannelId } from "#/channel/model/channel.js";
 import { message } from "./message.js";
 
@@ -11,6 +17,11 @@ export const channel = pgTable("channel", {
     (): AnyPgColumn => channel.id,
   ),
   isArchived: boolean("is_archive").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
 });
 
 export const channelRelations = relations(channel, ({ one, many }) => ({
