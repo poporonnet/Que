@@ -46,7 +46,7 @@ export type GetAccountsOnlineStatusRes = {
 /**
  * すべてのアカウントのオンライン状態を取得する
  */
-export const getAccountsOnlineStatusRes =
+export const getAccountsOnlineStatus =
   async (): Promise<GetAccountsOnlineStatusRes> => {
     return [
       {
