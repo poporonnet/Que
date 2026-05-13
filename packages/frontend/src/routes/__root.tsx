@@ -4,35 +4,43 @@ import {
   mantineHtmlProps,
 } from "@mantine/core";
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import type { QueryClient } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Scripts,
+} from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { theme } from "#/theme";
 
 import mantineCss from "@mantine/core/styles.css?url";
 
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      {
-        charSet: "utf-8",
-      },
-      {
-        name: "viewport",
-        content: "width=device-width, initial-scale=1",
-      },
-      {
-        title: "Que",
-      },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: mantineCss,
-      },
-    ],
-  }),
-  shellComponent: RootDocument,
-});
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
+  {
+    head: () => ({
+      meta: [
+        {
+          charSet: "utf-8",
+        },
+        {
+          name: "viewport",
+          content: "width=device-width, initial-scale=1",
+        },
+        {
+          title: "Que",
+        },
+      ],
+      links: [
+        {
+          rel: "stylesheet",
+          href: mantineCss,
+        },
+      ],
+    }),
+    shellComponent: RootDocument,
+  },
+);
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
@@ -54,6 +62,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             },
           ]}
         />
+        <ReactQueryDevtools buttonPosition="bottom-right" />
         <Scripts />
       </body>
     </html>
