@@ -1,6 +1,6 @@
 import { Option } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Account } from "./account.js";
 import { OnlineStatus, type OnlineStatusVariant } from "./onlineStatus.js";
 
@@ -42,7 +42,9 @@ describe("OnlineStatus.reconstruct", () => {
 
     expect(onlineStatus.getAccountId()).toBe(ACCOUNT_ID);
     expect(onlineStatus.getStatus()).toBe("online");
-    expect(onlineStatus.getLastOperatedAt()).toEqual(Option.some(lastOperatedAt));
+    expect(onlineStatus.getLastOperatedAt()).toEqual(
+      Option.some(lastOperatedAt),
+    );
   });
 });
 
