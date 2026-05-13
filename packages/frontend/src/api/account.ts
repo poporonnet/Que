@@ -4,6 +4,9 @@ export type GetAccountsRes = {
   nickname?: string;
   active: boolean;
 }[];
+/**
+ * すべてのアカウントを取得する
+ */
 export const getAccounts = async (): Promise<GetAccountsRes> => {
   return [
     {
@@ -22,6 +25,9 @@ export type GetAccountRes = {
   bio: string;
   active: boolean;
 };
+/**
+ * アカウントを取得する
+ */
 export const getAccount = async (id: string): Promise<GetAccountRes> => {
   return {
     id,
@@ -37,6 +43,9 @@ export type GetAccountsOnlineStatusRes = {
   id: string;
   status: OnlineStatus;
 }[];
+/**
+ * すべてのアカウントのオンライン状態を取得する
+ */
 export const getAccountsOnlineStatusRes =
   async (): Promise<GetAccountsOnlineStatusRes> => {
     return [
@@ -50,6 +59,9 @@ export const getAccountsOnlineStatusRes =
 export type UpdateNicknameRes = {
   nickname: string;
 };
+/**
+ * ログインアカウントのニックネームを変更する
+ */
 export const updateNickname = async (
   nickname: string,
 ): Promise<UpdateNicknameRes> => {
@@ -59,6 +71,9 @@ export const updateNickname = async (
 export type UpdateBioRes = {
   bio: string;
 };
+/**
+ * ログインアカウントのBioを変更する
+ */
 export const updateBio = async (bio: string): Promise<UpdateBioRes> => {
   return { bio };
 };
@@ -67,6 +82,9 @@ export type ActivateAccountRes = {
   id: string;
   name: string;
 };
+/**
+ * 仮登録中のログインアカウントを有効化する
+ */
 export const activateAccount = async (
   name: string,
 ): Promise<ActivateAccountRes> => {
