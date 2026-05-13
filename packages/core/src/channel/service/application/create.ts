@@ -46,7 +46,12 @@ export class CreateChannelService {
             // Note: findAncestorsByIdは親チャンネル自身を含まないので先頭に付け足す
             this.#channelRepository
               .findAncestorsById(parentId)
-              .then(Result.map((ancestors) => [parentId, ...ancestors.map((c) => c.getId())])),
+              .then(
+                Result.map((ancestors) => [
+                  parentId,
+                  ...ancestors.map((c) => c.getId()),
+                ]),
+              ),
           ),
         ).value,
       )
