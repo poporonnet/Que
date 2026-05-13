@@ -7,7 +7,7 @@ export interface ChannelRepository {
    * チャンネルを新規作成または更新する
    * @param channel 更新または新規作成するチャンネル
    */
-  save(channel: Channel): PromiseResult<Error, void>;
+  save(channel: Channel): PromiseResult<Error, Channel>;
 
   /**
    * チャンネルを取得する
@@ -18,4 +18,16 @@ export interface ChannelRepository {
     parentChannelId: Option.Option<ChannelId>,
     depth: Option.Option<number>,
   ): PromiseResult<Error, Channel[]>;
+
+  /**
+   * チャンネルをIDで取得する
+   * @param channelId 取得するチャンネルのid
+   */
+  findById(channelId: ChannelId): PromiseResult<Error, Channel>;
+
+  /**
+   * あるチャンネルの祖先をすべて取得する(自分自身は含まない)
+   * @param channelId 起点となるチャンネルのid
+   */
+  findAncestorsById(channelId: ChannelId): PromiseResult<Error, Channel[]>;
 }
