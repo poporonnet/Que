@@ -1,6 +1,6 @@
 .bullet {
   /* active でないときはアイコンを表示しない */
-  &:not([data-active]) {
+  &:not([data-active="true"]) {
     /* Mantine のデフォルトを再現 */
     background-color: var(--mantine-color-body);
     border: var(--item-border);
