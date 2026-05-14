@@ -16,29 +16,35 @@ export type SignupCardUIProps = {
   title: string;
   githubAccountName?: string;
   onClickGithubAuth: () => void;
+  loadingGithubAuth?: boolean;
   accountName?: string;
   onChangeAccountName: (value: string) => void;
   nickname?: string;
   onChangeNickname: (value: string) => void;
   onClickCreateAccount: () => void;
+  loadingCreateAccount?: boolean;
 };
 
 export const SignupCardUI = ({
   title,
   githubAccountName,
   onClickGithubAuth,
+  loadingGithubAuth,
   accountName,
   onChangeAccountName,
   nickname,
   onChangeNickname,
   onClickCreateAccount,
+  loadingCreateAccount,
 }: SignupCardUIProps) => {
   const isAuthed = githubAccountName != null;
-  const activeStep = useMemo((): number => {
-    if (!isAuthed) return -1;
-    if (accountName == null || accountName.length === 0) return 0;
-    return 1;
-  }, [isAuthed, accountName]);
+  const activeStep = useMemo((): number | undefined => {
+    if (!isAuthed) return undefined;
+    if (!(accountName && accountName.length > 0)) return 0;
+    if (!loadingCreateAccount) return 1;
+
+    return 2;
+  }, [isAuthed, accountName, loadingCreateAccount]);
 
   return (
     <Paper shadow="md" withBorder px="5rem" py="xl" w="fit-content">
@@ -64,6 +70,7 @@ export const SignupCardUI = ({
                 <Stack gap={0} align="center">
                   <Button
                     onClick={() => onClickGithubAuth()}
+                    loading={loadingGithubAuth}
                     variant={isAuthed ? "light" : "outline"}
                     w="15rem"
                     size="compact-md"
@@ -109,6 +116,7 @@ export const SignupCardUI = ({
               >
                 <Button
                   onClick={() => onClickCreateAccount()}
+                  loading={loadingCreateAccount}
                   variant="filled"
                   w="15rem"
                   size="compact-md"
