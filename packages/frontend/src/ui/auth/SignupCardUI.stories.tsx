@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { action } from "storybook/actions";
-import { useArgs } from "storybook/preview-api";
-import { fn } from "storybook/test";
-import { SignupCardUI, type SignupCardUIProps } from "./SignupCardUI";
+import { expect, fn } from "storybook/test";
+import { SignupCardUI } from "./SignupCardUI";
 
 const meta = {
   component: SignupCardUI,
@@ -11,25 +9,6 @@ const meta = {
     onClickCreateAccount: fn(),
     onChangeAccountName: fn(),
     onChangeNickname: fn(),
-  },
-  render: (args) => {
-    const [{ accountName, nickname }, updateArgs] =
-      useArgs<SignupCardUIProps>();
-    const onChangeAccountName = (value: string) => {
-      action("onChangeAccountName")(value);
-      updateArgs({ accountName: value });
-    };
-    const onChangeNickname = (value: string) => {
-      action("onChangeNickname")(value);
-      updateArgs({ nickname: value });
-    };
-
-    return (
-      <SignupCardUI
-        {...args}
-        {...{ accountName, onChangeAccountName, nickname, onChangeNickname }}
-      />
-    );
   },
 } satisfies Meta<typeof SignupCardUI>;
 
