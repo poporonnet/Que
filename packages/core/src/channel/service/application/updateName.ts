@@ -1,4 +1,4 @@
-import { Result } from "@mikuroxina/mini-fn";
+import { Cat, Promise as MiniFnPromise, Result } from "@mikuroxina/mini-fn";
 import type { AccountId } from "#/account/model/account.js";
 import type { ChannelId } from "#/channel/model/channel.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
@@ -16,21 +16,20 @@ export class UpdateChannelNameService {
     channelId: ChannelId;
     newName: string;
   }): PromiseResult<Error, void> {
-    return this.#channelRepository
-      .findById(args.channelId)
-      .then(
-        Result.andThen((channel) =>
-          Result.map(() => channel)(
-            channel.updateName(args.actor, args.newName),
-          ),
+    const monad = MiniFnPromise.monadT(Result.traversableMonad<Error>());
+
+    return Cat.doT(monad)
+      .addM("channel", this.#channelRepository.findById(args.channelId))
+      .runWith(({ channel }) =>
+        Promise.resolve(channel.updateName(args.actor, args.newName)).then(
+          Result.map(() => []),
         ),
       )
-      .then(
-        Result.asyncAndThen((channel) =>
-          this.#channelRepository
-            .save(channel)
-            .then(Result.map(() => undefined)),
+      .runWith(({ channel }) =>
+        Promise.resolve(this.#channelRepository.save(channel)).then(
+          Result.map(() => []),
         ),
-      );
+      )
+      .finish(() => undefined);
   }
 }
