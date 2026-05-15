@@ -48,7 +48,7 @@
     "@vitest/browser-playwright": "4.1.6",
     "@vitest/coverage-v8": "4.1.6",
     "jsdom": "29.1.1",
-    "playwright": "1.59.1",
+    "playwright": "1.60.0",
     "postcss": "8.5.14",
     "postcss-preset-mantine": "1.18.0",
     "postcss-simple-vars": "7.0.1",
