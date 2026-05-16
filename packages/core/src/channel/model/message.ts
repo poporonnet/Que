@@ -69,13 +69,26 @@ export class Message {
 
     const id = idGenerator.encodeWithBase32<Message>();
 
+    const createdEvent = messageEventFactory.created({
+      actor: args.actor,
+      target: id,
+      eventName: "message.created",
+      changes: {
+        before: "",
+        after: parsedRes.output.text,
+      },
+    });
+
     return Result.ok(
-      new Message({
-        id,
-        channelId: args.channelId,
-        authorId: args.actor,
-        text: parsedRes.output.text,
-      }),
+      new Message(
+        {
+          id,
+          channelId: args.channelId,
+          authorId: args.actor,
+          text: parsedRes.output.text,
+        },
+        [createdEvent],
+      ),
     );
   }
 
