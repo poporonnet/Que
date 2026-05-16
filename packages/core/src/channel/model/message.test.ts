@@ -149,6 +149,7 @@ describe("Message.new", () => {
     const events = msg.pullEvents();
     expect(events).toHaveLength(1);
     expect(events[0].eventName).toBe("message.created");
+    expect(events[0].changes.after).toBe(msg.getText());
   });
 });
 
@@ -161,6 +162,7 @@ describe("edit", () => {
   for (const { label, text } of validCases) {
     it(`text が${label}の場合は編集でき edited イベントが発行される`, () => {
       const msg = Result.unwrap(makeMessage());
+      msg.pullEvents(); // massage.createdイベントを捨てる
       const res = msg.edit(text);
       expect(Result.isOk(res)).toBe(true);
       expect(msg.getText()).toBe(text);
@@ -181,6 +183,7 @@ describe("edit", () => {
   for (const { label, text } of invalidCases) {
     it(`text が${label}の場合はエラーになり text が変わらずイベントも発行されない`, () => {
       const msg = Result.unwrap(makeMessage());
+      msg.pullEvents(); // massage.createdイベントを捨てる
       const before = msg.getText();
       const res = msg.edit(text);
       expect(Result.isErr(res)).toBe(true);
@@ -245,6 +248,7 @@ describe("edit", () => {
     for (const { label, input, expected } of editTrimCases) {
       it(label, () => {
         const msg = Result.unwrap(makeMessage());
+        msg.pullEvents(); // massage.createdイベントを捨てる
         const res = msg.edit(input);
         expect(Result.isOk(res)).toBe(true);
         expect(msg.getText()).toBe(expected);
@@ -257,6 +261,7 @@ describe("edit", () => {
 
   it("edited イベントの before/after に変更前後のテキストが入る", () => {
     const msg = Result.unwrap(makeMessage({ text: "old text" }));
+    msg.pullEvents(); // massage.createdイベントを捨てる
     msg.edit("new text");
     const [event] = msg.pullEvents();
     expect(event.changes.before).toBe("old text");
@@ -278,8 +283,9 @@ describe("pullEvents", () => {
     msg.edit("second edit");
     msg.edit("third edit");
     const events = msg.pullEvents();
-    expect(events).toHaveLength(3);
+    expect(events).toHaveLength(4);
     expect(events.map((e) => e.eventName)).toEqual([
+      "message.created",
       "message.edited",
       "message.edited",
       "message.edited",
