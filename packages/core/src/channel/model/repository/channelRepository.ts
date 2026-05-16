@@ -20,6 +20,12 @@ export interface ChannelRepository {
   ): PromiseResult<Error, Channel[]>;
 
   /**
+   * 複数のチャンネルを一括で新規作成または更新する
+   * @param channels 更新または新規作成するチャンネルの配列
+   */
+  saveMany(channels: Channel[]): PromiseResult<Error, Channel[]>;
+
+  /**
    * チャンネルをIDで取得する
    * @param channelId 取得するチャンネルのid
    */

@@ -14,6 +14,7 @@ const idGenerator = new SnowflakeIdGenerator({
 
 const mockedChannelRepository = {
   save: vi.fn(),
+  saveMany: vi.fn(),
   find: vi.fn(),
   findById: vi.fn(),
   findAncestorsById: vi.fn(),

@@ -1,0 +1,35 @@
+import { Cat, Promise, Result } from "@mikuroxina/mini-fn";
+import type { AccountId } from "#/account/model/account.js";
+import type { Channel, ChannelId } from "#/channel/model/channel.js";
+import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
+import { ArchiveChannelDomainService } from "#/channel/service/domain/archive.js";
+import type { PromiseResult } from "#/types/miniFn.js";
+
+export class ArchiveChannelService {
+  readonly #channelRepository: ChannelRepository;
+  readonly #archiveChannelDomainService: ArchiveChannelDomainService;
+
+  constructor(channelRepository: ChannelRepository) {
+    this.#channelRepository = channelRepository;
+    this.#archiveChannelDomainService = new ArchiveChannelDomainService(
+      channelRepository,
+    );
+  }
+
+  handle(
+    actor: AccountId,
+    channelId: ChannelId,
+  ): PromiseResult<Error, Channel> {
+    const monad = Promise.monadT(Result.traversableMonad<Error>());
+
+    return Cat.doT(monad)
+      .addM("channel", this.#channelRepository.findById(channelId))
+      .addMWith("targets", ({ channel }) =>
+        this.#archiveChannelDomainService.handle(channel, actor),
+      )
+      .runWith(({ targets }) =>
+        this.#channelRepository.saveMany(targets).then(Result.map(() => [])),
+      )
+      .finish(({ channel }) => channel);
+  }
+}
