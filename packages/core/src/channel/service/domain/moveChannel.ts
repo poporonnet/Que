@@ -1,9 +1,4 @@
-import {
-  Cat,
-  Promise as MiniFnPromise,
-  Option,
-  Result,
-} from "@mikuroxina/mini-fn";
+import { Cat, Option, Promise, Result } from "@mikuroxina/mini-fn";
 import type { AccountId } from "#/account/model/account.js";
 import type { Channel, ChannelId } from "#/channel/model/channel.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
@@ -21,7 +16,7 @@ export class MoveChannelDomainService {
     actor: AccountId,
     newParentChannelId: Option.Option<ChannelId>,
   ): PromiseResult<Error, void> {
-    const monad = MiniFnPromise.monadT(Result.traversableMonad<Error>());
+    const monad = Promise.monadT(Result.traversableMonad<Error>());
 
     return Cat.doT(monad)
       .addM(

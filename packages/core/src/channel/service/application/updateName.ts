@@ -1,4 +1,4 @@
-import { Cat, Promise as MiniFnPromise, Result } from "@mikuroxina/mini-fn";
+import { Cat, Promise, Result } from "@mikuroxina/mini-fn";
 import type { AccountId } from "#/account/model/account.js";
 import type { ChannelId } from "#/channel/model/channel.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
@@ -16,7 +16,7 @@ export class UpdateChannelNameService {
     channelId: ChannelId;
     newName: string;
   }): PromiseResult<Error, void> {
-    const monad = MiniFnPromise.monadT(Result.traversableMonad<Error>());
+    const monad = Promise.monadT(Result.traversableMonad<Error>());
 
     return Cat.doT(monad)
       .addM("channel", this.#channelRepository.findById(args.channelId))

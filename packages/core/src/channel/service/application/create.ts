@@ -1,9 +1,4 @@
-import {
-  Cat,
-  Promise as MiniFnPromise,
-  Option,
-  Result,
-} from "@mikuroxina/mini-fn";
+import { Cat, Option, Promise, Result } from "@mikuroxina/mini-fn";
 import type { SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
 import type { AccountId } from "#/account/model/account.js";
 import { Channel, type ChannelId } from "#/channel/model/channel.js";
@@ -28,7 +23,7 @@ export class CreateChannelService {
     topic: string;
     parentChannelId: Option.Option<ChannelId>;
   }): PromiseResult<Error, Channel> {
-    const monad = MiniFnPromise.monadT(Result.traversableMonad<Error>());
+    const monad = Promise.monadT(Result.traversableMonad<Error>());
 
     return Cat.doT(monad)
       .addM(
