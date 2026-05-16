@@ -27,8 +27,8 @@ export class ArchiveChannelService {
       .addMWith("targets", ({ channel }) =>
         this.#archiveChannelDomainService.handle(channel, actor),
       )
-      .addMWith("saved", ({ targets }) =>
-        this.#channelRepository.saveMany(targets),
+      .runWith(({ targets }) =>
+        this.#channelRepository.saveMany(targets).then(Result.map(() => [])),
       )
       .finish(({ channel }) => channel);
   }
