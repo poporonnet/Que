@@ -49,6 +49,7 @@ describe("ArchiveChannelService", () => {
 
     expect(Result.isOk(result)).toBe(true);
     expect(channel.isArchived()).toBe(true);
+    expect(mockedChannelRepository.saveMany).toHaveBeenCalledOnce();
   });
 
   it("存在しないチャンネルの場合はエラーを返す", async () => {
