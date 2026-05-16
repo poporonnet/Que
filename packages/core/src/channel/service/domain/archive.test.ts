@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Account } from "#/account/model/account.js";
 import { Channel } from "#/channel/model/channel.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
-import { ArchiveChannelDomainService } from "./archiveChannel.js";
+import { ArchiveChannelDomainService } from "./archive.js";
 
 const idGenerator = new SnowflakeIdGenerator({
   clock: DefaultClock,
@@ -23,7 +23,9 @@ const mockedChannelRepository = {
 const actorId = idGenerator.encodeWithBase32<Account>();
 
 const createChannel = (
-  parentChannelId: Parameters<typeof Channel.reconstruct>[0]["parentChannelId"] = Option.none(),
+  parentChannelId: Parameters<
+    typeof Channel.reconstruct
+  >[0]["parentChannelId"] = Option.none(),
 ) =>
   Channel.reconstruct({
     id: idGenerator.encodeWithBase32<Channel>(),
