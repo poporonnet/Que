@@ -143,6 +143,13 @@ describe("Message.new", () => {
     const msg2 = Result.unwrap(makeMessage());
     expect(msg1.getId()).not.toBe(msg2.getId());
   });
+
+  it("生成時に message.created イベントが1件発行される", () => {
+    const msg = Result.unwrap(makeMessage());
+    const events = msg.pullEvents();
+    expect(events).toHaveLength(1);
+    expect(events[0].eventName).toBe("message.created");
+  });
 });
 
 describe("edit", () => {
