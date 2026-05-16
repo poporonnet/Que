@@ -16,8 +16,8 @@
     "ci": "tsc && biome ci"
   },
   "dependencies": {
-    "@mantine/core": "9.1.1",
-    "@mantine/hooks": "9.1.1",
+    "@mantine/core": "9.2.0",
+    "@mantine/hooks": "9.2.0",
     "@tabler/icons-react": "3.44.0",
     "@tanstack/react-devtools": "latest",
     "@tanstack/react-router": "latest",
@@ -40,21 +40,21 @@
     "@tanstack/devtools-vite": "latest",
     "@testing-library/dom": "10.4.1",
     "@testing-library/react": "16.3.2",
-    "@types/node": "24.12.3",
+    "@types/node": "24.12.4",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.1",
-    "@vitest/browser": "4.1.5",
-    "@vitest/browser-playwright": "4.1.5",
-    "@vitest/coverage-v8": "4.1.5",
+    "@vitest/browser": "4.1.6",
+    "@vitest/browser-playwright": "4.1.6",
+    "@vitest/coverage-v8": "4.1.6",
     "jsdom": "29.1.1",
-    "playwright": "1.59.1",
+    "playwright": "1.60.0",
     "postcss": "8.5.14",
     "postcss-preset-mantine": "1.18.0",
     "postcss-simple-vars": "7.0.1",
     "storybook": "10.3.6",
     "typescript": "6.0.3",
     "vite": "8.0.12",
-    "vitest": "4.1.5"
+    "vitest": "4.1.6"
   }
 }
