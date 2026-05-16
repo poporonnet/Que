@@ -26,9 +26,7 @@ export class UpdateChannelNameService {
         ),
       )
       .runWith(({ channel }) =>
-        Promise.resolve(this.#channelRepository.save(channel)).then(
-          Result.map(() => []),
-        ),
+        this.#channelRepository.save(channel).then(Result.map(() => [])),
       )
       .finish(() => undefined);
   }
