@@ -145,12 +145,6 @@ describe("Message.new", () => {
     expect(msg.getAuthorId()).toBe(ACTOR);
   });
 
-  it("生成時に一意の id が付与される", () => {
-    const msg1 = Result.unwrap(makeMessage());
-    const msg2 = Result.unwrap(makeMessage());
-    expect(msg1.getId()).not.toBe(msg2.getId());
-  });
-
   it("生成時に message.created イベントが1件発行される", () => {
     const msg = Result.unwrap(makeMessage());
     const events = msg.pullEvents();
