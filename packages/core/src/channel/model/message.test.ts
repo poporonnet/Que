@@ -24,6 +24,7 @@ const testIdGenerator = new SnowflakeIdGenerator({
   workerId: 0,
 });
 
+const MESSAGE_ID = testIdGenerator.encodeWithBase32<Message>();
 const ACTOR = testIdGenerator.encodeWithBase32() as AccountId;
 const CHANNEL_ID = testIdGenerator.encodeWithBase32() as unknown as ChannelId;
 
@@ -31,6 +32,7 @@ function makeMessage(
   overrides: { text?: string } = {},
 ): ReturnType<typeof Message.new> {
   return Message.new({
+    id: MESSAGE_ID,
     text: overrides.text ?? "Hello, world!",
     channelId: CHANNEL_ID,
     authorId: ACTOR,
@@ -120,6 +122,11 @@ describe("Message.new", () => {
         expect(msg.getText()).toBe(expected);
       });
     }
+  });
+
+  it("初期状態で id が正しく設定される", () => {
+    const msg = Result.unwrap(makeMessage());
+    expect(msg.getId()).toBe(MESSAGE_ID);
   });
 
   it("初期状態で text が正しく設定される", () => {
