@@ -16,8 +16,8 @@
     "ci": "tsc && biome ci"
   },
   "dependencies": {
-    "@mantine/core": "9.2.0",
-    "@mantine/hooks": "9.2.0",
+    "@mantine/core": "9.2.1",
+    "@mantine/hooks": "9.2.1",
     "@tabler/icons-react": "3.44.0",
     "@tanstack/react-devtools": "latest",
     "@tanstack/react-router": "latest",
