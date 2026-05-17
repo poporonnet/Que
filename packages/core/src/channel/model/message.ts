@@ -26,7 +26,7 @@ export interface MessageConstructorArgs {
   channelId: ChannelId;
   authorId: AccountId;
 }
-export type CreateMessageArgs = Omit<MessageConstructorArgs, "id"> & {
+export type CreateMessageArgs = MessageConstructorArgs & {
   actor: AccountId;
 };
 
@@ -67,11 +67,9 @@ export class Message {
       return Result.err(new Error("Text must be at least 1 character long"));
     }
 
-    const id = idGenerator.encodeWithBase32<Message>();
-
     const createdEvent = messageEventFactory.created({
       actor: args.actor,
-      target: id,
+      target: args.id,
       eventName: "message.created",
       changes: {
         before: "",
@@ -82,7 +80,7 @@ export class Message {
     return Result.ok(
       new Message(
         {
-          id,
+          id: args.id,
           channelId: args.channelId,
           authorId: args.actor,
           text: parsedRes.output.text,
