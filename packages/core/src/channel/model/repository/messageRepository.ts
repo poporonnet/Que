@@ -16,7 +16,7 @@ export interface MessageRepository {
    * メッセージを新規作成または更新する
    * @param message 更新または新規作成するメッセージ
    */
-  save(message: Message): PromiseResult<Error, void>;
+  save(message: Message): PromiseResult<Error, Message>;
 
   /**
    * チャンネルIDでメッセージを検索する
