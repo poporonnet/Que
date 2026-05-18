@@ -16,6 +16,7 @@ const ACTOR = idGenerator.encodeWithBase32<Account>();
 
 const mockedChannelRepository = {
   save: vi.fn(),
+  saveMany: vi.fn(),
   find: vi.fn(),
   findById: vi.fn(),
   findAncestorsById: vi.fn(),
