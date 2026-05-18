@@ -1,5 +1,5 @@
 import { ColorSchemeScript, MantineProvider } from "@mantine/core";
-import type { Preview } from "@storybook/react-vite";
+import type { Preview } from "@storybook/tanstack-react";
 import { themes } from "storybook/theming";
 import { theme } from "#/theme";
 import "@mantine/core/styles.css";
