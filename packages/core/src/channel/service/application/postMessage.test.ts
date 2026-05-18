@@ -24,7 +24,10 @@ describe("PostMessageService", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("メッセージを投稿できる", async () => {
-    const service = new PostMessageService(idGenerator, mockedMessageRepository);
+    const service = new PostMessageService(
+      idGenerator,
+      mockedMessageRepository,
+    );
 
     mockedMessageRepository.save.mockResolvedValue(Result.ok(undefined));
 
@@ -43,7 +46,10 @@ describe("PostMessageService", () => {
   });
 
   it("リポジトリのエラーが伝播する", async () => {
-    const service = new PostMessageService(idGenerator, mockedMessageRepository);
+    const service = new PostMessageService(
+      idGenerator,
+      mockedMessageRepository,
+    );
 
     mockedMessageRepository.save.mockResolvedValue(
       Result.err(new Error("DB error")),
