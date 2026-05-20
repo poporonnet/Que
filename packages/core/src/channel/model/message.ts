@@ -25,7 +25,7 @@ export interface MessageConstructorArgs {
   channelId: ChannelId;
   authorId: AccountId;
 }
-export type CreateMessageArgs = MessageConstructorArgs & {
+export type CreateMessageArgs = Omit<MessageConstructorArgs, "authorId"> & {
   actor: AccountId;
 };
 
