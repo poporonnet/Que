@@ -35,7 +35,6 @@ function makeMessage(
     id: MESSAGE_ID,
     text: overrides.text ?? "Hello, world!",
     channelId: CHANNEL_ID,
-    authorId: ACTOR,
     actor: ACTOR,
   });
 }
