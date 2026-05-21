@@ -27,4 +27,10 @@ export interface MessageRepository {
     channelId: ChannelId,
     cursor: MessageCursor,
   ): PromiseResult<Error, Message[]>;
+
+  /**
+   * メッセージIDでメッセージを取得する
+   * @param messageId 取得するメッセージのID
+   */
+  findById(messageId: MessageId): PromiseResult<Error, Message>;
 }
