@@ -1,7 +1,7 @@
 import { Cat, Promise, Result } from "@mikuroxina/mini-fn";
 import type { AccountId } from "#/account/model/account.js";
-import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
 import type { Message, MessageId } from "#/channel/model/message.js";
+import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
 import type { MessageRepository } from "#/channel/model/repository/messageRepository.js";
 import type { PromiseResult } from "#/types/miniFn.js";
 
