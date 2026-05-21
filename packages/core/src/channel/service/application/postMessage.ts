@@ -44,7 +44,6 @@ export class PostMessageService {
           Message.new({
             id: this.#idGenerator.encodeWithBase32<Message>(),
             actor: args.actor,
-            authorId: args.actor,
             channelId: args.channelId,
             text: args.text,
           }),
