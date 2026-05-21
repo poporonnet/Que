@@ -50,9 +50,9 @@ export class PostMessageService {
           }),
         ),
       )
-      .runWith(({ message }) =>
-        this.#messageRepository.save(message).then(Result.map(() => [])),
+      .addMWith("result", ({ message }) =>
+        this.#messageRepository.save(message),
       )
-      .finish(({ message }) => message);
+      .finish(({ result }) => result);
   }
 }

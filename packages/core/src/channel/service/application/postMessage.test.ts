@@ -49,7 +49,9 @@ describe("PostMessageService", () => {
     );
 
     mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
-    mockedMessageRepository.save.mockResolvedValue(Result.ok(undefined));
+    mockedMessageRepository.save.mockImplementation((message) =>
+      Promise.resolve(Result.ok(message)),
+    );
 
     const result = await service.handle({
       actor: actorId,
