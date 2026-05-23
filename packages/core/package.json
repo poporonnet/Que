@@ -12,10 +12,10 @@
     "@biomejs/biome": "2.4.15",
     "@types/node": "24.12.4",
     "@types/pg": "8.20.0",
-    "@vitest/coverage-v8": "4.1.6",
+    "@vitest/coverage-v8": "4.1.7",
     "drizzle-kit": "0.31.10",
     "typescript": "6.0.3",
-    "vitest": "4.1.6"
+    "vitest": "4.1.7"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.6.11",
@@ -24,7 +24,7 @@
     "@valkey/valkey-glide": "2.4.0",
     "better-auth": "1.6.11",
     "drizzle-orm": "0.45.2",
-    "pg": "8.20.0",
+    "pg": "8.21.0",
     "valibot": "1.4.0"
   }
 }
