@@ -24,6 +24,7 @@ const testIdGenerator = new SnowflakeIdGenerator({
   workerId: 0,
 });
 
+const MESSAGE_ID = testIdGenerator.encodeWithBase32<Message>();
 const ACTOR = testIdGenerator.encodeWithBase32() as AccountId;
 const CHANNEL_ID = testIdGenerator.encodeWithBase32() as unknown as ChannelId;
 
@@ -31,9 +32,9 @@ function makeMessage(
   overrides: { text?: string } = {},
 ): ReturnType<typeof Message.new> {
   return Message.new({
+    id: MESSAGE_ID,
     text: overrides.text ?? "Hello, world!",
     channelId: CHANNEL_ID,
-    authorId: ACTOR,
     actor: ACTOR,
   });
 }
@@ -122,6 +123,11 @@ describe("Message.new", () => {
     }
   });
 
+  it("初期状態で id が正しく設定される", () => {
+    const msg = Result.unwrap(makeMessage());
+    expect(msg.getId()).toBe(MESSAGE_ID);
+  });
+
   it("初期状態で text が正しく設定される", () => {
     const testText = "Initial message";
     const msg = Result.unwrap(makeMessage({ text: testText }));
@@ -136,12 +142,6 @@ describe("Message.new", () => {
   it("初期状態で authorId が actor と同じ", () => {
     const msg = Result.unwrap(makeMessage());
     expect(msg.getAuthorId()).toBe(ACTOR);
-  });
-
-  it("生成時に一意の id が付与される", () => {
-    const msg1 = Result.unwrap(makeMessage());
-    const msg2 = Result.unwrap(makeMessage());
-    expect(msg1.getId()).not.toBe(msg2.getId());
   });
 
   it("生成時に message.created イベントが1件発行される", () => {
