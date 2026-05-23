@@ -24,6 +24,7 @@ const mockedChannelRepository = {
 const mockedMessageRepository = {
   save: vi.fn(),
   findByChannelId: vi.fn(),
+  findById: vi.fn(),
 } as const satisfies MessageRepository;
 
 const actorId = idGenerator.encodeWithBase32<Account>();
