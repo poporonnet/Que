@@ -1,5 +1,5 @@
 import { Box } from "@mantine/core";
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { expect, fn } from "storybook/test";
 import { MessageInputUI } from "./MessageInputUI";
 
