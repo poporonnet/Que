@@ -1,5 +1,5 @@
 import { Button, Textarea, TextInput, Timeline } from "@mantine/core";
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { TimelineItemBody } from "./TimelineItemBody";
 
 const meta = {
