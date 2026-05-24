@@ -5,7 +5,7 @@ import {
 } from "@mantine/core";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import type { QueryClient } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -57,12 +57,15 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           }}
           plugins={[
             {
+              name: "TanStack Query",
+              render: <ReactQueryDevtoolsPanel />,
+            },
+            {
               name: "Tanstack Router",
               render: <TanStackRouterDevtoolsPanel />,
             },
           ]}
         />
-        <ReactQueryDevtools buttonPosition="bottom-right" />
         <Scripts />
       </body>
     </html>
