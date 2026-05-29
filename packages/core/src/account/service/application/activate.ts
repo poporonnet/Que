@@ -25,7 +25,7 @@ export class ActivateAccountService {
   }
 
   handle(
-    pendingAccountId: PendingAccountId,
+    actorId: PendingAccountId,
     accountName: string,
   ): PromiseResult<Error, Account> {
     const monad = Promise.monadT(Result.traversableMonad<Error>());
@@ -34,7 +34,7 @@ export class ActivateAccountService {
       Cat.doT(monad)
         .addM(
           "pendingAccount",
-          this.#pendingAccountRepository.findById(pendingAccountId),
+          this.#pendingAccountRepository.findById(actorId),
         )
         // Note: アカウント名はuniqueなのでチェックする
         .runWith(() =>
