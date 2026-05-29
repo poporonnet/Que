@@ -10,7 +10,9 @@ export class EnsureAccountNameUniqueDomainService {
   }
 
   async handle(accountName: string): PromiseResult<Error, void> {
-    if (await this.#accountRepository.findByUsername(accountName)) {
+    if (
+      Result.isOk(await this.#accountRepository.findByUsername(accountName))
+    ) {
       return Result.err(new Error("Account name already taken"));
     }
     return Result.ok(undefined);
