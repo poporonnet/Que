@@ -22,6 +22,12 @@ export interface AccountRepository {
   findAll(): PromiseResult<Error, Account[]>;
 
   /**
+   * アカウント名でアクティブなアカウントを取得する．
+   * @param username
+   */
+  findByUsername(username: string): PromiseResult<Error, Account>;
+
+  /**
    * アクティブなアカウントを削除する．この操作を行うときは必ずInactiveAccountRepositoryにアカウントを保存すること．
    */
   delete(id: AccountId): PromiseResult<Error, void>;
