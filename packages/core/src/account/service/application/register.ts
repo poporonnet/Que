@@ -20,15 +20,8 @@ export class RegisterAccountService {
     const monad = Promise.monadT(Result.traversableMonad<Error>());
 
     return Cat.doT(monad)
-      .addM(
-        "id",
-        Promise.resolve(
-          Result.ok(this.#idGenerator.encodeWithBase32<PendingAccount>()),
-        ),
-      )
-      .addMWith("pending", ({ id }) =>
-        Promise.resolve(Result.ok(PendingAccount.new(id))),
-      )
+      .addWith("id", () => this.#idGenerator.encodeWithBase32<PendingAccount>())
+      .addWith("pending", ({ id }) => PendingAccount.new(id))
       .addMWith("savedPending", ({ pending }) =>
         this.#pendingAccountRepository.save(pending),
       )
