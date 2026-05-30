@@ -52,8 +52,6 @@ export type GetMessagesResponse = v.InferOutput<
 
 // POST /channels/{id}/messages
 
-// Note: APIでは "content" フィールドだが、ドメインモデルでは "text" として扱う。
-//       変換はサービス層の責務とする。
 export const createMessageRequestSchema = v.object({
   content: createMessageArgsSchema.entries.text,
 });
