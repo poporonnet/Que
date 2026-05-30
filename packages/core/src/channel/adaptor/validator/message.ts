@@ -8,22 +8,24 @@ export const messageIdSchema = v.pipe(v.string(), v.regex(/^[A-Z2-7]+=*$/));
 
 // GET /channels/{id}/messages
 
-export const getMessagesQuerySchema = v.object({
-  before: v.optional(messageIdSchema),
-  after: v.optional(messageIdSchema),
-  // Note: 1〜50 の範囲。デフォルト値は使用側で補う
-  limit: v.optional(
-    v.pipe(
-      v.string(),
-      v.transform(Number),
-      // Note: numberにできないNaNとInfinityを弾く
-      v.finite(),
-      v.integer(),
-      v.minValue(1),
-      v.maxValue(50),
-    ),
+// Note: 1〜50 の範囲。デフォルト値は使用側で補う
+const limitSchema = v.optional(
+  v.pipe(
+    v.string(),
+    v.transform(Number),
+    // Note: numberにできないNaNとInfinityを弾く
+    v.finite(),
+    v.integer(),
+    v.minValue(1),
+    v.maxValue(50),
   ),
-});
+);
+
+export const getMessagesQuerySchema = v.union([
+  v.strictObject({ before: messageIdSchema, limit: limitSchema }),
+  v.strictObject({ after: messageIdSchema, limit: limitSchema }),
+  v.strictObject({ limit: limitSchema }),
+]);
 
 export type GetMessagesQuery = v.InferOutput<typeof getMessagesQuerySchema>;
 
