@@ -5,23 +5,22 @@ import type {
   AccountRepository,
   PendingAccountRepository,
 } from "#/account/model/repository/account.js";
-import { EnsureAccountNameUniqueDomainService } from "#/account/service/domain/ensureAccountNameUnique.js";
+import type { EnsureAccountNameUniqueDomainService } from "#/account/service/domain/ensureAccountNameUnique.js";
 import type { PromiseResult } from "#/types/miniFn.js";
 
 export class ActivateAccountService {
-  readonly #pendingAccountRepository: PendingAccountRepository;
   readonly #accountRepository: AccountRepository;
+  readonly #pendingAccountRepository: PendingAccountRepository;
   readonly #ensureAccountNameUnique: EnsureAccountNameUniqueDomainService;
 
   constructor(
     pendingAccountRepository: PendingAccountRepository,
     accountRepository: AccountRepository,
+    ensureAccountNameUniqueService: EnsureAccountNameUniqueDomainService,
   ) {
-    this.#pendingAccountRepository = pendingAccountRepository;
     this.#accountRepository = accountRepository;
-    this.#ensureAccountNameUnique = new EnsureAccountNameUniqueDomainService(
-      accountRepository,
-    );
+    this.#pendingAccountRepository = pendingAccountRepository;
+    this.#ensureAccountNameUnique = ensureAccountNameUniqueService;
   }
 
   handle(

@@ -7,6 +7,7 @@ import type {
   AccountRepository,
   PendingAccountRepository,
 } from "#/account/model/repository/account.js";
+import { EnsureAccountNameUniqueDomainService } from "#/account/service/domain/ensureAccountNameUnique.js";
 import { ActivateAccountService } from "./activate.js";
 
 vi.mock("#/id/idGenerator.js", async () => {
@@ -38,10 +39,14 @@ const mockedPendingAccountRepository = {
 const mockedAccountRepository = {
   save: vi.fn(),
   findById: vi.fn(),
-  findByUsername: vi.fn(),
+  findByName: vi.fn(),
   findAll: vi.fn(),
   delete: vi.fn(),
 } as const satisfies AccountRepository;
+
+const ensureAccountNameUnique = new EnsureAccountNameUniqueDomainService(
+  mockedAccountRepository,
+);
 
 describe("ActivateAccountService", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -51,6 +56,7 @@ describe("ActivateAccountService", () => {
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
       mockedAccountRepository,
+      ensureAccountNameUnique,
     );
 
     mockedPendingAccountRepository.findById.mockResolvedValue(
@@ -59,7 +65,7 @@ describe("ActivateAccountService", () => {
     mockedPendingAccountRepository.delete.mockResolvedValue(
       Result.ok(undefined),
     );
-    mockedAccountRepository.findByUsername.mockResolvedValue(
+    mockedAccountRepository.findByName.mockResolvedValue(
       Result.err(new Error("Account not found")),
     );
     mockedAccountRepository.save.mockImplementation((account: Account) =>
@@ -81,6 +87,7 @@ describe("ActivateAccountService", () => {
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
       mockedAccountRepository,
+      ensureAccountNameUnique,
     );
 
     mockedPendingAccountRepository.findById.mockResolvedValue(
@@ -99,12 +106,13 @@ describe("ActivateAccountService", () => {
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
       mockedAccountRepository,
+      ensureAccountNameUnique,
     );
 
     mockedPendingAccountRepository.findById.mockResolvedValue(
       Result.ok(pendingAccount),
     );
-    mockedAccountRepository.findByUsername.mockResolvedValue(
+    mockedAccountRepository.findByName.mockResolvedValue(
       Result.ok({} as Account),
     );
 
@@ -120,12 +128,13 @@ describe("ActivateAccountService", () => {
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
       mockedAccountRepository,
+      ensureAccountNameUnique,
     );
 
     mockedPendingAccountRepository.findById.mockResolvedValue(
       Result.ok(pendingAccount),
     );
-    mockedAccountRepository.findByUsername.mockResolvedValue(
+    mockedAccountRepository.findByName.mockResolvedValue(
       Result.err(new Error("Account not found")),
     );
 
