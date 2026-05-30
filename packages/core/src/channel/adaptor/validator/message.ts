@@ -8,8 +8,6 @@ export const messageIdSchema = v.pipe(v.string(), v.regex(/^[A-Z2-7]+=*$/));
 
 // GET /channels/{id}/messages
 
-// Note: before と after は同時指定不可。この制約はスキーマでは表現できないため、
-//       使用側（ルートハンドラ等）で別途バリデーションを行うこと。
 export const getMessagesQuerySchema = v.object({
   before: v.optional(messageIdSchema),
   after: v.optional(messageIdSchema),
