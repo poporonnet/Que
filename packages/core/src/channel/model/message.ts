@@ -2,7 +2,6 @@ import { Result } from "@mikuroxina/mini-fn";
 import type { ID } from "@poporonnet/snowflakegen";
 import * as v from "valibot";
 import type { AccountId } from "#/account/model/account.js";
-import { idGenerator } from "#/id/idGenerator.js";
 import type { ChannelId } from "./channel.js";
 import type { MessageEvent } from "./event/messageEvents.js";
 import { messageEventFactory } from "./event/messageEvents.js";
@@ -26,7 +25,7 @@ export interface MessageConstructorArgs {
   channelId: ChannelId;
   authorId: AccountId;
 }
-export type CreateMessageArgs = Omit<MessageConstructorArgs, "id"> & {
+export type CreateMessageArgs = Omit<MessageConstructorArgs, "authorId"> & {
   actor: AccountId;
 };
 
@@ -67,15 +66,26 @@ export class Message {
       return Result.err(new Error("Text must be at least 1 character long"));
     }
 
-    const id = idGenerator.encodeWithBase32<Message>();
+    const createdEvent = messageEventFactory.created({
+      actor: args.actor,
+      target: args.id,
+      eventName: "message.created",
+      changes: {
+        before: "",
+        after: parsedRes.output.text,
+      },
+    });
 
     return Result.ok(
-      new Message({
-        id,
-        channelId: args.channelId,
-        authorId: args.actor,
-        text: parsedRes.output.text,
-      }),
+      new Message(
+        {
+          id: args.id,
+          channelId: args.channelId,
+          authorId: args.actor,
+          text: parsedRes.output.text,
+        },
+        [createdEvent],
+      ),
     );
   }
 
