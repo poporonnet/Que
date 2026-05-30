@@ -25,9 +25,7 @@ export class PendingAccount {
     this.#events = events;
   }
 
-  static new(): PendingAccount {
-    const id: PendingAccountId = idGenerator.encodeWithBase32<PendingAccount>();
-
+  static new(id: PendingAccountId): PendingAccount {
     const createdEvent = accountEventFactory.created({
       // Note: actorはAccountIdでないといけないが，自己登録した場合は仮アカウントのidを入れたいのでunknownを通してキャストする
       actor: id as unknown as AccountId,
