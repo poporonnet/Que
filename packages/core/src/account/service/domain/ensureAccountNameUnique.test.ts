@@ -7,7 +7,7 @@ import { EnsureAccountNameUniqueDomainService } from "./ensureAccountNameUnique.
 const mockedAccountRepository = {
   save: vi.fn(),
   findById: vi.fn(),
-  findByUsername: vi.fn(),
+  findByName: vi.fn(),
   findAll: vi.fn(),
   delete: vi.fn(),
 } as const satisfies AccountRepository;
@@ -20,7 +20,7 @@ describe("EnsureAccountNameUniqueDomainService", () => {
       mockedAccountRepository,
     );
 
-    mockedAccountRepository.findByUsername.mockResolvedValue(
+    mockedAccountRepository.findByName.mockResolvedValue(
       Result.err(new Error("Account not found")),
     );
 
@@ -34,7 +34,7 @@ describe("EnsureAccountNameUniqueDomainService", () => {
       mockedAccountRepository,
     );
 
-    mockedAccountRepository.findByUsername.mockResolvedValue(
+    mockedAccountRepository.findByName.mockResolvedValue(
       Result.ok({} as Account),
     );
 

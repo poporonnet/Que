@@ -23,9 +23,9 @@ export interface AccountRepository {
 
   /**
    * アカウント名でアクティブなアカウントを取得する．
-   * @param username
+   * @param name
    */
-  findByUsername(username: string): PromiseResult<Error, Account>;
+  findByName(name: string): PromiseResult<Error, Account>;
 
   /**
    * アクティブなアカウントを削除する．この操作を行うときは必ずInactiveAccountRepositoryにアカウントを保存すること．
