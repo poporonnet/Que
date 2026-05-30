@@ -81,6 +81,10 @@ export const updateMessageResponseSchema = v.object({
   content: createMessageArgsSchema.entries.text,
 });
 
+export type UpdateMessageResponse = v.InferOutput<
+  typeof updateMessageResponseSchema
+>;
+
 // DELETE /channels/{channelId}/messages/{messageId}
 
 export const deleteMessageResponseSchema = v.object({});
