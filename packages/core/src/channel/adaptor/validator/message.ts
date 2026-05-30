@@ -1,6 +1,5 @@
 import * as v from "valibot";
 import { createMessageArgsSchema } from "#/channel/model/message.js";
-import { channelIdSchema } from "./channel.js";
 
 // Note: SnowflakeId を Base32 エンコードしたもの
 // ToDo: idのスキーマは全部共通なのでどこかにまとめたい
