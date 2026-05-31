@@ -1,6 +1,13 @@
 import { Result } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockedObject,
+  vi,
+} from "vitest";
 import { Account } from "#/account/model/account.js";
 import { PendingAccount } from "#/account/model/pendingAccount.js";
 import type {
@@ -34,7 +41,7 @@ const mockedPendingAccountRepository = {
   findById: vi.fn(),
   findAll: vi.fn(),
   delete: vi.fn(),
-} as const satisfies PendingAccountRepository;
+} as const satisfies MockedObject<PendingAccountRepository>;
 
 const mockedAccountRepository = {
   save: vi.fn(),
@@ -42,7 +49,7 @@ const mockedAccountRepository = {
   findByName: vi.fn(),
   findAll: vi.fn(),
   delete: vi.fn(),
-} as const satisfies AccountRepository;
+} as const satisfies MockedObject<AccountRepository>;
 
 const ensureAccountNameUnique = new EnsureAccountNameUniqueDomainService(
   mockedAccountRepository,

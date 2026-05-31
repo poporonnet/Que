@@ -1,6 +1,13 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockedObject,
+  vi,
+} from "vitest";
 import type { Account } from "#/account/model/account.js";
 import { Channel } from "#/channel/model/channel.js";
 import { Message } from "#/channel/model/message.js";
@@ -18,7 +25,7 @@ const mockedMessageRepository = {
   save: vi.fn(),
   findByChannelId: vi.fn(),
   findById: vi.fn(),
-} as const satisfies MessageRepository;
+} as const satisfies MockedObject<MessageRepository>;
 
 const mockedChannelRepository = {
   save: vi.fn(),
@@ -26,7 +33,7 @@ const mockedChannelRepository = {
   find: vi.fn(),
   findById: vi.fn(),
   findAncestorsById: vi.fn(),
-} as const satisfies ChannelRepository;
+} as const satisfies MockedObject<ChannelRepository>;
 
 const actorId = idGenerator.encodeWithBase32<Account>();
 
