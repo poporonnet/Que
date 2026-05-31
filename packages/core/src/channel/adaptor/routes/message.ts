@@ -6,6 +6,7 @@ import {
   errorExample,
   errorResponseSchema,
 } from "#/adaptor/validator/error.js";
+import { channelIdSchema } from "#/channel/adaptor/validator/channel.js";
 import {
   createMessageRequestSchema,
   createMessageResponseSchema,
@@ -46,6 +47,7 @@ app.get(
       },
     },
   }),
+  validator("param", v.object({ channelId: channelIdSchema })),
   validator("query", getMessagesQuerySchema),
   async (_c) => {
     throw new Error("Not implemented");
@@ -80,6 +82,7 @@ app.post(
       },
     },
   }),
+  validator("param", v.object({ channelId: channelIdSchema })),
   validator("json", createMessageRequestSchema),
   async (_c) => {
     throw new Error("Not implemented");
@@ -114,7 +117,10 @@ app.put(
       },
     },
   }),
-  validator("param", v.object({ messageId: messageIdSchema })),
+  validator(
+    "param",
+    v.object({ channelId: channelIdSchema, messageId: messageIdSchema }),
+  ),
   validator("json", updateMessageRequestSchema),
   async (_c) => {
     throw new Error("Not implemented");
@@ -149,7 +155,10 @@ app.delete(
       },
     },
   }),
-  validator("param", v.object({ messageId: messageIdSchema })),
+  validator(
+    "param",
+    v.object({ channelId: channelIdSchema, messageId: messageIdSchema }),
+  ),
   validator("json", deleteMessageRequestSchema),
   async (_c) => {
     throw new Error("Not implemented");
