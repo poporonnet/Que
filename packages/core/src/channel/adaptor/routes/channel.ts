@@ -109,7 +109,8 @@ app.put(
         },
       },
       409: {
-        description: "チャンネルがアーカイブ済み、または同名のチャンネルが既に存在する",
+        description:
+          "チャンネルがアーカイブ済み、または同名のチャンネルが既に存在する",
         content: {
           "application/json": {
             schema: resolver(errorResponseSchema),
