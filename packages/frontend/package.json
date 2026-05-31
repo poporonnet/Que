@@ -10,7 +10,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "check": "biome check",
+    "check": "biome check --write",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "ci": "tsc && biome ci"
