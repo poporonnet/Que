@@ -2,7 +2,7 @@ import { Textarea } from "@mantine/core";
 import type { KeyboardEvent } from "react";
 
 export type MessageInputUIProps = {
-  message: string;
+  message?: string;
   channelName: string;
   onMessageChange: (message: string) => void;
   onSubmit: () => void;
