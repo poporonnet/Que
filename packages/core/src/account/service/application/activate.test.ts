@@ -52,7 +52,8 @@ describe("ActivateAccountService", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("仮アカウントをアクティブなアカウントに変換できる", async () => {
-    const pendingAccount = PendingAccount.new();
+    const pendingAccountId = idGenerator.encodeWithBase32<PendingAccount>();
+    const pendingAccount = PendingAccount.new(pendingAccountId);
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
       mockedAccountRepository,
@@ -102,7 +103,8 @@ describe("ActivateAccountService", () => {
   });
 
   it("すでに使用されているアカウント名の場合はエラーを返す", async () => {
-    const pendingAccount = PendingAccount.new();
+    const pendingAccountId = idGenerator.encodeWithBase32<PendingAccount>();
+    const pendingAccount = PendingAccount.new(pendingAccountId);
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
       mockedAccountRepository,
@@ -124,7 +126,8 @@ describe("ActivateAccountService", () => {
   });
 
   it("無効なアカウント名の場合はエラーを返す", async () => {
-    const pendingAccount = PendingAccount.new();
+    const pendingAccountId = idGenerator.encodeWithBase32<PendingAccount>();
+    const pendingAccount = PendingAccount.new(pendingAccountId);
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
       mockedAccountRepository,
