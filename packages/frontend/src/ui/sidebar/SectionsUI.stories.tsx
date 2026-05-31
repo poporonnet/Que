@@ -1,3 +1,4 @@
+import { Stack, Text } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { expect, waitFor } from "storybook/test";
 import { SectionsUI } from "./SectionsUI";
@@ -56,5 +57,35 @@ export const InitialOpen: Story = {
     expect(canvas.getByText("セクション1")).toBeVisible();
     expect(canvas.getByText("セクション2")).toBeVisible();
     expect(canvas.getByText("セクション3")).not.toBeVisible();
+  },
+};
+
+export const LongSection: Story = {
+  render: (args) => (
+    <Stack h="15rem" w="10rem">
+      <SectionsUI {...args} />
+    </Stack>
+  ),
+  args: {
+    defaultValue: ["Section 1", "Section 2", "Section 3"],
+    children: (
+      <>
+        <SectionUI title="Section 1">
+          <Text>セクション1</Text>
+          <Text>セクション1</Text>
+          <Text>セクション1</Text>
+        </SectionUI>
+        <SectionUI title="Section 2">
+          <Text>セクション2</Text>
+          <Text>セクション2</Text>
+          <Text>セクション2</Text>
+        </SectionUI>
+        <SectionUI title="Section 3">
+          <Text>セクション3</Text>
+          <Text>セクション3</Text>
+          <Text>セクション3</Text>
+        </SectionUI>
+      </>
+    ),
   },
 };
