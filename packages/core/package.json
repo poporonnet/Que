@@ -10,7 +10,7 @@
   },
   "scripts": {
     "test": "vitest run",
-    "check": "tsc --noEmit && biome check",
+    "check": "tsc --noEmit && biome check --write",
     "ci": "tsc --noEmit && biome ci",
     "db": "drizzle-kit",
     "build": "tsc -p .",
