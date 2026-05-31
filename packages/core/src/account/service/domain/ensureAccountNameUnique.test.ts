@@ -1,5 +1,12 @@
 import { Result } from "@mikuroxina/mini-fn";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockedObject,
+  vi,
+} from "vitest";
 import type { Account } from "#/account/model/account.js";
 import type { AccountRepository } from "#/account/model/repository/account.js";
 import { EnsureAccountNameUniqueDomainService } from "./ensureAccountNameUnique.js";
@@ -10,7 +17,7 @@ const mockedAccountRepository = {
   findByName: vi.fn(),
   findAll: vi.fn(),
   delete: vi.fn(),
-} as const satisfies AccountRepository;
+} as const satisfies MockedObject<AccountRepository>;
 
 describe("EnsureAccountNameUniqueDomainService", () => {
   beforeEach(() => vi.clearAllMocks());
