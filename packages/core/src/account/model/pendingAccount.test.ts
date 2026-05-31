@@ -1,7 +1,8 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
+import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
 import { describe, expect, it, vi } from "vitest";
 import { Account } from "./account.js";
-import { PendingAccount } from "./pendingAccount.js";
+import { PendingAccount, type PendingAccountId } from "./pendingAccount.js";
 
 vi.mock("#/id/idGenerator.js", async () => {
   const { SnowflakeIdGenerator, DefaultClock } = await import(
@@ -16,9 +17,18 @@ vi.mock("#/id/idGenerator.js", async () => {
   };
 });
 
+const idGenerator = new SnowflakeIdGenerator({
+  clock: DefaultClock,
+  epochSecond: 166985280n,
+  workerId: 0,
+});
+
+const newId = (): PendingAccountId =>
+  idGenerator.encodeWithBase32<PendingAccount>();
+
 describe("PendingAccount.new", () => {
   it("new でインスタンスが作成され account.created イベントが発火される", () => {
-    const pending = PendingAccount.new();
+    const pending = PendingAccount.new(newId());
 
     expect(pending).toBeInstanceOf(PendingAccount);
     const events = pending.pullEvents();
@@ -26,18 +36,18 @@ describe("PendingAccount.new", () => {
     expect(events[0].eventName).toBe("account.created");
   });
 
-  it("new は異なる ID の PendingAccount を生成する", () => {
-    const pending1 = PendingAccount.new();
-    const pending2 = PendingAccount.new();
+  it("渡した ID が PendingAccount の ID になる", () => {
+    const id = newId();
+    const pending = PendingAccount.new(id);
 
-    expect(pending1.getId()).not.toBe(pending2.getId());
+    expect(pending.getId()).toBe(id);
   });
 });
 
 describe("PendingAccount.reconstruct", () => {
   it("reconstruct でインスタンスが再構築できる", () => {
-    const pending1 = PendingAccount.new();
-    const id = pending1.getId();
+    const id = newId();
+    const pending1 = PendingAccount.new(id);
     pending1.pullEvents(); // イベントを捨てる
 
     const pending2 = PendingAccount.reconstruct({ id });
@@ -58,7 +68,7 @@ describe("PendingAccount.activate", () => {
     ];
     for (const { label, accountName } of validCases) {
       it(`accountName が${label}でも Account が作成される`, () => {
-        const pending = PendingAccount.new();
+        const pending = PendingAccount.new(newId());
         pending.pullEvents();
 
         const result = pending.activate(accountName);
@@ -80,7 +90,7 @@ describe("PendingAccount.activate", () => {
     ];
     for (const { label, accountName } of invalidCases) {
       it(`accountName が${label}の場合はエラーになる`, () => {
-        const pending = PendingAccount.new();
+        const pending = PendingAccount.new(newId());
         pending.pullEvents();
 
         const result = pending.activate(accountName);
@@ -91,7 +101,7 @@ describe("PendingAccount.activate", () => {
   });
 
   it("activate 時に account.created と account.activated イベントが含まれる", () => {
-    const pending = PendingAccount.new();
+    const pending = PendingAccount.new(newId());
 
     const result = pending.activate("testuser");
     const account = Result.unwrap(result);
@@ -103,7 +113,7 @@ describe("PendingAccount.activate", () => {
   });
 
   it("activate で作成された Account のニックネームと bio はデフォルト値", () => {
-    const pending = PendingAccount.new();
+    const pending = PendingAccount.new(newId());
     pending.pullEvents();
 
     const result = pending.activate("newuser");
@@ -116,7 +126,7 @@ describe("PendingAccount.activate", () => {
 
 describe("PendingAccount.pullEvents", () => {
   it("pullEvents は破壊的取り出しで、2回目は空配列", () => {
-    const pending = PendingAccount.new();
+    const pending = PendingAccount.new(newId());
 
     expect(pending.pullEvents().length).toBeGreaterThan(0);
     expect(pending.pullEvents()).toHaveLength(0);
@@ -125,10 +135,10 @@ describe("PendingAccount.pullEvents", () => {
 
 describe("PendingAccount.getId", () => {
   it("getId は PendingAccount の ID を返す", () => {
-    const pending = PendingAccount.new();
-    const id = pending.getId();
+    const id = newId();
+    const pending = PendingAccount.new(id);
 
-    expect(id).toBeDefined();
-    expect(typeof id).toBe("string");
+    expect(pending.getId()).toBe(id);
+    expect(typeof pending.getId()).toBe("string");
   });
 });
