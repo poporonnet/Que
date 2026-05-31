@@ -1,15 +1,20 @@
+import { Loader } from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback } from "react";
-import { AccountUI } from "#/ui/account/AccountUI";
-import { ChannelUI } from "#/ui/channel/ChannelUI";
+import { Suspense, useCallback } from "react";
 import { SectionsUI } from "#/ui/sidebar/SectionsUI";
 import { SectionUI } from "#/ui/sidebar/SectionUI";
 import { SidebarUI } from "#/ui/sidebar/SidebarUI";
+import { BookmarksSectionBody } from "./BookmarksSectionBody";
+import { ChannelsSectionBody } from "./ChannelsSectionBody";
+import { MembersSectionBody } from "./MembersSectionBody";
+import { UnreadsSectionBody } from "./UnreadsSectionBody";
 
 export type SidebarProps = {
   expanded: boolean;
   toggleExpand: () => void;
 };
+
+const Loading = () => <Loader type="dots" size="sm" w="100%" />;
 
 export const Sidebar = ({ expanded, toggleExpand }: SidebarProps) => {
   const navigate = useNavigate();
@@ -30,25 +35,28 @@ export const Sidebar = ({ expanded, toggleExpand }: SidebarProps) => {
       onClickHome={onClickHome}
       onClickSettings={onClickSettings}
     >
-      <SectionsUI>
+      <SectionsUI
+        defaultValue={["未読", "ブックマーク", "チャンネル", "メンバー"]}
+      >
         <SectionUI title="未読">
-          <ChannelUI
-            name="雑談"
-            isUnread
-            onClick={() => navigate({ to: "/" })}
-          />
+          <Suspense fallback={<Loading />}>
+            <UnreadsSectionBody />
+          </Suspense>
         </SectionUI>
         <SectionUI title="ブックマーク">
-          <ChannelUI name="general" onClick={() => navigate({ to: "/" })} />
-          <ChannelUI
-            name="雑談"
-            isUnread
-            onClick={() => navigate({ to: "/" })}
-          />
+          <Suspense fallback={<Loading />}>
+            <BookmarksSectionBody />
+          </Suspense>
         </SectionUI>
-        <SectionUI title="チャンネル">TODO: ChannelUI</SectionUI>
+        <SectionUI title="チャンネル">
+          <Suspense fallback={<Loading />}>
+            <ChannelsSectionBody />
+          </Suspense>
+        </SectionUI>
         <SectionUI title="メンバー">
-          <AccountUI icon="" name="popolphin" status="online" />
+          <Suspense fallback={<Loading />}>
+            <MembersSectionBody />
+          </Suspense>
         </SectionUI>
       </SectionsUI>
     </SidebarUI>

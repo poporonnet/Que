@@ -2,10 +2,24 @@ import { AppShell, Stack } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { createFileRoute } from "@tanstack/react-router";
 import { Sidebar } from "#/features/sidebar/components/Sidebar";
+import { getAccountsOptions } from "#/features/sidebar/queries/getAccounts";
+import { getBookmarksOptions } from "#/features/sidebar/queries/getBookmarks";
+import { getChannelsOptions } from "#/features/sidebar/queries/getChannels";
+import { getUnreadChannelsOptions } from "#/features/sidebar/queries/getUnreadChannels";
 import { MessageUI } from "#/ui/message/MessageUI";
 import styles from "./index.module.css";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(getUnreadChannelsOptions()),
+      context.queryClient.ensureQueryData(getBookmarksOptions()),
+      context.queryClient.ensureQueryData(getAccountsOptions()),
+      context.queryClient.ensureQueryData(getChannelsOptions()),
+    ]);
+  },
+  component: Home,
+});
 
 function Home() {
   const [sidebarExpanded, { toggle: toggleSidebarExpand }] =
