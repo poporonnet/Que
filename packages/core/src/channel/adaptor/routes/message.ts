@@ -9,6 +9,7 @@ import {
 import {
   createMessageRequestSchema,
   createMessageResponseSchema,
+  deleteMessageRequestSchema,
   deleteMessageResponseSchema,
   getMessagesQuerySchema,
   getMessagesResponseSchema,
@@ -149,6 +150,7 @@ app.delete(
     },
   }),
   validator("param", v.object({ messageId: messageIdSchema })),
+  validator("json", deleteMessageRequestSchema),
   async (_c) => {
     throw new Error("Not implemented");
   },

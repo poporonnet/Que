@@ -87,6 +87,12 @@ export type UpdateMessageResponse = v.InferOutput<
 
 // DELETE /channels/{channelId}/messages/{messageId}
 
+export const deleteMessageRequestSchema = v.object({});
+
+export type DeleteMessageRequest = v.InferOutput<
+  typeof deleteMessageRequestSchema
+>;
+
 export const deleteMessageResponseSchema = v.object({});
 
 export type DeleteMessageResponse = v.InferOutput<

@@ -6,12 +6,14 @@ import {
   errorResponseSchema,
 } from "#/adaptor/validator/error.js";
 import {
+  archiveChannelRequestSchema,
   archiveChannelResponseSchema,
   channelIdSchema,
   createChannelRequestSchema,
   createChannelResponseSchema,
   getChannelsQuerySchema,
   getChannelsResponseSchema,
+  unarchiveChannelRequestSchema,
   unarchiveChannelResponseSchema,
   updateChannelNameRequestSchema,
   updateChannelNameResponseSchema,
@@ -240,6 +242,7 @@ app.post(
     },
   }),
   validator("param", v.object({ id: channelIdSchema })),
+  validator("json", archiveChannelRequestSchema),
   async (_c) => {
     throw new Error("Not implemented");
   },
@@ -263,6 +266,7 @@ app.delete(
     },
   }),
   validator("param", v.object({ id: channelIdSchema })),
+  validator("json", unarchiveChannelRequestSchema),
   async (_c) => {
     throw new Error("Not implemented");
   },
