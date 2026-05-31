@@ -1,5 +1,6 @@
-import { Accordion } from "@mantine/core";
+import { Accordion, ScrollArea } from "@mantine/core";
 import type { ReactNode } from "react";
+import styles from "./SectionsUI.module.css";
 
 type SectionsUIProps = {
   defaultValue?: string[];
@@ -7,13 +8,20 @@ type SectionsUIProps = {
 };
 
 export const SectionsUI = ({ defaultValue, children }: SectionsUIProps) => (
-  <Accordion
-    variant="unstyled"
-    order={3}
-    multiple
-    chevronPosition="left"
-    defaultValue={defaultValue}
+  <ScrollArea
+    type="auto"
+    classNames={{
+      scrollbar: styles.scrollbar,
+    }}
   >
-    {children}
-  </Accordion>
+    <Accordion
+      variant="unstyled"
+      order={3}
+      multiple
+      chevronPosition="left"
+      defaultValue={defaultValue}
+    >
+      {children}
+    </Accordion>
+  </ScrollArea>
 );
