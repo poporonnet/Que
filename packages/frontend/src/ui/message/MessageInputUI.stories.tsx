@@ -23,15 +23,19 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  args: {
-    message: "",
-  },
   play: async ({ canvas, userEvent, args }) => {
     const textArea = canvas.getByLabelText("general へメッセージを入力");
     await userEvent.click(textArea);
 
+    await userEvent.type(textArea, "Hello, world!");
+    await expect(args.onMessageChange).toHaveBeenLastCalledWith(
+      "Hello, world!",
+    );
+
     await userEvent.keyboard("{Enter}");
-    expect(args.onSubmit).toHaveBeenCalled();
+    await expect(args.onSubmit).toHaveBeenCalled();
+
+    await userEvent.clear(textArea);
   },
 };
 

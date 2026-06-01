@@ -1,6 +1,13 @@
 import { Result } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockedObject,
+  vi,
+} from "vitest";
 import { PendingAccount } from "#/account/model/pendingAccount.js";
 import type { PendingAccountRepository } from "#/account/model/repository/account.js";
 import { RegisterAccountService } from "./register.js";
@@ -29,7 +36,7 @@ const mockedPendingAccountRepository = {
   findById: vi.fn(),
   findAll: vi.fn(),
   delete: vi.fn(),
-} as const satisfies PendingAccountRepository;
+} as const satisfies MockedObject<PendingAccountRepository>;
 
 describe("RegisterAccountService", () => {
   beforeEach(() => vi.clearAllMocks());

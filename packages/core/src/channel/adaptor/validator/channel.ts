@@ -123,6 +123,12 @@ export type UpdateParentChannelResponse = v.InferOutput<
 
 // POST /channels/{id}/archive
 
+export const archiveChannelRequestSchema = v.object({});
+
+export type ArchiveChannelRequest = v.InferOutput<
+  typeof archiveChannelRequestSchema
+>;
+
 export const archiveChannelResponseSchema = v.object({});
 
 export type ArchiveChannelResponse = v.InferOutput<
@@ -130,6 +136,12 @@ export type ArchiveChannelResponse = v.InferOutput<
 >;
 
 // DELETE /channels/{id}/archive
+
+export const unarchiveChannelRequestSchema = v.object({});
+
+export type UnarchiveChannelRequest = v.InferOutput<
+  typeof unarchiveChannelRequestSchema
+>;
 
 export const unarchiveChannelResponseSchema = v.object({});
 
