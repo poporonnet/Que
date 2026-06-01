@@ -32,8 +32,8 @@ importers:
         specifier: 1.7.0
         version: 1.7.0(valibot@1.4.1(typescript@6.0.3))
       '@valkey/valkey-glide':
-        specifier: 2.4.0
-        version: 2.4.0
+        specifier: 2.4.1
+        version: 2.4.1
       better-auth:
         specifier: 1.6.11
         version: 1.6.11(@tanstack/react-start@1.168.16(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(vite@8.0.14(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(sugarss@5.0.1(postcss@8.5.15))(tsx@4.21.0)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@types/pg@8.20.0)(kysely@0.28.17)(pg@8.21.0))(pg@8.21.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(solid-js@1.9.12)(vitest@4.1.7)
@@ -2186,42 +2186,42 @@ packages:
     peerDependencies:
       valibot: ^1.4.0
 
-  '@valkey/valkey-glide-darwin-arm64@2.4.0':
-    resolution: {integrity: sha512-ET1diKJc84APH5P4kisiVr8Ys2lmNV3rezMa2fLwZ1vP6pdB9KQZxbdnib3cdrqXsG2q0QAFnF39l+k56QSgeA==}
+  '@valkey/valkey-glide-darwin-arm64@2.4.1':
+    resolution: {integrity: sha512-eUJy/4t8BKhyL+62Ttl+sfGgmvULFAt3byUyj6jpWFqHcTjy/8SveZkUcYNJEfsFUrYrAtsHZbEpGpBkCU+xEQ==}
     cpu: [arm64]
     os: [darwin]
 
-  '@valkey/valkey-glide-darwin-x64@2.4.0':
-    resolution: {integrity: sha512-hMnQTYqOugiSUH26KwVII20Pj8vacSyKqt52XIFn5y0XPwEHuHCeTdorch4dLeLT+/2h0hS0wrJBuOYGmdxRuw==}
+  '@valkey/valkey-glide-darwin-x64@2.4.1':
+    resolution: {integrity: sha512-fOeWKduCUMD7Ms2DhqQqJtH3rImdGRuvP0+Pw0gNf4/N01ufsjg8mIFjXoo9LSZ/WS7aFU0+8aHX5+7YAY4GLQ==}
     cpu: [x64]
     os: [darwin]
 
-  '@valkey/valkey-glide-linux-arm64-gnu@2.4.0':
-    resolution: {integrity: sha512-8yXVEYRh1pbpWaoVWh096JrvtSjdPNVexjpAdmbyMzOuGMGnNVyjrnH8+l1iA2qBqglj+4KQPD3FMpxAGDZXXA==}
+  '@valkey/valkey-glide-linux-arm64-gnu@2.4.1':
+    resolution: {integrity: sha512-Rz1XH6OCKgKK1Y69xvKIEqfbjxCViygnbe6S4BP0uHXfzcZRoRuTjBUQ4qUoNZCpLyd9Uitio47CB4DwY21r+w==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@valkey/valkey-glide-linux-arm64-musl@2.4.0':
-    resolution: {integrity: sha512-is8IvM2AZ2bhDXHMktOez/6owGWsdM8BsHrUT46unqCXwRWSOMUhdNG8lNxmcajhgHkM8EYCUqwQCKvhzvLW/w==}
+  '@valkey/valkey-glide-linux-arm64-musl@2.4.1':
+    resolution: {integrity: sha512-oFnOoQb87MMKDCbE/3eB21XHyvqwoLTQUQBOUonHTc27x/gXjr3SpNbdv511c0/LnX7N+gE5vfHZcmQtPd8Ajg==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@valkey/valkey-glide-linux-x64-gnu@2.4.0':
-    resolution: {integrity: sha512-2CtNW0qkYLkbMULrPBCj2xb0AzBANZ0INTkXhO5HG0RhOCtXepwJQfs+PZsxJUDgODjWt6TYfsQsrkWKN9vQ2g==}
+  '@valkey/valkey-glide-linux-x64-gnu@2.4.1':
+    resolution: {integrity: sha512-TNRR7pEcwzu5b6Fh4q/sn/2d7F3FFaZAgVtqoD8tenFR3o8y13M+23uyJ0HghRxtS4wdFeWk2VaxPGmjPxU35Q==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@valkey/valkey-glide-linux-x64-musl@2.4.0':
-    resolution: {integrity: sha512-Or4z46RwjkjIwEoZGL84dvErKfbNFFT+GDsIhQ3E3pAtMLVM8s6y/eP168y13v8Z4lXNkMddFL0z3xYJDGofSg==}
+  '@valkey/valkey-glide-linux-x64-musl@2.4.1':
+    resolution: {integrity: sha512-lQBd2kVeBq8v8+M/CkoD8RlaZqecgrAgdd9W5dRkeDeZDaUN0oe5kKvy0C4h76LFLlDkiElN4SwmpwUMROGbxg==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@valkey/valkey-glide@2.4.0':
-    resolution: {integrity: sha512-kSD0X/TCIBoUdSrXI9HbO6ZEtAdbC5FNWNPRcJQSbIfhKpqUQkdoF+7VHhJM4u9c3OhOgrDry436KE/VAnwP2w==}
+  '@valkey/valkey-glide@2.4.1':
+    resolution: {integrity: sha512-6YSQw9V4MsPeoi1aZ53JtHPeqqX2tVMnVcGqEswdwBRUPcEkK/32f7Gq13aG3ZT+vky2x7E54B9Y3tJRxPYz8A==}
     engines: {node: '>=16'}
 
   '@vitejs/plugin-react@6.0.2':
@@ -5336,35 +5336,35 @@ snapshots:
     dependencies:
       valibot: 1.4.1(typescript@6.0.3)
 
-  '@valkey/valkey-glide-darwin-arm64@2.4.0':
+  '@valkey/valkey-glide-darwin-arm64@2.4.1':
     optional: true
 
-  '@valkey/valkey-glide-darwin-x64@2.4.0':
+  '@valkey/valkey-glide-darwin-x64@2.4.1':
     optional: true
 
-  '@valkey/valkey-glide-linux-arm64-gnu@2.4.0':
+  '@valkey/valkey-glide-linux-arm64-gnu@2.4.1':
     optional: true
 
-  '@valkey/valkey-glide-linux-arm64-musl@2.4.0':
+  '@valkey/valkey-glide-linux-arm64-musl@2.4.1':
     optional: true
 
-  '@valkey/valkey-glide-linux-x64-gnu@2.4.0':
+  '@valkey/valkey-glide-linux-x64-gnu@2.4.1':
     optional: true
 
-  '@valkey/valkey-glide-linux-x64-musl@2.4.0':
+  '@valkey/valkey-glide-linux-x64-musl@2.4.1':
     optional: true
 
-  '@valkey/valkey-glide@2.4.0':
+  '@valkey/valkey-glide@2.4.1':
     dependencies:
       long: 5.3.2
       protobufjs: 7.5.5
     optionalDependencies:
-      '@valkey/valkey-glide-darwin-arm64': 2.4.0
-      '@valkey/valkey-glide-darwin-x64': 2.4.0
-      '@valkey/valkey-glide-linux-arm64-gnu': 2.4.0
-      '@valkey/valkey-glide-linux-arm64-musl': 2.4.0
-      '@valkey/valkey-glide-linux-x64-gnu': 2.4.0
-      '@valkey/valkey-glide-linux-x64-musl': 2.4.0
+      '@valkey/valkey-glide-darwin-arm64': 2.4.1
+      '@valkey/valkey-glide-darwin-x64': 2.4.1
+      '@valkey/valkey-glide-linux-arm64-gnu': 2.4.1
+      '@valkey/valkey-glide-linux-arm64-musl': 2.4.1
+      '@valkey/valkey-glide-linux-x64-gnu': 2.4.1
+      '@valkey/valkey-glide-linux-x64-musl': 2.4.1
 
   '@vitejs/plugin-react@6.0.2(vite@8.0.14(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(sugarss@5.0.1(postcss@8.5.15))(tsx@4.21.0))':
     dependencies:

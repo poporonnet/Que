@@ -33,7 +33,7 @@
     "@mikuroxina/mini-fn": "7.2.0",
     "@poporonnet/snowflakegen": "0.1.2",
     "@scalar/hono-api-reference": "0.10.19",
-    "@valkey/valkey-glide": "2.4.0",
+    "@valkey/valkey-glide": "2.4.1",
     "better-auth": "1.6.11",
     "drizzle-orm": "0.45.2",
     "hono": "4.12.23",
