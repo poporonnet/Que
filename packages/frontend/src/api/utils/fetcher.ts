@@ -1,4 +1,6 @@
-const buildUrl = (path: string) => `${import.meta.env.API}${path};`;
+import { urlBuilder } from "./urlBuilder";
+
+const buildUrl = urlBuilder(process.env.API_URL);
 
 export const fetcher = {
   get: async <Result>(path: string) => {
