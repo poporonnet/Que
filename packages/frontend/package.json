@@ -29,7 +29,8 @@
     "@tanstack/router-plugin": "1.168.13",
     "better-auth": "1.6.13",
     "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react-dom": "19.2.6",
+    "valibot": "1.4.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.16",
