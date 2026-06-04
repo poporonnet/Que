@@ -1,6 +1,6 @@
 import { fetcher } from "./utils/fetcher";
 
-export type GetMessagesURLProps = {
+export type GetMessagesProps = {
   channelId: string;
 };
 export type GetMessagesRes = {
@@ -16,14 +16,12 @@ export type GetMessagesRes = {
  */
 export const getMessages = async ({
   channelId,
-}: GetMessagesURLProps): Promise<GetMessagesRes> => {
+}: GetMessagesProps): Promise<GetMessagesRes> => {
   return await fetcher.get<GetMessagesRes>(`/channels/${channelId}/messages`);
 };
 
-export type CreateMessagesURLProps = {
+export type CreateMessageProps = {
   channelId: string;
-};
-export type CreateMessagesBodyProps = {
   content: string;
 };
 export type CreateMessageRes = {
@@ -33,8 +31,7 @@ export type CreateMessageRes = {
  * メッセージを投稿する
  */
 export const createMessage = async (
-  { channelId }: CreateMessagesURLProps,
-  { content }: CreateMessagesBodyProps,
+  { channelId, content }: CreateMessageProps,
 ): Promise<CreateMessageRes> => {
   return await fetcher.post<CreateMessageRes>(
     `/channels/${channelId}/messages`,
@@ -42,7 +39,7 @@ export const createMessage = async (
   );
 };
 
-export type DeleteMessageURLProps = {
+export type DeleteMessageProps = {
   channelId: string;
   messageId: string;
 };
@@ -53,17 +50,15 @@ export type DeleteMessageRes = {};
 export const deleteMessage = async ({
   channelId,
   messageId,
-}: DeleteMessageURLProps): Promise<DeleteMessageRes> => {
+}: DeleteMessageProps): Promise<DeleteMessageRes> => {
   return await fetcher.delete<DeleteMessageRes>(
     `/channels/${channelId}/messages/${messageId}`,
   );
 };
 
-export type editMessageURLProps = {
+export type EditMessageProps = {
   channelId: string;
   messageId: string;
-};
-export type editMessageBodyProps = {
   content: string;
 };
 export type EditMessageRes = {
@@ -73,8 +68,7 @@ export type EditMessageRes = {
  * メッセージを更新する
  */
 export const editMessage = async (
-  { channelId, messageId }: editMessageURLProps,
-  { content }: editMessageBodyProps,
+  { channelId, messageId, content }: EditMessageProps,
 ): Promise<EditMessageRes> => {
   return await fetcher.put<EditMessageRes>(
     `/channels/${channelId}/messages/${messageId}`,
