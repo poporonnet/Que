@@ -30,9 +30,10 @@ export type CreateMessageRes = {
 /**
  * メッセージを投稿する
  */
-export const createMessage = async (
-  { channelId, content }: CreateMessageProps,
-): Promise<CreateMessageRes> => {
+export const createMessage = async ({
+  channelId,
+  content,
+}: CreateMessageProps): Promise<CreateMessageRes> => {
   return await fetcher.post<CreateMessageRes>(
     `/channels/${channelId}/messages`,
     { content },
@@ -43,7 +44,7 @@ export type DeleteMessageProps = {
   channelId: string;
   messageId: string;
 };
-export type DeleteMessageRes = {};
+export type DeleteMessageRes = { [key: string]: never };
 /**
  * メッセージを削除する
  */
@@ -67,9 +68,11 @@ export type EditMessageRes = {
 /**
  * メッセージを更新する
  */
-export const editMessage = async (
-  { channelId, messageId, content }: EditMessageProps,
-): Promise<EditMessageRes> => {
+export const editMessage = async ({
+  channelId,
+  messageId,
+  content,
+}: EditMessageProps): Promise<EditMessageRes> => {
   return await fetcher.put<EditMessageRes>(
     `/channels/${channelId}/messages/${messageId}`,
     { content },
