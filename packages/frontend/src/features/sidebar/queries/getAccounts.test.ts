@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GetAccountsRes } from "#/api/account";
 import { createApiMock } from "#/shared/queries/apiMock";
 import { getAccountsFactory } from "./getAccounts";
@@ -6,7 +6,7 @@ import { getAccountsFactory } from "./getAccounts";
 const api = createApiMock();
 
 describe("getAccountsQuery", () => {
-  beforeAll(() => vi.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it("すべてのアカウントを取得できる", async () => {
     const query = getAccountsFactory(api);
