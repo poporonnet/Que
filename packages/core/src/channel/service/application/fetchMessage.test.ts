@@ -1,6 +1,13 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
-import { type MockedObject, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockedObject,
+  vi,
+} from "vitest";
 import type { Account } from "#/account/model/account.js";
 import { Channel } from "#/channel/model/channel.js";
 import { Message } from "#/channel/model/message.js";
