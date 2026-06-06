@@ -1,6 +1,6 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { type MockedObject, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Account } from "#/account/model/account.js";
 import { Channel } from "#/channel/model/channel.js";
 import { Message } from "#/channel/model/message.js";
@@ -17,7 +17,7 @@ const mockedMessageRepository = {
   save: vi.fn(),
   findByChannelId: vi.fn(),
   findById: vi.fn(),
-} as const satisfies MessageRepository;
+} as const satisfies MockedObject<MessageRepository>;
 
 const actorId = idGenerator.encodeWithBase32<Account>();
 
@@ -30,16 +30,13 @@ const createChannel = () =>
     isArchived: false,
   });
 
-const createMessage = (channel: Channel) => {
-  const res = Message.new({
+const createMessage = (channel: Channel) =>
+  Message.reconstruct({
     id: idGenerator.encodeWithBase32<Message>(),
     text: "Hello, world!",
     channelId: channel.getId(),
-    actor: actorId,
+    authorId: actorId,
   });
-  if (!Result.isOk(res)) throw new Error("Failed to create message");
-  return Result.unwrap(res);
-};
 
 describe("FetchMessageService", () => {
   beforeEach(() => vi.clearAllMocks());
