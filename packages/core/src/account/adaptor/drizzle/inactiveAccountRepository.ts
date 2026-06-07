@@ -41,12 +41,12 @@ export class DrizzleInactiveAccountRepository
   async save(
     inactiveAccount: InactiveAccount,
   ): PromiseResult<Error, InactiveAccount> {
-    const nickname = Option.isNone(inactiveAccount.getNickname())
-      ? null
-      : Option.unwrap(inactiveAccount.getNickname());
-    const avatarId = Option.isNone(inactiveAccount.getAvatarId())
-      ? null
-      : Option.unwrap(inactiveAccount.getAvatarId());
+    const nickname = Option.unwrapOr<string | null>(null)(
+      inactiveAccount.getNickname(),
+    );
+    const avatarId = Option.unwrapOr<string | null>(null)(
+      inactiveAccount.getAvatarId(),
+    );
     const deactivatedAt = new Date();
 
     try {

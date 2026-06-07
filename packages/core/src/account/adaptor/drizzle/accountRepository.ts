@@ -37,12 +37,12 @@ export class DrizzleAccountRepository implements AccountRepository {
   }
 
   async save(account: Account): PromiseResult<Error, Account> {
-    const nickname = Option.isNone(account.getNickname())
-      ? null
-      : Option.unwrap(account.getNickname());
-    const avatarId = Option.isNone(account.getAvatarId())
-      ? null
-      : Option.unwrap(account.getAvatarId());
+    const nickname = Option.unwrapOr<string | null>(null)(
+      account.getNickname(),
+    );
+    const avatarId = Option.unwrapOr<string | null>(null)(
+      account.getAvatarId(),
+    );
 
     try {
       await this.#db

@@ -5,7 +5,7 @@ import {
   type PendingAccountId,
 } from "#/account/model/pendingAccount.js";
 import type { PendingAccountRepository } from "#/account/model/repository/account.js";
-import { type DrizzleClient, drizzleClient } from "#/adaptor/drizzle.js";
+import type { DrizzleClient } from "#/adaptor/drizzle.js";
 import { pendingAccount as pendingAccountTable } from "#/db/schema.js";
 import type { PromiseResult } from "#/types/miniFn.js";
 
@@ -13,8 +13,8 @@ export class DrizzlePendingAccountRepository
   implements PendingAccountRepository
 {
   #db: DrizzleClient;
-  constructor() {
-    this.#db = drizzleClient;
+  constructor(db: DrizzleClient) {
+    this.#db = db;
   }
 
   async save(
