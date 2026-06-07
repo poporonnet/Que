@@ -101,7 +101,10 @@ export class DrizzleAccountRepository implements AccountRepository {
 
       return Result.ok(
         rows.flatMap((row) => {
-          const account = this.#deserialize({ ...row, id: row.id as AccountId });
+          const account = this.#deserialize({
+            ...row,
+            id: row.id as AccountId,
+          });
           return account ? [account] : [];
         }),
       );

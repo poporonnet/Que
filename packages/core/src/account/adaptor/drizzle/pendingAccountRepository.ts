@@ -63,7 +63,9 @@ export class DrizzlePendingAccountRepository
       return Result.ok(
         rows.flatMap((row) => {
           if (!row.authUserId) return [];
-          return [PendingAccount.reconstruct({ id: row.id, authId: row.authUserId })];
+          return [
+            PendingAccount.reconstruct({ id: row.id, authId: row.authUserId }),
+          ];
         }),
       );
     } catch (e) {
