@@ -51,6 +51,10 @@ export class Message {
     this.#events = events;
   }
 
+  static reconstruct(args: MessageConstructorArgs): Message {
+    return new Message(args);
+  }
+
   static new(args: CreateMessageArgs): Result.Result<Error, Message> {
     const parsedRes = v.safeParse(createMessageArgsSchema, args);
     if (!parsedRes.success) {
