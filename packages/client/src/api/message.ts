@@ -17,7 +17,10 @@ export type GetMessagesRes = {
 export const getMessages = async ({
   channelId,
 }: GetMessagesProps): Promise<GetMessagesRes> => {
-  return await fetcher.get<GetMessagesRes>(`/channels/${channelId}/messages`);
+  return await fetcher.get<GetMessagesRes>(
+    `/channels/${channelId}/messages`,
+    {},
+  );
 };
 
 export type CreateMessageProps = {
@@ -54,6 +57,7 @@ export const deleteMessage = async ({
 }: DeleteMessageProps): Promise<DeleteMessageRes> => {
   return await fetcher.delete<DeleteMessageRes>(
     `/channels/${channelId}/messages/${messageId}`,
+    {},
   );
 };
 
