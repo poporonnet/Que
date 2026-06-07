@@ -20,7 +20,7 @@ export const avatar = pgTable("avatar", {
 // AccountとInactiveAccountはdeactivatedAtカラムで区別する
 export const account = pgTable("account", {
   id: text("id").$type<AccountId | InactiveAccountId>().primaryKey(),
-  authUserId: text("id").references(() => auth_user.id),
+  authUserId: text("auth_user_id").references(() => auth_user.id),
   name: text("name").notNull().unique(),
   nickname: text("nickname"),
   avatarId: text("avatar_id").references(() => avatar.id),
@@ -37,7 +37,7 @@ export const account = pgTable("account", {
 
 export const pendingAccount = pgTable("pending_account", {
   id: text("id").$type<PendingAccountId>().primaryKey(),
-  authUserId: text("id").references(() => auth_user.id),
+  authUserId: text("auth_user_id").references(() => auth_user.id),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

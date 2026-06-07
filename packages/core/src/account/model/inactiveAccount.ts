@@ -6,6 +6,7 @@ export type InactiveAccountId = ID<InactiveAccount>;
 
 export interface InactiveAccountConstructorArgs {
   id: InactiveAccountId;
+  authId: string;
   accountName: string;
   nickname: Option.Option<string>;
   avatarId: Option.Option<AvatarId>;
@@ -14,6 +15,7 @@ export interface InactiveAccountConstructorArgs {
 
 export class InactiveAccount {
   readonly #id: InactiveAccountId;
+  readonly #authId: string;
   readonly #accountName: string;
   readonly #nickname: Option.Option<string>;
   readonly #avatarId: Option.Option<AvatarId>;
@@ -21,6 +23,7 @@ export class InactiveAccount {
 
   private constructor(args: InactiveAccountConstructorArgs) {
     this.#id = args.id;
+    this.#authId = args.authId;
     this.#accountName = args.accountName;
     this.#nickname = args.nickname;
     this.#avatarId = args.avatarId;
@@ -49,5 +52,9 @@ export class InactiveAccount {
 
   getBio(): string {
     return this.#bio;
+  }
+
+  getAuthId(): string {
+    return this.#authId;
   }
 }

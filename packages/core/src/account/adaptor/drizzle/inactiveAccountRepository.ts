@@ -20,13 +20,16 @@ export class DrizzleInactiveAccountRepository
 
   #deserialize(row: {
     id: InactiveAccountId;
+    authUserId: string | null;
     name: string;
     nickname: string | null;
     avatarId: string | null;
     bio: string;
-  }): InactiveAccount {
+  }): InactiveAccount | null {
+    if (!row.authUserId) return null;
     return InactiveAccount.new({
       id: row.id,
+      authId: row.authUserId,
       accountName: row.name,
       nickname:
         row.nickname !== null ? Option.some(row.nickname) : Option.none(),
@@ -54,6 +57,7 @@ export class DrizzleInactiveAccountRepository
         .insert(accountTable)
         .values({
           id: inactiveAccount.getId(),
+          authUserId: inactiveAccount.getAuthId(),
           name: inactiveAccount.getUsername(),
           nickname,
           avatarId,
@@ -63,6 +67,7 @@ export class DrizzleInactiveAccountRepository
         .onConflictDoUpdate({
           target: accountTable.id,
           set: {
+            authUserId: inactiveAccount.getAuthId(),
             name: inactiveAccount.getUsername(),
             nickname,
             avatarId,
@@ -87,9 +92,14 @@ export class DrizzleInactiveAccountRepository
 
       if (!row) return Result.err(new Error("InactiveAccount not found"));
 
-      return Result.ok(
-        this.#deserialize({ ...row, id: row.id as InactiveAccountId }),
-      );
+      const inactiveAccount = this.#deserialize({
+        ...row,
+        id: row.id as InactiveAccountId,
+      });
+      if (!inactiveAccount)
+        return Result.err(new Error("InactiveAccount has no authId"));
+
+      return Result.ok(inactiveAccount);
     } catch (e) {
       return Result.err(e as Error);
     }
@@ -102,9 +112,13 @@ export class DrizzleInactiveAccountRepository
       });
 
       return Result.ok(
-        rows.map((row) =>
-          this.#deserialize({ ...row, id: row.id as InactiveAccountId }),
-        ),
+        rows.flatMap((row) => {
+          const inactiveAccount = this.#deserialize({
+            ...row,
+            id: row.id as InactiveAccountId,
+          });
+          return inactiveAccount ? [inactiveAccount] : [];
+        }),
       );
     } catch (e) {
       return Result.err(e as Error);

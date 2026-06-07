@@ -18,13 +18,16 @@ export class DrizzleAccountRepository implements AccountRepository {
 
   #deserialize(row: {
     id: AccountId;
+    authUserId: string | null;
     name: string;
     nickname: string | null;
     avatarId: string | null;
     bio: string;
-  }): Account {
+  }): Account | null {
+    if (!row.authUserId) return null;
     return Account.reconstruct({
       id: row.id,
+      authId: row.authUserId,
       accountName: row.name,
       nickname:
         row.nickname !== null ? Option.some(row.nickname) : Option.none(),
@@ -49,6 +52,7 @@ export class DrizzleAccountRepository implements AccountRepository {
         .insert(accountTable)
         .values({
           id: account.getId(),
+          authUserId: account.getAuthId(),
           name: account.getUsername(),
           nickname,
           avatarId,
@@ -58,6 +62,7 @@ export class DrizzleAccountRepository implements AccountRepository {
         .onConflictDoUpdate({
           target: accountTable.id,
           set: {
+            authUserId: account.getAuthId(),
             name: account.getUsername(),
             nickname,
             avatarId,
@@ -79,7 +84,10 @@ export class DrizzleAccountRepository implements AccountRepository {
 
       if (!row) return Result.err(new Error("Account not found"));
 
-      return Result.ok(this.#deserialize({ ...row, id: row.id as AccountId }));
+      const account = this.#deserialize({ ...row, id: row.id as AccountId });
+      if (!account) return Result.err(new Error("Account has no authId"));
+
+      return Result.ok(account);
     } catch (e) {
       return Result.err(e as Error);
     }
@@ -92,9 +100,10 @@ export class DrizzleAccountRepository implements AccountRepository {
       });
 
       return Result.ok(
-        rows.map((row) =>
-          this.#deserialize({ ...row, id: row.id as AccountId }),
-        ),
+        rows.flatMap((row) => {
+          const account = this.#deserialize({ ...row, id: row.id as AccountId });
+          return account ? [account] : [];
+        }),
       );
     } catch (e) {
       return Result.err(e as Error);
@@ -112,7 +121,10 @@ export class DrizzleAccountRepository implements AccountRepository {
 
       if (!row) return Result.err(new Error("Account not found"));
 
-      return Result.ok(this.#deserialize({ ...row, id: row.id as AccountId }));
+      const account = this.#deserialize({ ...row, id: row.id as AccountId });
+      if (!account) return Result.err(new Error("Account has no authId"));
+
+      return Result.ok(account);
     } catch (e) {
       return Result.err(e as Error);
     }

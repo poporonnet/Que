@@ -37,6 +37,7 @@ function makeInactiveAccount(
 ): InactiveAccount {
   return InactiveAccount.new({
     id: ACCOUNT_ID,
+    authId: "auth-user-id",
     accountName: overrides.accountName ?? "testuser",
     nickname:
       overrides.nickname !== undefined
