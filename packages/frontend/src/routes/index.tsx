@@ -1,6 +1,7 @@
-import { AppShell, Stack } from "@mantine/core";
+import { AppShell, Box, Stack } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { createFileRoute } from "@tanstack/react-router";
+import { MessageInput } from "#/features/message/components/MessageInput";
 import { Sidebar } from "#/features/sidebar/components/Sidebar";
 import { getAccountsOptions } from "#/features/sidebar/queries/getAccounts";
 import { getBookmarksOptions } from "#/features/sidebar/queries/getBookmarks";
@@ -11,12 +12,14 @@ import styles from "./index.module.css";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(getUnreadChannelsOptions()),
-      context.queryClient.ensureQueryData(getBookmarksOptions()),
-      context.queryClient.ensureQueryData(getAccountsOptions()),
-      context.queryClient.ensureQueryData(getChannelsOptions()),
-    ]);
+    await Promise.all(
+      [
+        context.queryClient.ensureQueryData(getUnreadChannelsOptions()),
+        context.queryClient.ensureQueryData(getBookmarksOptions()),
+        context.queryClient.ensureQueryData(getAccountsOptions()),
+        context.queryClient.ensureQueryData(getChannelsOptions()),
+      ].map((promise) => promise.catch((error) => console.error(error))),
+    );
   },
   component: Home,
 });
@@ -24,6 +27,8 @@ export const Route = createFileRoute("/")({
 function Home() {
   const [sidebarExpanded, { toggle: toggleSidebarExpand }] =
     useDisclosure(true);
+
+  const channel = { id: "abc", name: "general" };
 
   return (
     <AppShell
@@ -51,6 +56,9 @@ function Home() {
           <MessageUI icon="" name="popolphin" content="ほげ" />
           <MessageUI icon="" name="popolphin" content="ふが" />
         </Stack>
+        <Box pos="sticky" bottom="0.5rem">
+          <MessageInput channel={channel} />
+        </Box>
       </AppShell.Main>
     </AppShell>
   );

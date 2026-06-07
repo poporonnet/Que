@@ -2,9 +2,6 @@ import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { type Api, api } from "#/api";
 
-export const createFactory = <Res>(factory: (api: Api) => () => Promise<Res>) =>
-  factory;
-
 export const getAccountsFactory = (api: Api) => async () => {
   const [accounts, accountsOnlineStatus] = await Promise.all([
     api.getAccounts(),

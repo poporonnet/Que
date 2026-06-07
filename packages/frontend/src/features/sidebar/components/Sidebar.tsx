@@ -1,6 +1,7 @@
-import { Loader } from "@mantine/core";
+import { Loader, Text } from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
 import { Suspense, useCallback } from "react";
+import { ErrorBoundary } from "react-error-boundary";
 import { SectionsUI } from "#/ui/sidebar/SectionsUI";
 import { SectionUI } from "#/ui/sidebar/SectionUI";
 import { SidebarUI } from "#/ui/sidebar/SidebarUI";
@@ -15,6 +16,7 @@ export type SidebarProps = {
 };
 
 const Loading = () => <Loader type="dots" size="sm" w="100%" />;
+const ErrorText = () => <Text c="red">Something went wrong.</Text>;
 
 export const Sidebar = ({ expanded, toggleExpand }: SidebarProps) => {
   const navigate = useNavigate();
@@ -39,24 +41,32 @@ export const Sidebar = ({ expanded, toggleExpand }: SidebarProps) => {
         defaultValue={["未読", "ブックマーク", "チャンネル", "メンバー"]}
       >
         <SectionUI title="未読">
-          <Suspense fallback={<Loading />}>
-            <UnreadsSectionBody />
-          </Suspense>
+          <ErrorBoundary fallback={<ErrorText />}>
+            <Suspense fallback={<Loading />}>
+              <UnreadsSectionBody />
+            </Suspense>
+          </ErrorBoundary>
         </SectionUI>
         <SectionUI title="ブックマーク">
-          <Suspense fallback={<Loading />}>
-            <BookmarksSectionBody />
-          </Suspense>
+          <ErrorBoundary fallback={<ErrorText />}>
+            <Suspense fallback={<Loading />}>
+              <BookmarksSectionBody />
+            </Suspense>
+          </ErrorBoundary>
         </SectionUI>
         <SectionUI title="チャンネル">
-          <Suspense fallback={<Loading />}>
-            <ChannelsSectionBody />
-          </Suspense>
+          <ErrorBoundary fallback={<ErrorText />}>
+            <Suspense fallback={<Loading />}>
+              <ChannelsSectionBody />
+            </Suspense>
+          </ErrorBoundary>
         </SectionUI>
         <SectionUI title="メンバー">
-          <Suspense fallback={<Loading />}>
-            <MembersSectionBody />
-          </Suspense>
+          <ErrorBoundary fallback={<ErrorText />}>
+            <Suspense fallback={<Loading />}>
+              <MembersSectionBody />
+            </Suspense>
+          </ErrorBoundary>
         </SectionUI>
       </SectionsUI>
     </SidebarUI>

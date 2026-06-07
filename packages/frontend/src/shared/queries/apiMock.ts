@@ -9,4 +9,9 @@ export const createApiMock = () =>
     updateNickname: vi.fn(),
     updateBio: vi.fn(),
     activateAccount: vi.fn(),
+
+    getMessages: vi.fn(),
+    createMessage: vi.fn(),
+    deleteMessage: vi.fn(),
+    editMessage: vi.fn(),
   }) as const satisfies MockedObject<Api>;
