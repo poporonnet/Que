@@ -10,7 +10,7 @@ export type GetAccountsRes = {
  * すべてのアカウントを取得する
  */
 export const getAccounts = async (): Promise<GetAccountsRes> => {
-  return await fetcher.get<GetAccountsRes>("/accounts");
+  return await fetcher.get<GetAccountsRes>("/accounts", {});
 };
 
 export type GetAccountProps = {
@@ -29,7 +29,7 @@ export type GetAccountRes = {
 export const getAccount = async ({
   id,
 }: GetAccountProps): Promise<GetAccountRes> => {
-  return await fetcher.get<GetAccountRes>(`/accounts/${id}`);
+  return await fetcher.get<GetAccountRes>(`/accounts/${id}`, {});
 };
 
 export type OnlineStatus = "online" | "idling" | "offline" | "busy" | "hiding";
@@ -42,7 +42,10 @@ export type GetAccountsOnlineStatusRes = {
  */
 export const getAccountsOnlineStatus =
   async (): Promise<GetAccountsOnlineStatusRes> => {
-    return await fetcher.get<GetAccountsOnlineStatusRes>("/accounts/online");
+    return await fetcher.get<GetAccountsOnlineStatusRes>(
+      "/accounts/online",
+      {},
+    );
   };
 
 export type UpdateNicknameProps = {
