@@ -1,6 +1,6 @@
 import * as account from "./account";
+import * as channel from "./channel";
 import * as message from "./message";
-import * as channel from "./channel"
 
 export const api = { ...account, ...message, ...channel };
 
