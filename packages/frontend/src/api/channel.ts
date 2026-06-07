@@ -47,18 +47,18 @@ export type UpdateChannelNameProps = {
 };
 export type UpdateChannelNameRes = {
   name: string;
-}
+};
 /**
  * チャンネル名を変更する
  */
-export const updateChannelName = async({
+export const updateChannelName = async ({
   id,
-  name
+  name,
 }: UpdateChannelNameProps): Promise<UpdateChannelNameRes> => {
   return await fetcher.put<UpdateChannelNameRes>(`/channels/${id}/name`, {
-    name
-  })
-}
+    name,
+  });
+};
 
 export type UpdateChannelTopicProps = {
   id: string;
@@ -66,18 +66,18 @@ export type UpdateChannelTopicProps = {
 };
 export type UpdateChannelTopicRes = {
   topic: string;
-}
+};
 /**
  * チャンネルトピックを変更する
  */
-export const updateChannelTopic = async({
+export const updateChannelTopic = async ({
   id,
-  topic
+  topic,
 }: UpdateChannelTopicProps): Promise<UpdateChannelTopicRes> => {
   return await fetcher.put<UpdateChannelTopicRes>(`/channels/${id}/topic`, {
-    topic
-  })
-}
+    topic,
+  });
+};
 
 export type PostArchiveChannelProps = {
   id: string;
@@ -89,7 +89,10 @@ export type PostArchiveChannelRes = {};
 export const postArchiveChannel = async ({
   id,
 }: PostArchiveChannelProps): Promise<PostArchiveChannelRes> => {
-  return await fetcher.post<PostArchiveChannelRes>(`/channels/${id}/archive`, {});
+  return await fetcher.post<PostArchiveChannelRes>(
+    `/channels/${id}/archive`,
+    {},
+  );
 };
 
 export type PostUnarchiveChannelProps = {
@@ -102,14 +105,16 @@ export type PostUnarchiveChannelRes = {};
 export const postUnarchiveChannel = async ({
   id,
 }: PostUnarchiveChannelProps): Promise<PostUnarchiveChannelRes> => {
-  return await fetcher.delete<PostUnarchiveChannelRes>(`/channels/${id}/archive`);
+  return await fetcher.delete<PostUnarchiveChannelRes>(
+    `/channels/${id}/archive`,
+  );
 };
 
 export type UpdateParentChannelProps = {
   id: string;
   parentId: string | null;
-}
-export type UpdateParentChannelRes = {}
+};
+export type UpdateParentChannelRes = {};
 /**
  * 親チャンネルの変更
  */
@@ -121,5 +126,3 @@ export const updateParentChannel = async ({
     parentId,
   });
 };
-
-
