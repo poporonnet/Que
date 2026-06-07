@@ -36,12 +36,10 @@ export class DrizzlePendingAccountRepository
 
   async findById(id: PendingAccountId): PromiseResult<Error, PendingAccount> {
     try {
-      const rows = await this.#db
-        .select()
-        .from(pendingAccountTable)
-        .where(eq(pendingAccountTable.id, id));
+      const row = await this.#db.query.pendingAccount.findFirst({
+        where: eq(pendingAccountTable.id, id),
+      });
 
-      const row = rows.at(0);
       if (!row) return Result.err(new Error("PendingAccount not found"));
 
       return Result.ok(PendingAccount.reconstruct({ id: row.id }));
@@ -52,7 +50,7 @@ export class DrizzlePendingAccountRepository
 
   async findAll(): PromiseResult<Error, PendingAccount[]> {
     try {
-      const rows = await this.#db.select().from(pendingAccountTable);
+      const rows = await this.#db.query.pendingAccount.findMany();
       return Result.ok(
         rows.map((row) => PendingAccount.reconstruct({ id: row.id })),
       );

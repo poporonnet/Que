@@ -73,14 +73,10 @@ export class DrizzleAccountRepository implements AccountRepository {
 
   async findById(id: AccountId): PromiseResult<Error, Account> {
     try {
-      const rows = await this.#db
-        .select()
-        .from(accountTable)
-        .where(
-          and(eq(accountTable.id, id), isNull(accountTable.deactivatedAt)),
-        );
+      const row = await this.#db.query.account.findFirst({
+        where: and(eq(accountTable.id, id), isNull(accountTable.deactivatedAt)),
+      });
 
-      const row = rows.at(0);
       if (!row) return Result.err(new Error("Account not found"));
 
       return Result.ok(this.#deserialize({ ...row, id: row.id as AccountId }));
@@ -91,10 +87,9 @@ export class DrizzleAccountRepository implements AccountRepository {
 
   async findAll(): PromiseResult<Error, Account[]> {
     try {
-      const rows = await this.#db
-        .select()
-        .from(accountTable)
-        .where(isNull(accountTable.deactivatedAt));
+      const rows = await this.#db.query.account.findMany({
+        where: isNull(accountTable.deactivatedAt),
+      });
 
       return Result.ok(
         rows.map((row) =>
@@ -108,14 +103,13 @@ export class DrizzleAccountRepository implements AccountRepository {
 
   async findByName(name: string): PromiseResult<Error, Account> {
     try {
-      const rows = await this.#db
-        .select()
-        .from(accountTable)
-        .where(
-          and(eq(accountTable.name, name), isNull(accountTable.deactivatedAt)),
-        );
+      const row = await this.#db.query.account.findFirst({
+        where: and(
+          eq(accountTable.name, name),
+          isNull(accountTable.deactivatedAt),
+        ),
+      });
 
-      const row = rows.at(0);
       if (!row) return Result.err(new Error("Account not found"));
 
       return Result.ok(this.#deserialize({ ...row, id: row.id as AccountId }));

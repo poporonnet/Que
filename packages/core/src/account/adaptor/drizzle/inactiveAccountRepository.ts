@@ -78,14 +78,13 @@ export class DrizzleInactiveAccountRepository
 
   async findById(id: InactiveAccountId): PromiseResult<Error, InactiveAccount> {
     try {
-      const rows = await this.#db
-        .select()
-        .from(accountTable)
-        .where(
-          and(eq(accountTable.id, id), isNotNull(accountTable.deactivatedAt)),
-        );
+      const row = await this.#db.query.account.findFirst({
+        where: and(
+          eq(accountTable.id, id),
+          isNotNull(accountTable.deactivatedAt),
+        ),
+      });
 
-      const row = rows.at(0);
       if (!row) return Result.err(new Error("InactiveAccount not found"));
 
       return Result.ok(
@@ -98,10 +97,9 @@ export class DrizzleInactiveAccountRepository
 
   async findAll(): PromiseResult<Error, InactiveAccount[]> {
     try {
-      const rows = await this.#db
-        .select()
-        .from(accountTable)
-        .where(isNotNull(accountTable.deactivatedAt));
+      const rows = await this.#db.query.account.findMany({
+        where: isNotNull(accountTable.deactivatedAt),
+      });
 
       return Result.ok(
         rows.map((row) =>
