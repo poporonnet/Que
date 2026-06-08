@@ -14,22 +14,16 @@ export type GetChannelsRes = {
 /**
  * すべてのチャンネルを取得する
  */
-export const getChannels = async ({
-  parentId,
-  depth,
-}: GetChannelsProps): Promise<GetChannelsRes> => {
-  return await fetcher.get<GetChannelsRes>(`/channels`, {
-    parentId,
-    depth,
-  });
+export const getChannels = async (): Promise<GetChannelsRes> => {
+  return await fetcher.get<GetChannelsRes>(`/channels`);
 };
 
-export type CreateChannelPros = {
+export type PostCreateChannelPros = {
   name: string;
   topic: string;
   parentId: string | null;
 };
-export type CreateChannelRes = {
+export type PostCreateChannelRes = {
   id: string;
 };
 /**
@@ -39,8 +33,8 @@ export const postChannel = async ({
   name,
   topic,
   parentId,
-}: CreateChannelPros): Promise<CreateChannelRes> => {
-  return await fetcher.post<CreateChannelRes>(`/channels`, {
+}: PostCreateChannelPros): Promise<PostCreateChannelRes> => {
+  return await fetcher.post<PostCreateChannelRes>(`/channels`, {
     name,
     topic,
     parentId,
@@ -85,32 +79,34 @@ export const updateChannelTopic = async ({
   });
 };
 
-export type ArchiveChannelProps = {
+export type PostArchiveChannelProps = {
   id: string;
 };
-export type ArchiveChannelRes = {};
+export type PostArchiveChannelRes = {};
 /**
  * チャンネルをアーカイブする
  */
 export const postArchiveChannel = async ({
   id,
-}: ArchiveChannelProps): Promise<ArchiveChannelRes> => {
-  return await fetcher.post<ArchiveChannelRes>(`/channels/${id}/archive`, {});
+}: PostArchiveChannelProps): Promise<PostArchiveChannelRes> => {
+  return await fetcher.post<PostArchiveChannelRes>(
+    `/channels/${id}/archive`,
+    {},
+  );
 };
 
-export type UnarchiveChannelProps = {
+export type PostUnarchiveChannelProps = {
   id: string;
 };
-export type UnarchiveChannelRes = {};
+export type PostUnarchiveChannelRes = {};
 /**
  * チャンネルのアーカイブを解除する
  */
 export const postUnarchiveChannel = async ({
   id,
-}: UnarchiveChannelProps): Promise<UnarchiveChannelRes> => {
-  return await fetcher.delete<UnarchiveChannelRes>(
+}: PostUnarchiveChannelProps): Promise<PostUnarchiveChannelRes> => {
+  return await fetcher.delete<PostUnarchiveChannelRes>(
     `/channels/${id}/archive`,
-    {},
   );
 };
 
