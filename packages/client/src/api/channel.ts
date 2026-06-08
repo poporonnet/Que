@@ -99,10 +99,7 @@ export type ArchiveChannelRes = {};
 export const archiveChannel = async ({
   id,
 }: ArchiveChannelProps): Promise<ArchiveChannelRes> => {
-  return await fetcher.post<ArchiveChannelRes>(
-    `/channels/${id}/archive`,
-    {},
-  );
+  return await fetcher.post<ArchiveChannelRes>(`/channels/${id}/archive`, {});
 };
 
 export type UnarchiveChannelProps = {
@@ -115,9 +112,7 @@ export type UnarchiveChannelRes = {};
 export const unarchiveChannel = async ({
   id,
 }: UnarchiveChannelProps): Promise<UnarchiveChannelRes> => {
-  return await fetcher.delete<UnarchiveChannelRes>(
-    `/channels/${id}/archive`,
-  );
+  return await fetcher.delete<UnarchiveChannelRes>(`/channels/${id}/archive`);
 };
 
 export type UpdateParentChannelProps = {
