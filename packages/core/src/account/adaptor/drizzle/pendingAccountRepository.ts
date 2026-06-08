@@ -46,8 +46,6 @@ export class DrizzlePendingAccountRepository
       });
 
       if (!row) return Result.err(new Error("PendingAccount not found"));
-      if (!row.authUserId)
-        return Result.err(new Error("PendingAccount has no authId"));
 
       return Result.ok(
         PendingAccount.reconstruct({ id: row.id, authId: row.authUserId }),
@@ -61,12 +59,9 @@ export class DrizzlePendingAccountRepository
     try {
       const rows = await this.#db.query.pendingAccount.findMany();
       return Result.ok(
-        rows.flatMap((row) => {
-          if (!row.authUserId) return [];
-          return [
-            PendingAccount.reconstruct({ id: row.id, authId: row.authUserId }),
-          ];
-        }),
+        rows.map((row) =>
+          PendingAccount.reconstruct({ id: row.id, authId: row.authUserId }),
+        ),
       );
     } catch (e) {
       return Result.err(e as Error);

@@ -20,13 +20,12 @@ export class DrizzleInactiveAccountRepository
 
   #deserialize(row: {
     id: InactiveAccountId;
-    authUserId: string | null;
+    authUserId: string;
     name: string;
     nickname: string | null;
     avatarId: string | null;
     bio: string;
-  }): InactiveAccount | null {
-    if (!row.authUserId) return null;
+  }): InactiveAccount {
     return InactiveAccount.new({
       id: row.id,
       authId: row.authUserId,
@@ -92,14 +91,9 @@ export class DrizzleInactiveAccountRepository
 
       if (!row) return Result.err(new Error("InactiveAccount not found"));
 
-      const inactiveAccount = this.#deserialize({
-        ...row,
-        id: row.id as InactiveAccountId,
-      });
-      if (!inactiveAccount)
-        return Result.err(new Error("InactiveAccount has no authId"));
-
-      return Result.ok(inactiveAccount);
+      return Result.ok(
+        this.#deserialize({ ...row, id: row.id as InactiveAccountId }),
+      );
     } catch (e) {
       return Result.err(e as Error);
     }
@@ -112,13 +106,9 @@ export class DrizzleInactiveAccountRepository
       });
 
       return Result.ok(
-        rows.flatMap((row) => {
-          const inactiveAccount = this.#deserialize({
-            ...row,
-            id: row.id as InactiveAccountId,
-          });
-          return inactiveAccount ? [inactiveAccount] : [];
-        }),
+        rows.map((row) =>
+          this.#deserialize({ ...row, id: row.id as InactiveAccountId }),
+        ),
       );
     } catch (e) {
       return Result.err(e as Error);
