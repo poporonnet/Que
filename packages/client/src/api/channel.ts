@@ -28,23 +28,23 @@ export const getChannels = async ({
   return await fetcher.get<GetChannelsRes>(url);
 };
 
-export type PostCreateChannelPros = {
+export type CreateChannelPros = {
   name: string;
   topic: string;
   parentId: string | null;
 };
-export type PostCreateChannelRes = {
+export type CreateChannelRes = {
   id: string;
 };
 /**
  * チャンネルを作成する
  */
-export const postChannel = async ({
+export const createChannel = async ({
   name,
   topic,
   parentId,
-}: PostCreateChannelPros): Promise<PostCreateChannelRes> => {
-  return await fetcher.post<PostCreateChannelRes>(`/channels`, {
+}: CreateChannelPros): Promise<CreateChannelRes> => {
+  return await fetcher.post<CreateChannelRes>(`/channels`, {
     name,
     topic,
     parentId,
@@ -89,33 +89,33 @@ export const updateChannelTopic = async ({
   });
 };
 
-export type PostArchiveChannelProps = {
+export type ArchiveChannelProps = {
   id: string;
 };
-export type PostArchiveChannelRes = {};
+export type ArchiveChannelRes = {};
 /**
  * チャンネルをアーカイブする
  */
-export const postArchiveChannel = async ({
+export const archiveChannel = async ({
   id,
-}: PostArchiveChannelProps): Promise<PostArchiveChannelRes> => {
-  return await fetcher.post<PostArchiveChannelRes>(
+}: ArchiveChannelProps): Promise<ArchiveChannelRes> => {
+  return await fetcher.post<ArchiveChannelRes>(
     `/channels/${id}/archive`,
     {},
   );
 };
 
-export type PostUnarchiveChannelProps = {
+export type UnarchiveChannelProps = {
   id: string;
 };
-export type PostUnarchiveChannelRes = {};
+export type UnarchiveChannelRes = {};
 /**
  * チャンネルのアーカイブを解除する
  */
-export const postUnarchiveChannel = async ({
+export const unarchiveChannel = async ({
   id,
-}: PostUnarchiveChannelProps): Promise<PostUnarchiveChannelRes> => {
-  return await fetcher.delete<PostUnarchiveChannelRes>(
+}: UnarchiveChannelProps): Promise<UnarchiveChannelRes> => {
+  return await fetcher.delete<UnarchiveChannelRes>(
     `/channels/${id}/archive`,
   );
 };
