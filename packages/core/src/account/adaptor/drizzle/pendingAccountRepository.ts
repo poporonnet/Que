@@ -23,10 +23,15 @@ export class DrizzlePendingAccountRepository
     try {
       await this.#db
         .insert(pendingAccountTable)
-        .values({ id: pendingAccount.getId() })
+        .values({
+          id: pendingAccount.getId(),
+          authUserId: pendingAccount.getAuthId(),
+        })
         .onConflictDoUpdate({
           target: pendingAccountTable.id,
-          set: { id: pendingAccount.getId() },
+          set: {
+            authUserId: pendingAccount.getAuthId(),
+          },
         });
       return Result.ok(pendingAccount);
     } catch (e) {
@@ -42,7 +47,9 @@ export class DrizzlePendingAccountRepository
 
       if (!row) return Result.err(new Error("PendingAccount not found"));
 
-      return Result.ok(PendingAccount.reconstruct({ id: row.id }));
+      return Result.ok(
+        PendingAccount.reconstruct({ id: row.id, authId: row.authUserId }),
+      );
     } catch (e) {
       return Result.err(e as Error);
     }
@@ -52,7 +59,9 @@ export class DrizzlePendingAccountRepository
     try {
       const rows = await this.#db.query.pendingAccount.findMany();
       return Result.ok(
-        rows.map((row) => PendingAccount.reconstruct({ id: row.id })),
+        rows.map((row) =>
+          PendingAccount.reconstruct({ id: row.id, authId: row.authUserId }),
+        ),
       );
     } catch (e) {
       return Result.err(e as Error);

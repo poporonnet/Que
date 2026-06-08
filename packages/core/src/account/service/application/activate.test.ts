@@ -60,7 +60,7 @@ describe("ActivateAccountService", () => {
 
   it("仮アカウントをアクティブなアカウントに変換できる", async () => {
     const pendingAccountId = idGenerator.encodeWithBase32<PendingAccount>();
-    const pendingAccount = PendingAccount.new(pendingAccountId);
+    const pendingAccount = PendingAccount.new(pendingAccountId, "auth-user-id");
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
       mockedAccountRepository,
@@ -111,7 +111,7 @@ describe("ActivateAccountService", () => {
 
   it("すでに使用されているアカウント名の場合はエラーを返す", async () => {
     const pendingAccountId = idGenerator.encodeWithBase32<PendingAccount>();
-    const pendingAccount = PendingAccount.new(pendingAccountId);
+    const pendingAccount = PendingAccount.new(pendingAccountId, "auth-user-id");
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
       mockedAccountRepository,
@@ -134,7 +134,7 @@ describe("ActivateAccountService", () => {
 
   it("無効なアカウント名の場合はエラーを返す", async () => {
     const pendingAccountId = idGenerator.encodeWithBase32<PendingAccount>();
-    const pendingAccount = PendingAccount.new(pendingAccountId);
+    const pendingAccount = PendingAccount.new(pendingAccountId, "auth-user-id");
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
       mockedAccountRepository,

@@ -18,6 +18,7 @@ export class DrizzleAccountRepository implements AccountRepository {
 
   #deserialize(row: {
     id: AccountId;
+    authUserId: string;
     name: string;
     nickname: string | null;
     avatarId: string | null;
@@ -25,6 +26,7 @@ export class DrizzleAccountRepository implements AccountRepository {
   }): Account {
     return Account.reconstruct({
       id: row.id,
+      authId: row.authUserId,
       accountName: row.name,
       nickname:
         row.nickname !== null ? Option.some(row.nickname) : Option.none(),
@@ -49,6 +51,7 @@ export class DrizzleAccountRepository implements AccountRepository {
         .insert(accountTable)
         .values({
           id: account.getId(),
+          authUserId: account.getAuthId(),
           name: account.getUsername(),
           nickname,
           avatarId,
@@ -58,6 +61,7 @@ export class DrizzleAccountRepository implements AccountRepository {
         .onConflictDoUpdate({
           target: accountTable.id,
           set: {
+            authUserId: account.getAuthId(),
             name: account.getUsername(),
             nickname,
             avatarId,

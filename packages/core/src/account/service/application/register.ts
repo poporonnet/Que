@@ -16,12 +16,12 @@ export class RegisterAccountService {
     this.#pendingAccountRepository = pendingAccountRepository;
   }
 
-  async handle(): PromiseResult<Error, PendingAccount> {
+  async handle(authId: string): PromiseResult<Error, PendingAccount> {
     const monad = Promise.monadT(Result.traversableMonad<Error>());
 
     return Cat.doT(monad)
       .addWith("id", () => this.#idGenerator.encodeWithBase32<PendingAccount>())
-      .addWith("pending", ({ id }) => PendingAccount.new(id))
+      .addWith("pending", ({ id }) => PendingAccount.new(id, authId))
       .addMWith("savedPending", ({ pending }) =>
         this.#pendingAccountRepository.save(pending),
       )

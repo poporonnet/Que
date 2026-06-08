@@ -28,7 +28,7 @@ const newId = (): PendingAccountId =>
 
 describe("PendingAccount.new", () => {
   it("new でインスタンスが作成され account.created イベントが発火される", () => {
-    const pending = PendingAccount.new(newId());
+    const pending = PendingAccount.new(newId(), "auth-user-id");
 
     expect(pending).toBeInstanceOf(PendingAccount);
     const events = pending.pullEvents();
@@ -38,7 +38,7 @@ describe("PendingAccount.new", () => {
 
   it("渡した ID が PendingAccount の ID になる", () => {
     const id = newId();
-    const pending = PendingAccount.new(id);
+    const pending = PendingAccount.new(id, "auth-user-id");
 
     expect(pending.getId()).toBe(id);
   });
@@ -47,10 +47,10 @@ describe("PendingAccount.new", () => {
 describe("PendingAccount.reconstruct", () => {
   it("reconstruct でインスタンスが再構築できる", () => {
     const id = newId();
-    const pending1 = PendingAccount.new(id);
+    const pending1 = PendingAccount.new(id, "auth-user-id");
     pending1.pullEvents(); // イベントを捨てる
 
-    const pending2 = PendingAccount.reconstruct({ id });
+    const pending2 = PendingAccount.reconstruct({ id, authId: "auth-user-id" });
 
     expect(pending2).toBeInstanceOf(PendingAccount);
     expect(pending2.getId()).toBe(id);
@@ -68,7 +68,7 @@ describe("PendingAccount.activate", () => {
     ];
     for (const { label, accountName } of validCases) {
       it(`accountName が${label}でも Account が作成される`, () => {
-        const pending = PendingAccount.new(newId());
+        const pending = PendingAccount.new(newId(), "auth-user-id");
         pending.pullEvents();
 
         const result = pending.activate(accountName);
@@ -90,7 +90,7 @@ describe("PendingAccount.activate", () => {
     ];
     for (const { label, accountName } of invalidCases) {
       it(`accountName が${label}の場合はエラーになる`, () => {
-        const pending = PendingAccount.new(newId());
+        const pending = PendingAccount.new(newId(), "auth-user-id");
         pending.pullEvents();
 
         const result = pending.activate(accountName);
@@ -101,7 +101,7 @@ describe("PendingAccount.activate", () => {
   });
 
   it("activate 時に account.created と account.activated イベントが含まれる", () => {
-    const pending = PendingAccount.new(newId());
+    const pending = PendingAccount.new(newId(), "auth-user-id");
 
     const result = pending.activate("testuser");
     const account = Result.unwrap(result);
@@ -113,7 +113,7 @@ describe("PendingAccount.activate", () => {
   });
 
   it("activate で作成された Account のニックネームと bio はデフォルト値", () => {
-    const pending = PendingAccount.new(newId());
+    const pending = PendingAccount.new(newId(), "auth-user-id");
     pending.pullEvents();
 
     const result = pending.activate("newuser");
@@ -126,7 +126,7 @@ describe("PendingAccount.activate", () => {
 
 describe("PendingAccount.pullEvents", () => {
   it("pullEvents は破壊的取り出しで、2回目は空配列", () => {
-    const pending = PendingAccount.new(newId());
+    const pending = PendingAccount.new(newId(), "auth-user-id");
 
     expect(pending.pullEvents().length).toBeGreaterThan(0);
     expect(pending.pullEvents()).toHaveLength(0);
@@ -136,7 +136,7 @@ describe("PendingAccount.pullEvents", () => {
 describe("PendingAccount.getId", () => {
   it("getId は PendingAccount の ID を返す", () => {
     const id = newId();
-    const pending = PendingAccount.new(id);
+    const pending = PendingAccount.new(id, "auth-user-id");
 
     expect(pending.getId()).toBe(id);
     expect(typeof pending.getId()).toBe("string");

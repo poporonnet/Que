@@ -36,6 +36,7 @@ function makeAccount(
 ): Account {
   return Account.reconstruct({
     id: ACCOUNT_ID,
+    authId: "auth-user-id",
     accountName: overrides.accountName ?? "testuser",
     nickname:
       overrides.nickname !== undefined
@@ -102,6 +103,7 @@ describe("Account.setAvatar", () => {
   it("既存のアバターを変更すると avatar.changed イベントが発行される", () => {
     const account = Account.reconstruct({
       id: ACCOUNT_ID,
+      authId: "auth-user-id",
       accountName: "testuser",
       nickname: Option.none(),
       avatarId: Option.some(AVATAR_ID),
