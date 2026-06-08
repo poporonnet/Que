@@ -1,7 +1,10 @@
 import { fetcher } from "./utils/fetcher";
+import { urlBuilder } from "./utils/urlBuilder";
+
+const channelBuildUrl = urlBuilder("/channels");
 
 export type GetChannelsProps = {
-  parentId: string | null;
+  parent: string | null;
   depth: number | null;
 };
 export type GetChannelsRes = {
@@ -14,8 +17,15 @@ export type GetChannelsRes = {
 /**
  * すべてのチャンネルを取得する
  */
-export const getChannels = async (): Promise<GetChannelsRes> => {
-  return await fetcher.get<GetChannelsRes>(`/channels`);
+export const getChannels = async ({
+  parent,
+  depth,
+}: GetChannelsProps): Promise<GetChannelsRes> => {
+  const url = channelBuildUrl("", {
+    ...(parent != null && { parent }),
+    ...(depth != null && { depth: String(depth) }),
+  });
+  return await fetcher.get<GetChannelsRes>(url);
 };
 
 export type PostCreateChannelPros = {
