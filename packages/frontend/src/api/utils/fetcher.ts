@@ -3,8 +3,8 @@ import { urlBuilder } from "./urlBuilder";
 const buildUrl = urlBuilder(process.env.API_URL);
 
 export const fetcher = {
-  get: async <Result>(path: string) => {
-    const url = buildUrl(path);
+  get: async <Result>(path: string, query?: Record<string, string>) => {
+    const url = buildUrl(path, query);
     const response = await fetch(url);
     return (await response.json()) as Result;
   },
