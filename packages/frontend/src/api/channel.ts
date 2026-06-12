@@ -20,7 +20,7 @@ export const getChannels = async ({
 }: GetChannelsProps = {}): Promise<GetChannelsRes> => {
   const query: Record<string, string> = {};
   if (parentId != null) query.parent = parentId;
-  if (depth != null) query.depth = String(depth);
+  if (depth != null) query.depth = `${depth}`;
   return fetcher.get<GetChannelsRes>(
     "/channels",
     Object.keys(query).length > 0 ? query : undefined,
