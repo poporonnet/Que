@@ -9,7 +9,7 @@ export type GetChannelsRes = {
   name: string;
   topic: string;
   archived: boolean;
-  children?: GetChannelsRes;
+  children?: GetChannelsRes[];
 }[];
 /**
  * すべてのチャンネルを取得する
