@@ -20,6 +20,7 @@ export class DrizzleInactiveAccountRepository
 
   #deserialize(row: {
     id: InactiveAccountId;
+    authUserId: string;
     name: string;
     nickname: string | null;
     avatarId: string | null;
@@ -27,6 +28,7 @@ export class DrizzleInactiveAccountRepository
   }): InactiveAccount {
     return InactiveAccount.new({
       id: row.id,
+      authId: row.authUserId,
       accountName: row.name,
       nickname:
         row.nickname !== null ? Option.some(row.nickname) : Option.none(),
@@ -54,6 +56,7 @@ export class DrizzleInactiveAccountRepository
         .insert(accountTable)
         .values({
           id: inactiveAccount.getId(),
+          authUserId: inactiveAccount.getAuthId(),
           name: inactiveAccount.getUsername(),
           nickname,
           avatarId,
@@ -63,6 +66,7 @@ export class DrizzleInactiveAccountRepository
         .onConflictDoUpdate({
           target: accountTable.id,
           set: {
+            authUserId: inactiveAccount.getAuthId(),
             name: inactiveAccount.getUsername(),
             nickname,
             avatarId,

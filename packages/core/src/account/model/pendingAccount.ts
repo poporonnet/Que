@@ -10,22 +10,25 @@ export type PendingAccountId = ID<PendingAccount>;
 
 interface PendingAccountConstructorArgs {
   id: PendingAccountId;
+  authId: string;
 }
 
 export class PendingAccount {
   #events: AccountEvent[];
 
   readonly #id: PendingAccountId;
+  readonly #authId: string;
 
   private constructor(
     args: PendingAccountConstructorArgs,
     events: AccountEvent[] = [],
   ) {
     this.#id = args.id;
+    this.#authId = args.authId;
     this.#events = events;
   }
 
-  static new(id: PendingAccountId): PendingAccount {
+  static new(id: PendingAccountId, authId: string): PendingAccount {
     const createdEvent = accountEventFactory.created({
       // Note: actorはAccountIdでないといけないが，自己登録した場合は仮アカウントのidを入れたいのでunknownを通してキャストする
       actor: id as unknown as AccountId,
@@ -34,7 +37,7 @@ export class PendingAccount {
       changes: { before: undefined, after: undefined },
     });
 
-    return new PendingAccount({ id }, [createdEvent]);
+    return new PendingAccount({ id, authId }, [createdEvent]);
   }
 
   static reconstruct(args: PendingAccountConstructorArgs): PendingAccount {
@@ -64,6 +67,7 @@ export class PendingAccount {
     const account = Account.reconstruct(
       {
         id: accountId,
+        authId: this.#authId,
         accountName: accountName,
         nickname: Option.none(),
         avatarId: Option.none(),
@@ -81,5 +85,9 @@ export class PendingAccount {
 
   getId(): PendingAccountId {
     return this.#id;
+  }
+
+  getAuthId(): string {
+    return this.#authId;
   }
 }

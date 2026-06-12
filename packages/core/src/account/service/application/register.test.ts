@@ -52,7 +52,7 @@ describe("RegisterAccountService", () => {
         Promise.resolve(Result.ok(pendingAccount)),
     );
 
-    const result = await service.handle();
+    const result = await service.handle("auth-user-id");
 
     expect(Result.isOk(result)).toBe(true);
     expect(Result.unwrap(result)).toBeInstanceOf(PendingAccount);
@@ -69,7 +69,7 @@ describe("RegisterAccountService", () => {
         Promise.resolve(Result.ok(pendingAccount)),
     );
 
-    await service.handle();
+    await service.handle("auth-user-id");
 
     expect(mockedPendingAccountRepository.save).toHaveBeenCalledOnce();
   });
@@ -84,7 +84,7 @@ describe("RegisterAccountService", () => {
       Result.err(new Error("DB error")),
     );
 
-    const result = await service.handle();
+    const result = await service.handle("auth-user-id");
 
     expect(Result.isErr(result)).toBe(true);
   });
