@@ -11,7 +11,8 @@ const getChannelsQueryPropsSchema = v.object({
 type GetChannelsQueryProps = v.InferOutput<typeof getChannelsQueryPropsSchema>;
 
 export const getChannelsFactory =
-  (api: Api) => async ({ data }: { data: GetChannelsQueryProps }) => {
+  (api: Api) =>
+  async ({ data }: { data: GetChannelsQueryProps }) => {
     return api.getChannels(data);
   };
 
