@@ -1,14 +1,9 @@
 import { mutationOptions } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
-import { createTestWrapper } from "#/shared/components/TestWrapper";
-import { createTestQueryClient } from "#/shared/components/testQueryClient";
+import { createTestRenderer } from "#/shared/components/testRenderer";
 import type { postMessageFactory } from "../queries/postMessage";
 import { MessageInput } from "./MessageInput";
-
-const queryClient = createTestQueryClient();
-const Wrapper = createTestWrapper(queryClient);
 
 const postMessageQuery = vi.fn<ReturnType<typeof postMessageFactory>>();
 
@@ -23,9 +18,9 @@ describe("MessageInput", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("入力したメッセージを送信できる", async () => {
+    const { render } = createTestRenderer();
     const screen = await render(
       <MessageInput channel={{ id: "id", name: "general" }} />,
-      { wrapper: Wrapper },
     );
     postMessageQuery.mockResolvedValue({ id: "abc" });
 
@@ -47,9 +42,9 @@ describe("MessageInput", () => {
   });
 
   it("入力が空の場合は送信しない", async () => {
+    const { render } = createTestRenderer();
     const screen = await render(
       <MessageInput channel={{ id: "id", name: "general" }} />,
-      { wrapper: Wrapper },
     );
 
     const input = screen.getByRole("textbox");
@@ -60,9 +55,9 @@ describe("MessageInput", () => {
   });
 
   it("送信に失敗した場合は入力をリセットしない", async () => {
+    const { render } = createTestRenderer();
     const screen = await render(
       <MessageInput channel={{ id: "id", name: "general" }} />,
-      { wrapper: Wrapper },
     );
     postMessageQuery.mockRejectedValue(undefined);
 
