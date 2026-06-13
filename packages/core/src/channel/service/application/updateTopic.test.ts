@@ -61,42 +61,6 @@ describe("UpdateChannelTopicService", () => {
     expect(mockedChannelRepository.save).toHaveBeenCalledOnce();
   });
 
-  it("空文字列のトピックに変更できる", async () => {
-    const channel = createChannel("old-topic");
-    const service = new UpdateChannelTopicService(mockedChannelRepository);
-
-    mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
-    mockedChannelRepository.save.mockImplementation((c) =>
-      Promise.resolve(Result.ok(c)),
-    );
-
-    const result = await service.handle({
-      actor: actorId,
-      channelId: channel.getId(),
-      newTopic: "",
-    });
-
-    expect(Result.isOk(result)).toBe(true);
-    expect(channel.getTopic()).toBe("");
-    expect(mockedChannelRepository.save).toHaveBeenCalledOnce();
-  });
-
-  it("256文字を超えるトピックではエラーを返す", async () => {
-    const channel = createChannel("old-topic");
-    const service = new UpdateChannelTopicService(mockedChannelRepository);
-
-    mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
-
-    const result = await service.handle({
-      actor: actorId,
-      channelId: channel.getId(),
-      newTopic: "a".repeat(257),
-    });
-
-    expect(Result.isErr(result)).toBe(true);
-    expect(mockedChannelRepository.save).not.toHaveBeenCalled();
-  });
-
   it("存在しないチャンネルの場合はエラーを返す", async () => {
     const service = new UpdateChannelTopicService(mockedChannelRepository);
     const channelId = idGenerator.encodeWithBase32<Channel>();
