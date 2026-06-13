@@ -1,16 +1,17 @@
 import { fetcher } from "./utils/fetcher";
 
 export type GetChannelsProps = {
-  parentId?: string | null;
-  depth?: number | null;
+  parentId?: string;
+  depth?: number;
 };
-export type GetChannelsRes = {
+type Channel = {
   id: string;
   name: string;
   topic: string;
   archived: boolean;
-  children?: GetChannelsRes[];
-}[];
+  children?: Channel[];
+};
+export type GetChannelsRes = Channel[];
 /**
  * すべてのチャンネルを取得する
  */
@@ -18,13 +19,11 @@ export const getChannels = async ({
   parentId,
   depth,
 }: GetChannelsProps = {}): Promise<GetChannelsRes> => {
-  const query: Record<string, string> = {};
-  if (parentId != null) query.parent = parentId;
-  if (depth != null) query.depth = `${depth}`;
-  return fetcher.get<GetChannelsRes>(
-    "/channels",
-    Object.keys(query).length > 0 ? query : undefined,
-  );
+  const query: Record<string, string | undefined> = {
+    parent: parentId,
+    depth: `${depth}`,
+  };
+  return fetcher.get<GetChannelsRes>("/channels", query);
 };
 
 export type CreateChannelPros = {
