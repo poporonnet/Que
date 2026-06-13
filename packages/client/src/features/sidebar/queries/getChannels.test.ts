@@ -42,7 +42,7 @@ describe("getChannelsQuery", () => {
     ];
     api.getChannels.mockResolvedValue(channels);
 
-    const res = await query();
+    const res = await query({ data: {} });
 
     expect(res).toEqual(channels);
   });
@@ -52,7 +52,7 @@ describe("getChannelsQuery", () => {
     const channels: GetChannelsRes = [];
     api.getChannels.mockResolvedValue(channels);
 
-    const res = await query({ depth: 5 });
+    const res = await query({ data: { depth: 5 } });
 
     expect(api.getChannels).toHaveBeenCalledWith({ depth: 5 });
     expect(res).toEqual(channels);
@@ -70,7 +70,7 @@ describe("getChannelsQuery", () => {
     ];
     api.getChannels.mockResolvedValue(channels);
 
-    const res = await query({ parentId: "parent-id" });
+    const res = await query({ data: { parentId: "parent-id" } });
 
     expect(api.getChannels).toHaveBeenCalledWith({ parentId: "parent-id" });
     expect(res).toEqual(channels);
@@ -88,7 +88,7 @@ describe("getChannelsQuery", () => {
     ];
     api.getChannels.mockResolvedValue(channels);
 
-    const res = await query({ parentId: "parent-id", depth: 2 });
+    const res = await query({ data: { parentId: "parent-id", depth: 2 } });
 
     expect(api.getChannels).toHaveBeenCalledWith({
       parentId: "parent-id",
