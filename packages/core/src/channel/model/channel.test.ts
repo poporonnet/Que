@@ -216,6 +216,16 @@ describe("updateTopic", () => {
     expect(event.changes.before).toBe("before-topic");
     expect(event.changes.after).toBe("after-topic");
   });
+
+  it("アーカイブ済みチャンネルのトピックは変更できない", () => {
+    const ch = Result.unwrap(makeChannel({ topic: "original" }));
+    ch.archive(ACTOR);
+    ch.pullEvents();
+    const res = ch.updateTopic(ACTOR, "new-topic");
+    expect(Result.isErr(res)).toBe(true);
+    expect(ch.getTopic()).toBe("original");
+    expect(ch.pullEvents()).toHaveLength(0);
+  });
 });
 
 describe("archive", () => {
