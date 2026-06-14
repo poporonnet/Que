@@ -20,10 +20,10 @@ const getChannelsQuery = createServerFn({ method: "GET" })
   .validator(getChannelsQueryPropsSchema)
   .handler(getChannelsFactory(api));
 
-export const getChannelsOptions = () =>
+export const getChannelsOptions = (props: GetChannelsQueryProps) =>
   queryOptions({
-    queryKey: ["channels"],
-    queryFn: () => getChannelsQuery({ data: {} }),
+    queryKey: ["channels", props],
+    queryFn: () => getChannelsQuery({ data: props }),
   });
 
 export type GetChannelsQueryRes = Awaited<ReturnType<typeof getChannelsQuery>>;
