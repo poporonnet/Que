@@ -7,7 +7,7 @@ const getChannelsQueryPropsSchema = v.optional(
   v.object({
     parentId: v.optional(v.string()),
     depth: v.optional(v.number()),
-  })
+  }),
 );
 
 type GetChannelsQueryProps = v.InferOutput<typeof getChannelsQueryPropsSchema>;
