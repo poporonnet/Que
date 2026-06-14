@@ -22,6 +22,23 @@ export default mergeConfig(viteConfig, defineConfig({
       },
       {
         extends: true,
+        test: {
+          name: "component",
+          include: ["src/**/*.test.tsx"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [
+              {
+                browser: "chromium"
+              }
+            ]
+          }
+        }
+      },
+      {
+        extends: true,
         plugins: [
           storybookTest({
             configDir: path.join(dirname, ".storybook"),
