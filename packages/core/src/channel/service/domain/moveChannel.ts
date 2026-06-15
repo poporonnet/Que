@@ -20,7 +20,19 @@ export class MoveChannelDomainService {
 
     return Cat.doT(monad)
       .addM(
-        "ancestors",
+        "parent",
+        Option.mapOr<PromiseResult<Error, Option.Option<Channel>>>(
+          Promise.resolve(Result.ok(Option.none())),
+        )((id: ChannelId) =>
+          this.#channelRepository.findById(id).then(Result.map(Option.some)),
+        )(newParentChannelId),
+      )
+      .runWith(async ({ parent }) =>
+        Option.isSomeAnd((p: Channel) => p.isArchived())(parent)
+          ? Result.err(new Error("Parent channel is archived"))
+          : Result.ok([]),
+      )
+      .addMWith("ancestors", async () =>
         Option.mapOr<PromiseResult<Error, Channel[]>>(
           Promise.resolve(Result.ok([])),
         )(this.#channelRepository.findAncestorsById)(newParentChannelId),
