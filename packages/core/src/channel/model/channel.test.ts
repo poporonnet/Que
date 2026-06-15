@@ -286,6 +286,15 @@ describe("changeParent", () => {
     expect(event.changes.before).toBe("");
     expect(event.changes.after).toBe(PARENT_ID);
   });
+
+  it("アーカイブ済みのチャンネルは親チャンネルを変更できずイベントも発行されない", () => {
+    const ch = Result.unwrap(makeChannel());
+    ch.archive(ACTOR);
+    ch.pullEvents();
+    const res = ch.changeParent(ACTOR, Option.some(PARENT_ID));
+    expect(Result.isErr(res)).toBe(true);
+    expect(ch.pullEvents()).toHaveLength(0);
+  });
 });
 
 describe("pullEvents", () => {

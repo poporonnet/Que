@@ -204,6 +204,10 @@ export class Channel {
     actor: AccountId,
     newParentChannelId: Option.Option<ChannelId>,
   ): Result.Result<Error, void> {
+    if (this.isArchived()) {
+      return Result.err(new Error("Channel is archived"));
+    }
+
     const oldParentChannelId = this.#parentChannelId;
     this.#parentChannelId = newParentChannelId;
 
