@@ -25,12 +25,10 @@ export class UpdateParentChannelService {
 
     return Cat.doT(monad)
       .addM("channel", this.#channelRepository.findById(args.channelId))
-      .addMWith("result", ({ channel }) =>
-        this.#moveChannelDomainService.handle(
-          channel,
-          args.actor,
-          args.newParentChannelId,
-        ),
+      .runWith(({ channel }) =>
+        this.#moveChannelDomainService
+          .handle(channel, args.actor, args.newParentChannelId)
+          .then(Result.map(() => [])),
       )
       .runWith(({ channel }) =>
         this.#channelRepository.save(channel).then(Result.map(() => [])),
