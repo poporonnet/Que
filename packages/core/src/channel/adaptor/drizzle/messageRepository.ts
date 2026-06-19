@@ -1,0 +1,96 @@
+import { Option, Result } from "@mikuroxina/mini-fn";
+import type { SQL } from "drizzle-orm";
+import { and, asc, eq, gt, lt } from "drizzle-orm";
+import type { AccountId } from "#/account/model/account.js";
+import type { DrizzleClient } from "#/adaptor/drizzle.js";
+import type { ChannelId } from "#/channel/model/channel.js";
+import { Message, type MessageId } from "#/channel/model/message.js";
+import type {
+  MessageCursor,
+  MessageRepository,
+} from "#/channel/model/repository/messageRepository.js";
+import { message as messageTable } from "#/db/schema.js";
+import type { PromiseResult } from "#/types/miniFn.js";
+
+export class DrizzleMessageRepository implements MessageRepository {
+  #db: DrizzleClient;
+
+  constructor(db: DrizzleClient) {
+    this.#db = db;
+  }
+
+  #deserialize(row: {
+    id: MessageId;
+    channelId: ChannelId;
+    authorId: AccountId;
+    text: string;
+  }): Message {
+    return Message.reconstruct({
+      id: row.id,
+      channelId: row.channelId,
+      authorId: row.authorId,
+      text: row.text,
+    });
+  }
+
+  async save(message: Message): PromiseResult<Error, Message> {
+    try {
+      await this.#db
+        .insert(messageTable)
+        .values({
+          id: message.getId(),
+          channelId: message.getChannelId(),
+          authorId: message.getAuthorId(),
+          text: message.getText(),
+        })
+        .onConflictDoUpdate({
+          target: messageTable.id,
+          set: {
+            text: message.getText(),
+          },
+        });
+      return Result.ok(message);
+    } catch (e) {
+      return Result.err(e as Error);
+    }
+  }
+
+  async findByChannelId(
+    channelId: ChannelId,
+    cursor: MessageCursor,
+  ): PromiseResult<Error, Message[]> {
+    try {
+      const limit = Option.unwrapOr<number | undefined>(undefined)(
+        cursor.limit,
+      );
+      const cursorCondition = Option.mapOr<SQL | undefined>(undefined)(
+        (c: { before: MessageId } | { after: MessageId }) => {
+          if ("before" in c) return lt(messageTable.id, c.before);
+          return gt(messageTable.id, c.after);
+        },
+      )(cursor.cursor);
+
+      const rows = await this.#db.query.message.findMany({
+        where: and(eq(messageTable.channelId, channelId), cursorCondition),
+        orderBy: asc(messageTable.id),
+        limit,
+      });
+
+      return Result.ok(rows.map((row) => this.#deserialize(row)));
+    } catch (e) {
+      return Result.err(e as Error);
+    }
+  }
+
+  async findById(messageId: MessageId): PromiseResult<Error, Message> {
+    try {
+      const row = await this.#db.query.message.findFirst({
+        where: eq(messageTable.id, messageId),
+      });
+      if (!row) return Result.err(new Error("Message not found"));
+      return Result.ok(this.#deserialize(row));
+    } catch (e) {
+      return Result.err(e as Error);
+    }
+  }
+}
