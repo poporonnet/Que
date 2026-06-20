@@ -118,6 +118,21 @@ export class Message {
     return Result.ok(undefined);
   }
 
+  delete(): Result.Result<Error, void> {
+    const oldText = this.#text;
+    this.#text = "";
+
+    const deletedEvent = messageEventFactory.deleted({
+      actor: this.#authorId,
+      target: this.#id,
+      eventName: "message.deleted",
+      changes: { before: oldText, after: this.#text },
+    });
+    this.#events.push(deletedEvent);
+
+    return Result.ok(undefined);
+  }
+
   pullEvents(): MessageEvent[] {
     return this.#events.splice(0);
   }
