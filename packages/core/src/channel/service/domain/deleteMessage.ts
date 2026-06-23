@@ -11,10 +11,7 @@ export class DeleteMessageDomainService {
     this.#channelRepository = channelRepository;
   }
 
-  handle(
-    message: Message,
-    actor: AccountId,
-  ): PromiseResult<Error, void> {
+  handle(message: Message, actor: AccountId): PromiseResult<Error, void> {
     const monad = Promise.monadT(Result.traversableMonad<Error>());
 
     return Cat.doT(monad)
