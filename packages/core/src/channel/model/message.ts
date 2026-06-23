@@ -119,15 +119,13 @@ export class Message {
   }
 
   delete(): Result.Result<Error, void> {
-    const oldText = this.#text;
-    this.#text = "";
-
     const deletedEvent = messageEventFactory.deleted({
       actor: this.#authorId,
       target: this.#id,
       eventName: "message.deleted",
-      changes: { before: oldText, after: this.#text },
+      changes: { before: this.#text, after: "" },
     });
+    this.#text = "";
     this.#events.push(deletedEvent);
 
     return Result.ok(undefined);
