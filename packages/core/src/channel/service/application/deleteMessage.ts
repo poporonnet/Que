@@ -3,18 +3,21 @@ import type { AccountId } from "#/account/model/account.js";
 import type { Message, MessageId } from "#/channel/model/message.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
 import type { MessageRepository } from "#/channel/model/repository/messageRepository.js";
+import { DeleteMessageDomainService } from "#/channel/service/domain/deleteMessage.js";
 import type { PromiseResult } from "#/types/miniFn.js";
 
 export class DeleteMessageService {
   readonly #messageRepository: MessageRepository;
-  readonly #channelRepository: ChannelRepository;
+  readonly #deleteMessageDomainService: DeleteMessageDomainService;
 
   constructor(
     messageRepository: MessageRepository,
     channelRepository: ChannelRepository,
   ) {
     this.#messageRepository = messageRepository;
-    this.#channelRepository = channelRepository;
+    this.#deleteMessageDomainService = new DeleteMessageDomainService(
+      channelRepository,
+    );
   }
   handle(args: {
     actor: AccountId;
@@ -24,19 +27,10 @@ export class DeleteMessageService {
 
     return Cat.doT(monad)
       .addM("message", this.#messageRepository.findById(args.messageId))
-      .addMWith("channel", ({ message }) =>
-        this.#channelRepository.findById(message.getChannelId()),
-      )
-      .runWith(({ channel }) => {
-        if (channel.isArchived()) {
-          return Promise.resolve(
-            Result.err(new Error("Cannot delete message in archived channel")),
-          );
-        }
-        return Promise.resolve(Result.ok([]));
-      })
       .runWith(({ message }) =>
-        Promise.resolve(message.delete(args.actor)).then(Result.map(() => [])),
+        this.#deleteMessageDomainService
+          .handle(message, args.actor)
+          .then(Result.map(() => [])),
       )
       .addMWith("result", ({ message }) =>
         this.#messageRepository.save(message),
