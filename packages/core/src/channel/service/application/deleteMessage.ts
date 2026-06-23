@@ -24,16 +24,6 @@ export class DeleteMessageService {
 
     return Cat.doT(monad)
       .addM("message", this.#messageRepository.findById(args.messageId))
-      .runWith(({ message }) => {
-        if (message.getAuthorId() !== args.actor) {
-          return Promise.resolve(
-            Result.err(
-              new Error("Only the message author can delete this message"),
-            ),
-          );
-        }
-        return Promise.resolve(Result.ok([]));
-      })
       .addMWith("channel", ({ message }) =>
         this.#channelRepository.findById(message.getChannelId()),
       )
@@ -46,7 +36,7 @@ export class DeleteMessageService {
         return Promise.resolve(Result.ok([]));
       })
       .runWith(({ message }) =>
-        Promise.resolve(message.delete()).then(Result.map(() => [])),
+        Promise.resolve(message.delete(args.actor)).then(Result.map(() => [])),
       )
       .addMWith("result", ({ message }) =>
         this.#messageRepository.save(message),

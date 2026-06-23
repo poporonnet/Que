@@ -109,7 +109,6 @@ describe("DeleteMessageService", () => {
     });
 
     expect(Result.isErr(result)).toBe(true);
-    expect(mockedChannelRepository.findById).not.toHaveBeenCalled();
     expect(mockedMessageRepository.save).not.toHaveBeenCalled();
   });
 
