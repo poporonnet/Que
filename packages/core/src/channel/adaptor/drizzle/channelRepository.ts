@@ -1,18 +1,17 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
-import { eq, sql } from "drizzle-orm";
+import { eq, type InferSelectModel, isNull, sql } from "drizzle-orm";
 import type { DrizzleClient } from "#/adaptor/drizzle.js";
 import { Channel, type ChannelId } from "#/channel/model/channel.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
 import { channel as channelTable } from "#/db/schema.js";
 import type { PromiseResult } from "#/types/miniFn.js";
 
-type ChannelRow = {
-  id: ChannelId;
-  name: string;
-  topic: string | null;
-  parentChannelId: string | null;
-  isArchived: boolean;
-};
+type ChannelRow = Pick<
+  InferSelectModel<typeof channelTable>,
+  "id" | "name" | "topic" | "parentChannelId" | "isArchived"
+>;
+
+const excluded = (col: { name: string }) => sql.raw(`excluded.${col.name}`);
 
 export class DrizzleChannelRepository implements ChannelRepository {
   #db: DrizzleClient;
@@ -83,10 +82,10 @@ export class DrizzleChannelRepository implements ChannelRepository {
         .onConflictDoUpdate({
           target: channelTable.id,
           set: {
-            name: sql`excluded.name`,
-            topic: sql`excluded.topic`,
-            parentChannelId: sql`excluded.parent_channel_id`,
-            isArchived: sql`excluded.is_archive`,
+            name: excluded(channelTable.name),
+            topic: excluded(channelTable.topic),
+            parentChannelId: excluded(channelTable.parentChannelId),
+            isArchived: excluded(channelTable.isArchived),
           },
         });
 
@@ -113,8 +112,8 @@ export class DrizzleChannelRepository implements ChannelRepository {
     depth: Option.Option<number>,
   ): PromiseResult<Error, Channel[]> {
     try {
-      const rootCondition = Option.mapOr(sql`parent_channel_id IS NULL`)(
-        (id: ChannelId) => sql`parent_channel_id = ${id}`,
+      const rootCondition = Option.mapOr(isNull(channelTable.parentChannelId))(
+        (id: ChannelId) => eq(channelTable.parentChannelId, id),
       )(parentChannelId);
 
       const depthCondition = Option.mapOr(sql``)(

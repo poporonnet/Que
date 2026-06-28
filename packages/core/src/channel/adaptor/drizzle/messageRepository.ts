@@ -1,7 +1,13 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
-import type { SQL } from "drizzle-orm";
-import { and, asc, eq, gt, lt } from "drizzle-orm";
-import type { AccountId } from "#/account/model/account.js";
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  type InferSelectModel,
+  lt,
+  type SQL,
+} from "drizzle-orm";
 import type { DrizzleClient } from "#/adaptor/drizzle.js";
 import type { ChannelId } from "#/channel/model/channel.js";
 import { Message, type MessageId } from "#/channel/model/message.js";
@@ -19,12 +25,12 @@ export class DrizzleMessageRepository implements MessageRepository {
     this.#db = db;
   }
 
-  #deserialize(row: {
-    id: MessageId;
-    channelId: ChannelId;
-    authorId: AccountId;
-    text: string;
-  }): Message {
+  #deserialize(
+    row: Pick<
+      InferSelectModel<typeof messageTable>,
+      "id" | "channelId" | "authorId" | "text"
+    >,
+  ): Message {
     return Message.reconstruct({
       id: row.id,
       channelId: row.channelId,
@@ -45,9 +51,7 @@ export class DrizzleMessageRepository implements MessageRepository {
         })
         .onConflictDoUpdate({
           target: messageTable.id,
-          set: {
-            text: message.getText(),
-          },
+          set: { text: message.getText() },
         });
       return Result.ok(message);
     } catch (e) {
