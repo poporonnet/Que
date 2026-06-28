@@ -1,5 +1,5 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
-import { eq, type InferSelectModel, isNull, sql } from "drizzle-orm";
+import { eq, type InferSelectModel, isNull, lt, sql } from "drizzle-orm";
 import type { DrizzleClient } from "#/adaptor/drizzle.js";
 import { Channel, type ChannelId } from "#/channel/model/channel.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
@@ -112,25 +112,55 @@ export class DrizzleChannelRepository implements ChannelRepository {
     depth: Option.Option<number>,
   ): PromiseResult<Error, Channel[]> {
     try {
+      // Note: 再帰クエリをループさせないために上限を設けておく
+      const MAX_CHANNEL_DEPTH = 5;
+      const depthLimit = Option.isSome(depth)
+        ? Option.unwrap(depth)
+        : MAX_CHANNEL_DEPTH;
+
       const rootCondition = Option.mapOr(isNull(channelTable.parentChannelId))(
         (id: ChannelId) => eq(channelTable.parentChannelId, id),
       )(parentChannelId);
 
-      const depthCondition = Option.mapOr(sql``)(
-        (limit: number) => sql`WHERE ct._depth < ${limit}`,
-      )(depth);
+      const alias = "channel_tree";
+      const cteRef = sql.raw(`"${alias}"`);
+
+      // Note: 起点を取得する
+      const topChannelsQuery = this.#db
+        .select({
+          id: channelTable.id,
+          name: channelTable.name,
+          topic: channelTable.topic,
+          parentChannelId: channelTable.parentChannelId,
+          isArchived: channelTable.isArchived,
+          depth: sql<number>`0`.as("depth"),
+        })
+        .from(channelTable)
+        .where(rootCondition);
+
+      const cteAlias = topChannelsQuery.as(alias);
+
+      /*
+       Note: 再帰する部分．WHERE の対象は親行の depth。子の depth = 親 + 1 < depthLimit なので 親 < depthLimit - 1
+      */
+      const recursiveQuery = topChannelsQuery.unionAll(
+        this.#db
+          .select({
+            id: channelTable.id,
+            name: channelTable.name,
+            topic: channelTable.topic,
+            parentChannelId: channelTable.parentChannelId,
+            isArchived: channelTable.isArchived,
+            depth: sql<number>`${cteAlias.depth} + 1`,
+          })
+          .from(channelTable)
+          .innerJoin(cteRef, eq(channelTable.parentChannelId, cteAlias.id))
+          .where(lt(cteAlias.depth, depthLimit - 1)),
+      );
 
       const result = await this.#db.execute<ChannelRow>(sql`
-        WITH RECURSIVE channel_tree(id, name, topic, "parentChannelId", "isArchived", _depth) AS (
-          SELECT id, name, topic, parent_channel_id, is_archive, 0
-          FROM channel WHERE ${rootCondition}
-          UNION ALL
-          SELECT c.id, c.name, c.topic, c.parent_channel_id, c.is_archive, ct._depth + 1
-          FROM channel c
-          INNER JOIN channel_tree ct ON c.parent_channel_id = ct.id
-          ${depthCondition}
-        )
-        SELECT id, name, topic, "parentChannelId", "isArchived" FROM channel_tree
+        WITH RECURSIVE ${cteRef} AS ${recursiveQuery}
+        SELECT id, name, topic, "parentChannelId", "isArchived" FROM ${cteRef}
       `);
 
       return Result.ok(result.rows.map((row) => this.#deserialize(row)));
@@ -143,18 +173,47 @@ export class DrizzleChannelRepository implements ChannelRepository {
     channelId: ChannelId,
   ): PromiseResult<Error, Channel[]> {
     try {
+      const alias = "ancestors";
+      const cteRef = sql.raw(`"${alias}"`);
+
+      // Note: 起点を取得する (channelId の直接の親チャンネル)
+      const baseQuery = this.#db
+        .select({
+          id: channelTable.id,
+          name: channelTable.name,
+          topic: channelTable.topic,
+          parentChannelId: channelTable.parentChannelId,
+          isArchived: channelTable.isArchived,
+        })
+        .from(channelTable)
+        .where(
+          sql`${channelTable.id} = (SELECT ${channelTable.parentChannelId} FROM ${channelTable} WHERE ${channelTable.id} = ${channelId})`,
+        );
+
+      const cteAlias = baseQuery.as(alias);
+
+      // Note: 再帰する部分．parentChannelId を辿って木の根方向へ進む
+      const recursiveQuery = baseQuery.unionAll(
+        this.#db
+          .select({
+            id: channelTable.id,
+            name: channelTable.name,
+            topic: channelTable.topic,
+            parentChannelId: channelTable.parentChannelId,
+            isArchived: channelTable.isArchived,
+          })
+          .from(channelTable)
+          .innerJoin(
+            cteRef,
+            eq(channelTable.id, cteAlias.parentChannelId as unknown as typeof channelTable.id),
+          ),
+      );
+
       const result = await this.#db.execute<ChannelRow>(sql`
-        WITH RECURSIVE ancestors(id, name, topic, "parentChannelId", "isArchived") AS (
-          SELECT c.id, c.name, c.topic, c.parent_channel_id, c.is_archive
-          FROM channel c
-          WHERE c.id = (SELECT parent_channel_id FROM channel WHERE id = ${channelId})
-          UNION ALL
-          SELECT c.id, c.name, c.topic, c.parent_channel_id, c.is_archive
-          FROM channel c
-          INNER JOIN ancestors a ON c.id = a.parent_channel_id
-        )
-        SELECT id, name, topic, "parentChannelId", "isArchived" FROM ancestors
+        WITH RECURSIVE ${cteRef} AS ${recursiveQuery}
+        SELECT id, name, topic, "parentChannelId", "isArchived" FROM ${cteRef}
       `);
+
       return Result.ok(result.rows.map((row) => this.#deserialize(row)));
     } catch (e) {
       return Result.err(e as Error);
