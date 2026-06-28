@@ -205,7 +205,10 @@ export class DrizzleChannelRepository implements ChannelRepository {
           .from(channelTable)
           .innerJoin(
             cteRef,
-            eq(channelTable.id, cteAlias.parentChannelId as unknown as typeof channelTable.id),
+            eq(
+              channelTable.id,
+              cteAlias.parentChannelId as unknown as typeof channelTable.id,
+            ),
           ),
       );
 
