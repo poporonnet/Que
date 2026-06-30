@@ -168,8 +168,8 @@ importers:
         specifier: 1.7.1
         version: 1.7.1(valibot@1.4.1(typescript@6.0.3))
       '@valkey/valkey-glide':
-        specifier: 2.4.1
-        version: 2.4.1
+        specifier: 2.4.2
+        version: 2.4.2
       better-auth:
         specifier: 1.6.22
         version: 1.6.22(@tanstack/react-start@1.168.26(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vite@8.1.0(@types/node@24.13.2)(esbuild@0.27.7)(jiti@2.7.0)(sugarss@5.0.1(postcss@8.5.15))(tsx@4.21.0)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@types/pg@8.20.0)(kysely@0.28.17)(pg@8.22.0))(pg@8.22.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.12)(vitest@4.1.9)
@@ -2221,9 +2221,6 @@ packages:
   '@types/mdx@2.0.13':
     resolution: {integrity: sha512-+OWZQfAYyio6YkJb3HLxDrvnx6SWWDbC0zVPfBRzUk0/nqoDyf6dNxQi3eArPe8rJ473nobTMQ/8Zk+LxJ+Yuw==}
 
-  '@types/node@24.13.1':
-    resolution: {integrity: sha512-RSpUJGmvsJ1ZeBehQZFhIdpsz+bIpES0nIQXko4Ybq+N+kX6XvOq3Jo+iJ82FWLdblFq85AsMikd3m35jgezYg==}
-
   '@types/node@24.13.2':
     resolution: {integrity: sha512-fRa09kZTgu8o71KFcDjUFuc7F+dEbZYZmkI0mg5YBTRs0yMKjYHsq/c0urDKeDb+D5qVgXOdFcuu+DZPKOITwA==}
 
@@ -2246,42 +2243,42 @@ packages:
     peerDependencies:
       valibot: ^1.4.0
 
-  '@valkey/valkey-glide-darwin-arm64@2.4.1':
-    resolution: {integrity: sha512-eUJy/4t8BKhyL+62Ttl+sfGgmvULFAt3byUyj6jpWFqHcTjy/8SveZkUcYNJEfsFUrYrAtsHZbEpGpBkCU+xEQ==}
+  '@valkey/valkey-glide-darwin-arm64@2.4.2':
+    resolution: {integrity: sha512-ILJt4/nGWvzWbrNTUFCvOmUnUoLhOHDKAdCQBTTZtt61JRv4z1ctS8kSkHXtdiwWYCPZIsqjjIsb43HdujkuKQ==}
     cpu: [arm64]
     os: [darwin]
 
-  '@valkey/valkey-glide-darwin-x64@2.4.1':
-    resolution: {integrity: sha512-fOeWKduCUMD7Ms2DhqQqJtH3rImdGRuvP0+Pw0gNf4/N01ufsjg8mIFjXoo9LSZ/WS7aFU0+8aHX5+7YAY4GLQ==}
+  '@valkey/valkey-glide-darwin-x64@2.4.2':
+    resolution: {integrity: sha512-qd68iRRAdQ3maWJMgf44JE6v4dk9S5mCWXcRwBa6BzjqzLNoqiHa13lf+YOzaEj4EQEPKz6leBIfQEqIs1ZNMw==}
     cpu: [x64]
     os: [darwin]
 
-  '@valkey/valkey-glide-linux-arm64-gnu@2.4.1':
-    resolution: {integrity: sha512-Rz1XH6OCKgKK1Y69xvKIEqfbjxCViygnbe6S4BP0uHXfzcZRoRuTjBUQ4qUoNZCpLyd9Uitio47CB4DwY21r+w==}
+  '@valkey/valkey-glide-linux-arm64-gnu@2.4.2':
+    resolution: {integrity: sha512-zzstOJvpXHHZSnwBdkk3J0fz8v3+HjPGa/4PktldBTR5VZ3ZfS5+HFuXdRR6/nNpww5fcTQ0KRYdAONUWDiWsw==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@valkey/valkey-glide-linux-arm64-musl@2.4.1':
-    resolution: {integrity: sha512-oFnOoQb87MMKDCbE/3eB21XHyvqwoLTQUQBOUonHTc27x/gXjr3SpNbdv511c0/LnX7N+gE5vfHZcmQtPd8Ajg==}
+  '@valkey/valkey-glide-linux-arm64-musl@2.4.2':
+    resolution: {integrity: sha512-Li7htG1mAikPRN2v9IggIuFED6zGjMRlcYS+42qbNeXRjyYG/V4M4Y0TjAhS2qte6jRqpgCbuyEQSIVt5JSWEQ==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@valkey/valkey-glide-linux-x64-gnu@2.4.1':
-    resolution: {integrity: sha512-TNRR7pEcwzu5b6Fh4q/sn/2d7F3FFaZAgVtqoD8tenFR3o8y13M+23uyJ0HghRxtS4wdFeWk2VaxPGmjPxU35Q==}
+  '@valkey/valkey-glide-linux-x64-gnu@2.4.2':
+    resolution: {integrity: sha512-3cJfKpJSzXgsVwhNdeQcHO73L5K42V1iZaLGpLsXPwtuEO8olSu/tslN24AYgjwTM3QghOQb0k66x6JonB+3rA==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@valkey/valkey-glide-linux-x64-musl@2.4.1':
-    resolution: {integrity: sha512-lQBd2kVeBq8v8+M/CkoD8RlaZqecgrAgdd9W5dRkeDeZDaUN0oe5kKvy0C4h76LFLlDkiElN4SwmpwUMROGbxg==}
+  '@valkey/valkey-glide-linux-x64-musl@2.4.2':
+    resolution: {integrity: sha512-YBPVVW84VSOFfIME6jqE6DAQKiV688oWkhjNmakJ/xm4Pxae78QWNBI0s2Rbwpfy7PQ59gJ/ZfwPVbMHOXp/vw==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@valkey/valkey-glide@2.4.1':
-    resolution: {integrity: sha512-6YSQw9V4MsPeoi1aZ53JtHPeqqX2tVMnVcGqEswdwBRUPcEkK/32f7Gq13aG3ZT+vky2x7E54B9Y3tJRxPYz8A==}
+  '@valkey/valkey-glide@2.4.2':
+    resolution: {integrity: sha512-ugE9hxB+0QoXhix2PgmtJZqWAEFqS8iJsWRqn8dgqdBrOwKUv9LidWuEzF/WBGyYZDj9Ji/g8CvaskA2fHZvTw==}
     engines: {node: '>=16'}
 
   '@vitejs/plugin-react@6.0.3':
@@ -5457,10 +5454,6 @@ snapshots:
 
   '@types/mdx@2.0.13': {}
 
-  '@types/node@24.13.1':
-    dependencies:
-      undici-types: 7.18.2
-
   '@types/node@24.13.2':
     dependencies:
       undici-types: 7.18.2
@@ -5485,35 +5478,35 @@ snapshots:
     dependencies:
       valibot: 1.4.1(typescript@6.0.3)
 
-  '@valkey/valkey-glide-darwin-arm64@2.4.1':
+  '@valkey/valkey-glide-darwin-arm64@2.4.2':
     optional: true
 
-  '@valkey/valkey-glide-darwin-x64@2.4.1':
+  '@valkey/valkey-glide-darwin-x64@2.4.2':
     optional: true
 
-  '@valkey/valkey-glide-linux-arm64-gnu@2.4.1':
+  '@valkey/valkey-glide-linux-arm64-gnu@2.4.2':
     optional: true
 
-  '@valkey/valkey-glide-linux-arm64-musl@2.4.1':
+  '@valkey/valkey-glide-linux-arm64-musl@2.4.2':
     optional: true
 
-  '@valkey/valkey-glide-linux-x64-gnu@2.4.1':
+  '@valkey/valkey-glide-linux-x64-gnu@2.4.2':
     optional: true
 
-  '@valkey/valkey-glide-linux-x64-musl@2.4.1':
+  '@valkey/valkey-glide-linux-x64-musl@2.4.2':
     optional: true
 
-  '@valkey/valkey-glide@2.4.1':
+  '@valkey/valkey-glide@2.4.2':
     dependencies:
       long: 5.3.2
       protobufjs: 7.5.5
     optionalDependencies:
-      '@valkey/valkey-glide-darwin-arm64': 2.4.1
-      '@valkey/valkey-glide-darwin-x64': 2.4.1
-      '@valkey/valkey-glide-linux-arm64-gnu': 2.4.1
-      '@valkey/valkey-glide-linux-arm64-musl': 2.4.1
-      '@valkey/valkey-glide-linux-x64-gnu': 2.4.1
-      '@valkey/valkey-glide-linux-x64-musl': 2.4.1
+      '@valkey/valkey-glide-darwin-arm64': 2.4.2
+      '@valkey/valkey-glide-darwin-x64': 2.4.2
+      '@valkey/valkey-glide-linux-arm64-gnu': 2.4.2
+      '@valkey/valkey-glide-linux-arm64-musl': 2.4.2
+      '@valkey/valkey-glide-linux-x64-gnu': 2.4.2
+      '@valkey/valkey-glide-linux-x64-musl': 2.4.2
 
   '@vitejs/plugin-react@6.0.3(vite@8.1.0(@types/node@24.13.2)(esbuild@0.27.7)(jiti@2.7.0)(sugarss@5.0.1(postcss@8.5.15))(tsx@4.21.0))':
     dependencies:
@@ -6428,7 +6421,7 @@ snapshots:
       '@protobufjs/path': 1.1.2
       '@protobufjs/pool': 1.1.0
       '@protobufjs/utf8': 1.1.0
-      '@types/node': 24.13.1
+      '@types/node': 24.13.2
       long: 5.3.2
 
   punycode@2.3.1: {}
