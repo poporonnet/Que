@@ -114,9 +114,7 @@ export class DrizzleChannelRepository implements ChannelRepository {
     try {
       // Note: 再帰クエリをループさせないために上限を設けておく
       const MAX_CHANNEL_DEPTH = 5;
-      const depthLimit = Option.isSome(depth)
-        ? Option.unwrap(depth)
-        : MAX_CHANNEL_DEPTH;
+      const depthLimit = Option.unwrapOr(MAX_CHANNEL_DEPTH)(depth);
 
       const rootCondition = Option.mapOr(isNull(channelTable.parentChannelId))(
         (id: ChannelId) => eq(channelTable.parentChannelId, id),
@@ -187,7 +185,13 @@ export class DrizzleChannelRepository implements ChannelRepository {
         })
         .from(channelTable)
         .where(
-          sql`${channelTable.id} = (SELECT ${channelTable.parentChannelId} FROM ${channelTable} WHERE ${channelTable.id} = ${channelId})`,
+          eq(
+            channelTable.id,
+            this.#db
+              .select({ parentChannelId: channelTable.parentChannelId })
+              .from(channelTable)
+              .where(eq(channelTable.id, channelId)),
+          ),
         );
 
       const cteAlias = baseQuery.as(alias);
@@ -203,13 +207,7 @@ export class DrizzleChannelRepository implements ChannelRepository {
             isArchived: channelTable.isArchived,
           })
           .from(channelTable)
-          .innerJoin(
-            cteRef,
-            eq(
-              channelTable.id,
-              cteAlias.parentChannelId as unknown as typeof channelTable.id,
-            ),
-          ),
+          .innerJoin(cteRef, eq(channelTable.id, cteAlias.parentChannelId)),
       );
 
       const result = await this.#db.execute<ChannelRow>(sql`
