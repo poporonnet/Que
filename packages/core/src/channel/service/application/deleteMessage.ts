@@ -1,9 +1,8 @@
 import { Cat, Promise, Result } from "@mikuroxina/mini-fn";
 import type { AccountId } from "#/account/model/account.js";
 import type { Message, MessageId } from "#/channel/model/message.js";
-import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
 import type { MessageRepository } from "#/channel/model/repository/messageRepository.js";
-import { DeleteMessageDomainService } from "#/channel/service/domain/deleteMessage.js";
+import type { DeleteMessageDomainService } from "#/channel/service/domain/deleteMessage.js";
 import type { PromiseResult } from "#/types/miniFn.js";
 
 export class DeleteMessageService {
@@ -12,12 +11,10 @@ export class DeleteMessageService {
 
   constructor(
     messageRepository: MessageRepository,
-    channelRepository: ChannelRepository,
+    deleteMessageDomainService: DeleteMessageDomainService,
   ) {
     this.#messageRepository = messageRepository;
-    this.#deleteMessageDomainService = new DeleteMessageDomainService(
-      channelRepository,
-    );
+    this.#deleteMessageDomainService = deleteMessageDomainService;
   }
   handle(args: {
     actor: AccountId;

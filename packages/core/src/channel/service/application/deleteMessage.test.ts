@@ -13,6 +13,7 @@ import { Channel } from "#/channel/model/channel.js";
 import { Message } from "#/channel/model/message.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
 import type { MessageRepository } from "#/channel/model/repository/messageRepository.js";
+import { DeleteMessageDomainService } from "#/channel/service/domain/deleteMessage.js";
 import { DeleteMessageService } from "./deleteMessage.js";
 
 const idGenerator = new SnowflakeIdGenerator({
@@ -68,7 +69,7 @@ describe("DeleteMessageService", () => {
 
     const service = new DeleteMessageService(
       mockedMessageRepository,
-      mockedChannelRepository,
+      new DeleteMessageDomainService(mockedChannelRepository),
     );
 
     mockedMessageRepository.findById.mockResolvedValue(Result.ok(message));
@@ -97,7 +98,7 @@ describe("DeleteMessageService", () => {
 
     const service = new DeleteMessageService(
       mockedMessageRepository,
-      mockedChannelRepository,
+      new DeleteMessageDomainService(mockedChannelRepository),
     );
 
     mockedMessageRepository.findById.mockResolvedValue(Result.ok(message));
@@ -119,7 +120,7 @@ describe("DeleteMessageService", () => {
 
     const service = new DeleteMessageService(
       mockedMessageRepository,
-      mockedChannelRepository,
+      new DeleteMessageDomainService(mockedChannelRepository),
     );
 
     mockedMessageRepository.findById.mockResolvedValue(Result.ok(message));
@@ -137,7 +138,7 @@ describe("DeleteMessageService", () => {
   it("存在しないメッセージの場合はエラーを返す", async () => {
     const service = new DeleteMessageService(
       mockedMessageRepository,
-      mockedChannelRepository,
+      new DeleteMessageDomainService(mockedChannelRepository),
     );
 
     mockedMessageRepository.findById.mockResolvedValue(
