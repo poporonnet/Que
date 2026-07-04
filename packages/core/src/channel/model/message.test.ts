@@ -269,6 +269,37 @@ describe("edit", () => {
   });
 });
 
+describe("delete", () => {
+  it("メッセージを削除でき deleted イベントが発行される", () => {
+    const msg = Result.unwrap(makeMessage());
+    msg.pullEvents(); // massage.createdイベントを捨てる
+    const res = msg.delete(ACTOR);
+    expect(Result.isOk(res)).toBe(true);
+    const events = msg.pullEvents();
+    expect(events).toHaveLength(1);
+    expect(events[0].eventName).toBe("message.deleted");
+  });
+
+  it("deleted イベントの before/after に変更前後のテキストが入る", () => {
+    const msg = Result.unwrap(makeMessage({ text: "old text" }));
+    msg.pullEvents(); // massage.createdイベントを捨てる
+    msg.delete(ACTOR);
+    const [event] = msg.pullEvents();
+    expect(event.changes.before).toBe("old text");
+    expect(event.changes.after).toBe("");
+  });
+
+  it("投稿者でない場合はエラーを返す", () => {
+    const msg = Result.unwrap(makeMessage());
+    msg.pullEvents();
+    const otherActor = testIdGenerator.encodeWithBase32() as AccountId;
+    const res = msg.delete(otherActor);
+    expect(Result.isErr(res)).toBe(true);
+    expect(msg.getText()).toBe("Hello, world!");
+    expect(msg.pullEvents()).toHaveLength(0);
+  });
+});
+
 describe("pullEvents", () => {
   it("pullEvents は破壊的取り出しで、2回目は空配列", () => {
     const msg = Result.unwrap(makeMessage());
