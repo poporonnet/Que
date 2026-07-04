@@ -16,8 +16,8 @@ export class EditBioService {
     return Cat.doT(monad)
       .addM("account", this.#accountRepository.findById(actorId))
       .runWith(({ account }) =>
-        Promise.resolve(
-          Result.map(() => [])(account.changeProfileBio(actorId, bio)),
+        Promise.resolve(account.changeProfileBio(actorId, bio)).then(
+          Result.map(() => []),
         ),
       )
       .addMWith("savedAccount", ({ account }) =>
