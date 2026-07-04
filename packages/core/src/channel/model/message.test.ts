@@ -275,7 +275,6 @@ describe("delete", () => {
     msg.pullEvents(); // massage.createdイベントを捨てる
     const res = msg.delete(ACTOR);
     expect(Result.isOk(res)).toBe(true);
-    expect(msg.getText()).toBe("");
     const events = msg.pullEvents();
     expect(events).toHaveLength(1);
     expect(events[0].eventName).toBe("message.deleted");

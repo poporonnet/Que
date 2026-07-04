@@ -131,7 +131,6 @@ export class Message {
       eventName: "message.deleted",
       changes: { before: this.#text, after: "" },
     });
-    this.#text = "";
     this.#events.push(deletedEvent);
 
     return Result.ok(undefined);

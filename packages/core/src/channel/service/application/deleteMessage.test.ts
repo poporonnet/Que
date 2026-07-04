@@ -84,7 +84,6 @@ describe("DeleteMessageService", () => {
     });
 
     expect(Result.isOk(result)).toBe(true);
-    expect(message.getText()).toBe("");
     const events = message.pullEvents();
     expect(events).toHaveLength(1);
     expect(events[0].eventName).toBe("message.deleted");
