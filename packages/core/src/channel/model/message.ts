@@ -118,6 +118,24 @@ export class Message {
     return Result.ok(undefined);
   }
 
+  delete(actor: AccountId): Result.Result<Error, void> {
+    if (this.#authorId !== actor) {
+      return Result.err(
+        new Error("Only the message author can delete this message"),
+      );
+    }
+
+    const deletedEvent = messageEventFactory.deleted({
+      actor,
+      target: this.#id,
+      eventName: "message.deleted",
+      changes: { before: this.#text, after: "" },
+    });
+    this.#events.push(deletedEvent);
+
+    return Result.ok(undefined);
+  }
+
   pullEvents(): MessageEvent[] {
     return this.#events.splice(0);
   }
