@@ -22,10 +22,4 @@ export class FetchChannelService {
   }): PromiseResult<Error, Channel[]> {
     return this.#channelRepository.find(args.parentChannelId, args.depth);
   }
-
-  fetchAncestors(args: {
-    channelId: ChannelId;
-  }): PromiseResult<Error, Channel[]> {
-    return this.#channelRepository.findAncestorsById(args.channelId);
-  }
 }
