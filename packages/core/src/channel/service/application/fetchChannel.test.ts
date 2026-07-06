@@ -40,7 +40,7 @@ const createChannel = (
 describe("FetchChannelService", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  describe("findById", () => {
+  describe("fetchSingleChannel", () => {
     it("IDでチャンネルを取得できる", async () => {
       const channel = createChannel();
       const service = new FetchChannelService(mockedChannelRepository);
@@ -73,7 +73,7 @@ describe("FetchChannelService", () => {
     });
   });
 
-  describe("find", () => {
+  describe("fetchChannelTree", () => {
     it("ルートチャンネルを一括取得できる", async () => {
       const channels = [createChannel(), createChannel()];
       const service = new FetchChannelService(mockedChannelRepository);
