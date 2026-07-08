@@ -153,8 +153,8 @@ importers:
         specifier: 0.2.3
         version: 0.2.3(@standard-schema/spec@1.1.0)(hono@4.12.27)
       '@mikuroxina/mini-fn':
-        specifier: 7.2.0
-        version: 7.2.0
+        specifier: 7.3.0
+        version: 7.3.0
       '@octokit/rest':
         specifier: 22.0.1
         version: 22.0.1
@@ -1056,8 +1056,8 @@ packages:
       '@types/react': '>=16'
       react: '>=16'
 
-  '@mikuroxina/mini-fn@7.2.0':
-    resolution: {integrity: sha512-Hum4w0wSXA4onrBNSjvU0xpt0OugvbaotzyuhDW9zbmlV2YqXHUO/Yp/cPs3Kpe18DaBXT9soCNEAzr0ivY/vA==}
+  '@mikuroxina/mini-fn@7.3.0':
+    resolution: {integrity: sha512-5SaweMK5EAq5av1Idf+qNGppIiC42Pf/C+6aglVuzxjKnB/3/gOUSlR8zfLKMGvrYy/Yko8eHwvE8d9M5d41Zg==}
 
   '@napi-rs/wasm-runtime@1.1.4':
     resolution: {integrity: sha512-3NQNNgA1YSlJb/kMH1ildASP9HW7/7kYnRI2szWJaofaS1hWmbGI4H+d3+22aGzXXN9IJ+n+GiFVcGipJP18ow==}
@@ -4437,7 +4437,7 @@ snapshots:
       '@types/react': 19.2.17
       react: 19.2.7
 
-  '@mikuroxina/mini-fn@7.2.0': {}
+  '@mikuroxina/mini-fn@7.3.0': {}
 
   '@napi-rs/wasm-runtime@1.1.4(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)':
     dependencies:
