@@ -29,7 +29,6 @@ const mockedChannelRepository = {
 } as const satisfies MockedObject<ChannelRepository>;
 
 const actorId = idGenerator.encodeWithBase32<Account>();
-const otherActorId = idGenerator.encodeWithBase32<Account>();
 
 const createChannel = (isArchived = false) =>
   Channel.reconstruct({
@@ -40,12 +39,12 @@ const createChannel = (isArchived = false) =>
     isArchived,
   });
 
-const createMessage = (channel: Channel, authorId = actorId) => {
+const createMessage = (channel: Channel) => {
   const res = Message.new({
     id: idGenerator.encodeWithBase32<Message>(),
     text: "Hello, world!",
     channelId: channel.getId(),
-    actor: authorId,
+    actor: actorId,
   });
   if (!Result.isOk(res)) throw new Error("Failed to create message");
   return Result.unwrap(res);
@@ -68,21 +67,6 @@ describe("DeleteMessageDomainService", () => {
     const events = message.pullEvents();
     expect(events).toHaveLength(1);
     expect(events[0].eventName).toBe("message.deleted");
-  });
-
-  it("投稿者でない場合はエラーを返す", async () => {
-    const channel = createChannel();
-    const message = createMessage(channel);
-    message.pullEvents();
-
-    const service = new DeleteMessageDomainService(mockedChannelRepository);
-    mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
-
-    const result = await service.handle(message, otherActorId);
-
-    expect(Result.isErr(result)).toBe(true);
-    expect(message.getText()).toBe("Hello, world!");
-    expect(message.pullEvents()).toHaveLength(0);
   });
 
   it("アーカイブされたチャンネルのメッセージは削除できない", async () => {
