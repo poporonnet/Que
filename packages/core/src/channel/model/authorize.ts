@@ -21,14 +21,23 @@ export type MessageResource = { type: "message"; message: Message };
 export type ChannelResource = { type: "channel"; channel: Channel };
 export type Resource = MessageResource | ChannelResource;
 
-type ActionOf<R extends Resource> = R extends MessageResource
-  ? MessageAction
-  : ChannelAction;
+type Authorize = {
+  (
+    actor: AccountId,
+    action: MessageAction,
+    resource: MessageResource,
+  ): Result.Result<Error, void>;
+  (
+    actor: AccountId,
+    action: ChannelAction,
+    resource: ChannelResource,
+  ): Result.Result<Error, void>;
+};
 
-const authorize = <R extends Resource>(
+const authorize: Authorize = (
   actor: AccountId,
-  action: ActionOf<R>,
-  resource: R,
+  action: Action,
+  resource: Resource,
 ): Result.Result<Error, void> => {
   switch (resource.type) {
     case "message":
