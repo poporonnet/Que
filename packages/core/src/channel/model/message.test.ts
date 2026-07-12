@@ -288,16 +288,6 @@ describe("delete", () => {
     expect(event.changes.before).toBe("old text");
     expect(event.changes.after).toBe("");
   });
-
-  it("投稿者でない場合はエラーを返す", () => {
-    const msg = Result.unwrap(makeMessage());
-    msg.pullEvents();
-    const otherActor = testIdGenerator.encodeWithBase32() as AccountId;
-    const res = msg.delete(otherActor);
-    expect(Result.isErr(res)).toBe(true);
-    expect(msg.getText()).toBe("Hello, world!");
-    expect(msg.pullEvents()).toHaveLength(0);
-  });
 });
 
 describe("pullEvents", () => {
