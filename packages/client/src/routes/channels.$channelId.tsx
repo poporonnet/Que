@@ -10,7 +10,7 @@ import { getUnreadChannelsOptions } from "#/features/sidebar/queries/getUnreadCh
 import { MessageUI } from "#/ui/message/MessageUI";
 import styles from "./index.module.css";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/channels/$channelId")({
   loader: async ({ context }) => {
     await Promise.all(
       [
@@ -28,7 +28,8 @@ function Channel() {
   const [sidebarExpanded, { toggle: toggleSidebarExpand }] =
     useDisclosure(true);
 
-  const channel = { id: "abc", name: "general" };
+  const { channelId } = Route.useParams();
+  const channel = { id: channelId, name: "general" };
 
   return (
     <AppShell
