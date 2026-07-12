@@ -25,7 +25,7 @@ export const SigninCard = () => {
       title="Que@Poporon Networkにサインイン"
       onClickGithubAuth={onClickGithubAuth}
       loadingGithubAuth={loadingGithubAuth}
-      onClickSignup={() => navigate({ to: "/" })}
+      onClickSignup={() => navigate({ to: "/signup" })}
     />
   );
 };
