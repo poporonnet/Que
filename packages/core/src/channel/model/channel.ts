@@ -141,6 +141,12 @@ export class Channel {
   }
 
   updateTopic(actor: AccountId, newTopic: string): Result.Result<Error, void> {
+    if (this.#isArchived) {
+      return Result.err(
+        new Error("Cannot update topic of an archived channel"),
+      );
+    }
+
     const parsedRes = v.safeParse(
       createChannelArgsSchema.entries.topic,
       newTopic,
@@ -204,6 +210,10 @@ export class Channel {
     actor: AccountId,
     newParentChannelId: Option.Option<ChannelId>,
   ): Result.Result<Error, void> {
+    if (this.isArchived()) {
+      return Result.err(new Error("Channel is archived"));
+    }
+
     const oldParentChannelId = this.#parentChannelId;
     this.#parentChannelId = newParentChannelId;
 

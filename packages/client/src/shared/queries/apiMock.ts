@@ -10,6 +10,14 @@ export const createApiMock = () =>
     updateBio: vi.fn(),
     activateAccount: vi.fn(),
 
+    getChannels: vi.fn(),
+    createChannel: vi.fn(),
+    updateChannelName: vi.fn(),
+    updateChannelTopic: vi.fn(),
+    archiveChannel: vi.fn(),
+    unarchiveChannel: vi.fn(),
+    updateParentChannel: vi.fn(),
+
     getMessages: vi.fn(),
     createMessage: vi.fn(),
     deleteMessage: vi.fn(),

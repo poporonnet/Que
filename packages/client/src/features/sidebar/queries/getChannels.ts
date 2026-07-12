@@ -1,19 +1,31 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
+import * as v from "valibot";
 import { type Api, api } from "#/api";
 
-export const getChannelsFactory = (_api: Api) => async () => {
-  return [{ name: "general" }];
-};
-
-const getChannelsQuery = createServerFn({ method: "GET" }).handler(
-  getChannelsFactory(api),
+const getChannelsQueryPropsSchema = v.optional(
+  v.object({
+    parentId: v.optional(v.string()),
+    depth: v.optional(v.number()),
+  }),
 );
 
-export const getChannelsOptions = () =>
+type GetChannelsQueryProps = v.InferOutput<typeof getChannelsQueryPropsSchema>;
+
+export const getChannelsFactory =
+  (api: Api) =>
+  async ({ data }: { data: GetChannelsQueryProps }) => {
+    return api.getChannels(data);
+  };
+
+const getChannelsQuery = createServerFn({ method: "GET" })
+  .validator(getChannelsQueryPropsSchema)
+  .handler(getChannelsFactory(api));
+
+export const getChannelsOptions = (props?: GetChannelsQueryProps) =>
   queryOptions({
-    queryKey: ["channels"],
-    queryFn: getChannelsQuery,
+    queryKey: ["channels", props],
+    queryFn: () => getChannelsQuery({ data: props }),
   });
 
 export type GetChannelsQueryRes = Awaited<ReturnType<typeof getChannelsQuery>>;

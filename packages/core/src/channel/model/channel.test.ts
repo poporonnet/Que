@@ -216,6 +216,16 @@ describe("updateTopic", () => {
     expect(event.changes.before).toBe("before-topic");
     expect(event.changes.after).toBe("after-topic");
   });
+
+  it("アーカイブ済みチャンネルのトピックは変更できない", () => {
+    const ch = Result.unwrap(makeChannel({ topic: "original" }));
+    ch.archive(ACTOR);
+    ch.pullEvents();
+    const res = ch.updateTopic(ACTOR, "new-topic");
+    expect(Result.isErr(res)).toBe(true);
+    expect(ch.getTopic()).toBe("original");
+    expect(ch.pullEvents()).toHaveLength(0);
+  });
 });
 
 describe("archive", () => {
@@ -285,6 +295,15 @@ describe("changeParent", () => {
     const [event] = ch.pullEvents();
     expect(event.changes.before).toBe("");
     expect(event.changes.after).toBe(PARENT_ID);
+  });
+
+  it("アーカイブ済みのチャンネルは親チャンネルを変更できずイベントも発行されない", () => {
+    const ch = Result.unwrap(makeChannel());
+    ch.archive(ACTOR);
+    ch.pullEvents();
+    const res = ch.changeParent(ACTOR, Option.some(PARENT_ID));
+    expect(Result.isErr(res)).toBe(true);
+    expect(ch.pullEvents()).toHaveLength(0);
   });
 });
 

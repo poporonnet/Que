@@ -68,48 +68,75 @@ describe("MoveChannelDomainService", () => {
 
     expect(Result.isOk(result)).toBe(true);
     expect(Option.isNone(channel.getParentChannelId())).toBe(true);
-    expect(mockedChannelRepository.findAncestorsById).not.toHaveBeenCalled();
+    expect(mockedChannelRepository.findById).not.toHaveBeenCalled();
   });
 
   it("別の親チャンネルに移動できる", async () => {
     const channel = makeChannel();
-    const newParentId = idGenerator.encodeWithBase32<Channel>();
+    const newParent = makeChannel();
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(newParent));
     mockedChannelRepository.findAncestorsById.mockResolvedValue(Result.ok([]));
 
     const result = await service.handle(
       channel,
       ACTOR,
-      Option.some(newParentId),
+      Option.some(newParent.getId()),
     );
 
     expect(Result.isOk(result)).toBe(true);
-    expect(channel.getParentChannelId()).toEqual(Option.some(newParentId));
+    expect(channel.getParentChannelId()).toEqual(
+      Option.some(newParent.getId()),
+    );
   });
 
   it("移動後に positionChanged イベントが発行される", async () => {
     const channel = makeChannel();
     channel.pullEvents();
-    const newParentId = idGenerator.encodeWithBase32<Channel>();
+    const newParent = makeChannel();
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(newParent));
     mockedChannelRepository.findAncestorsById.mockResolvedValue(Result.ok([]));
 
-    await service.handle(channel, ACTOR, Option.some(newParentId));
+    await service.handle(channel, ACTOR, Option.some(newParent.getId()));
 
     const events = channel.pullEvents();
     expect(events).toHaveLength(1);
     expect(events[0].eventName).toBe("channel.position.changed");
   });
 
-  it("深さが最大(5)を超える場合はエラーになる", async () => {
+  it("移動先の親チャンネルがアーカイブ済みの場合はエラーになる", async () => {
     const channel = makeChannel();
-    mockedChannelRepository.findAncestorsById.mockResolvedValue(
-      Result.ok(makeAncestors(5)),
+    const archivedParent = Channel.reconstruct({
+      id: idGenerator.encodeWithBase32<Channel>(),
+      name: "archived",
+      topic: "",
+      parentChannelId: Option.none(),
+      isArchived: true,
+    });
+    mockedChannelRepository.findById.mockResolvedValue(
+      Result.ok(archivedParent),
     );
-    const newParentId = idGenerator.encodeWithBase32<Channel>();
 
     const result = await service.handle(
       channel,
       ACTOR,
-      Option.some(newParentId),
+      Option.some(archivedParent.getId()),
+    );
+
+    expect(Result.isErr(result)).toBe(true);
+  });
+
+  it("深さが最大(5)を超える場合はエラーになる", async () => {
+    const channel = makeChannel();
+    const newParent = makeChannel();
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(newParent));
+    mockedChannelRepository.findAncestorsById.mockResolvedValue(
+      Result.ok(makeAncestors(5)),
+    );
+
+    const result = await service.handle(
+      channel,
+      ACTOR,
+      Option.some(newParent.getId()),
     );
 
     expect(Result.isErr(result)).toBe(true);
@@ -117,26 +144,27 @@ describe("MoveChannelDomainService", () => {
 
   it("深さが最大(5)ちょうどの場合は移動できる", async () => {
     const channel = makeChannel();
+    const newParent = makeChannel();
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(newParent));
     mockedChannelRepository.findAncestorsById.mockResolvedValue(
       Result.ok(makeAncestors(4)),
     );
-    const newParentId = idGenerator.encodeWithBase32<Channel>();
 
     const result = await service.handle(
       channel,
       ACTOR,
-      Option.some(newParentId),
+      Option.some(newParent.getId()),
     );
 
     expect(Result.isOk(result)).toBe(true);
   });
 
-  it("findAncestorsById がエラーを返した場合はエラーになる", async () => {
+  it("findById がエラーを返した場合はエラーになる", async () => {
     const channel = makeChannel();
-    mockedChannelRepository.findAncestorsById.mockResolvedValue(
+    const newParentId = idGenerator.encodeWithBase32<Channel>();
+    mockedChannelRepository.findById.mockResolvedValue(
       Result.err(new Error("repository error")),
     );
-    const newParentId = idGenerator.encodeWithBase32<Channel>();
 
     const result = await service.handle(
       channel,
