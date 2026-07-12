@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MessagesMessageIdRouteImport } from './routes/messages.$messageId'
 import { Route as ChannelsChannelIdRouteImport } from './routes/channels.$channelId'
 
 const SigninRoute = SigninRouteImport.update({
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MessagesMessageIdRoute = MessagesMessageIdRouteImport.update({
+  id: '/messages/$messageId',
+  path: '/messages/$messageId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChannelsChannelIdRoute = ChannelsChannelIdRouteImport.update({
   id: '/channels/$channelId',
   path: '/channels/$channelId',
@@ -33,30 +39,39 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/signin': typeof SigninRoute
   '/channels/$channelId': typeof ChannelsChannelIdRoute
+  '/messages/$messageId': typeof MessagesMessageIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/signin': typeof SigninRoute
   '/channels/$channelId': typeof ChannelsChannelIdRoute
+  '/messages/$messageId': typeof MessagesMessageIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/signin': typeof SigninRoute
   '/channels/$channelId': typeof ChannelsChannelIdRoute
+  '/messages/$messageId': typeof MessagesMessageIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/signin' | '/channels/$channelId'
+  fullPaths: '/' | '/signin' | '/channels/$channelId' | '/messages/$messageId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/signin' | '/channels/$channelId'
-  id: '__root__' | '/' | '/signin' | '/channels/$channelId'
+  to: '/' | '/signin' | '/channels/$channelId' | '/messages/$messageId'
+  id:
+    | '__root__'
+    | '/'
+    | '/signin'
+    | '/channels/$channelId'
+    | '/messages/$messageId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SigninRoute: typeof SigninRoute
   ChannelsChannelIdRoute: typeof ChannelsChannelIdRoute
+  MessagesMessageIdRoute: typeof MessagesMessageIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,6 +90,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/messages/$messageId': {
+      id: '/messages/$messageId'
+      path: '/messages/$messageId'
+      fullPath: '/messages/$messageId'
+      preLoaderRoute: typeof MessagesMessageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/channels/$channelId': {
       id: '/channels/$channelId'
       path: '/channels/$channelId'
@@ -89,6 +111,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SigninRoute: SigninRoute,
   ChannelsChannelIdRoute: ChannelsChannelIdRoute,
+  MessagesMessageIdRoute: MessagesMessageIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
