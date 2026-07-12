@@ -36,6 +36,7 @@ const mockedChannelRepository = {
 } as const satisfies MockedObject<ChannelRepository>;
 
 const actorId = idGenerator.encodeWithBase32<Account>();
+const otherActorId = idGenerator.encodeWithBase32<Account>();
 
 const createChannel = (isArchived = false) =>
   Channel.reconstruct({
@@ -85,6 +86,30 @@ describe("EditMessageService", () => {
     expect(Result.isOk(result)).toBe(true);
     expect(message.getText()).toBe("Edited message");
     expect(mockedMessageRepository.save).toHaveBeenCalledOnce();
+  });
+
+  it("投稿者でない場合はエラーを返す", async () => {
+    const channel = createChannel();
+    const message = createMessage(channel);
+    message.pullEvents();
+
+    const service = new EditMessageService(
+      mockedMessageRepository,
+      mockedChannelRepository,
+    );
+
+    mockedMessageRepository.findById.mockResolvedValue(Result.ok(message));
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
+
+    const result = await service.handle({
+      actor: otherActorId,
+      messageId: message.getId(),
+      newText: "Edited message",
+    });
+
+    expect(Result.isErr(result)).toBe(true);
+    expect(message.getText()).toBe("Hello, world!");
+    expect(mockedMessageRepository.save).not.toHaveBeenCalled();
   });
 
   it("アーカイブされたチャンネルのメッセージは編集できない", async () => {
