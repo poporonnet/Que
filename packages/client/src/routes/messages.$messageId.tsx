@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/messages/$messageId')({
+export const Route = createFileRoute("/messages/$messageId")({
   loader: async ({ params }) => {
     // TODO: messageIdからchannelIdを取得
     const channelId = "DB2263765436";
@@ -8,7 +8,7 @@ export const Route = createFileRoute('/messages/$messageId')({
     throw Route.redirect({
       to: `/channels/$channelId`,
       params: {
-        channelId: channelId
+        channelId: channelId,
       },
       search: {
         messageId: params.messageId,
