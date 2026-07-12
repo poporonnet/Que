@@ -17,19 +17,32 @@ export type ChannelAction =
 
 export type Action = MessageAction | ChannelAction;
 
-export type Resource =
-  | { type: "message"; action: MessageAction; message: Message }
-  | { type: "channel"; action: ChannelAction; channel: Channel };
+export type MessageResource = { type: "message"; message: Message };
+export type ChannelResource = { type: "channel"; channel: Channel };
+export type Resource = MessageResource | ChannelResource;
 
-const authorize = (
+type ActionOf<R extends Resource> = R extends MessageResource
+  ? MessageAction
+  : ChannelAction;
+
+const authorize = <R extends Resource>(
   actor: AccountId,
-  resource: Resource,
+  action: ActionOf<R>,
+  resource: R,
 ): Result.Result<Error, void> => {
   switch (resource.type) {
     case "message":
-      return MessagePolicy.authorize(actor, resource.action, resource.message);
+      return MessagePolicy.authorize(
+        actor,
+        action as MessageAction,
+        resource.message,
+      );
     case "channel":
-      return ChannelPolicy.authorize(actor, resource.action, resource.channel);
+      return ChannelPolicy.authorize(
+        actor,
+        action as ChannelAction,
+        resource.channel,
+      );
     default:
       return resource satisfies never;
   }

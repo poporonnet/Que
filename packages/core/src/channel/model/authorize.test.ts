@@ -39,16 +39,14 @@ describe("ChannelAuthorizer", () => {
   it("resource.typeがmessageならMessagePolicyの判定に振り分ける", () => {
     const message = createMessage();
 
-    const okResult = ChannelAuthorizer.authorize(authorId, {
+    const okResult = ChannelAuthorizer.authorize(authorId, "edit", {
       type: "message",
-      action: "edit",
       message,
     });
     expect(Result.isOk(okResult)).toBe(true);
 
-    const errResult = ChannelAuthorizer.authorize(otherId, {
+    const errResult = ChannelAuthorizer.authorize(otherId, "edit", {
       type: "message",
-      action: "edit",
       message,
     });
     expect(Result.isErr(errResult)).toBe(true);
@@ -57,9 +55,8 @@ describe("ChannelAuthorizer", () => {
   it("resource.typeがchannelならChannelPolicyの判定に振り分ける", () => {
     const channel = createChannel();
 
-    const result = ChannelAuthorizer.authorize(otherId, {
+    const result = ChannelAuthorizer.authorize(otherId, "updateName", {
       type: "channel",
-      action: "updateName",
       channel,
     });
     expect(Result.isOk(result)).toBe(true);
