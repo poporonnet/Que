@@ -48,6 +48,6 @@ const authorize = <R extends Resource>(
   }
 };
 
-export const ChannelAuthorizer = {
+export const ChannelModuleAuthorizer = {
   authorize,
 };

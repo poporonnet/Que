@@ -2,7 +2,7 @@ import { Option, Result } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
 import { describe, expect, it } from "vitest";
 import type { Account } from "#/account/model/account.js";
-import { ChannelAuthorizer } from "./authorize.js";
+import { ChannelModuleAuthorizer } from "./authorize.js";
 import { Channel } from "./channel.js";
 import { Message } from "./message.js";
 
@@ -39,13 +39,13 @@ describe("ChannelAuthorizer", () => {
   it("resource.typeがmessageならMessagePolicyの判定に振り分ける", () => {
     const message = createMessage();
 
-    const okResult = ChannelAuthorizer.authorize(authorId, "edit", {
+    const okResult = ChannelModuleAuthorizer.authorize(authorId, "edit", {
       type: "message",
       message,
     });
     expect(Result.isOk(okResult)).toBe(true);
 
-    const errResult = ChannelAuthorizer.authorize(otherId, "edit", {
+    const errResult = ChannelModuleAuthorizer.authorize(otherId, "edit", {
       type: "message",
       message,
     });
@@ -55,7 +55,7 @@ describe("ChannelAuthorizer", () => {
   it("resource.typeがchannelならChannelPolicyの判定に振り分ける", () => {
     const channel = createChannel();
 
-    const result = ChannelAuthorizer.authorize(otherId, "updateName", {
+    const result = ChannelModuleAuthorizer.authorize(otherId, "updateName", {
       type: "channel",
       channel,
     });

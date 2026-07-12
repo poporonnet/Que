@@ -1,6 +1,6 @@
 import { Cat, Promise, Result } from "@mikuroxina/mini-fn";
 import type { AccountId } from "#/account/model/account.js";
-import { ChannelAuthorizer } from "#/channel/model/authorize.js";
+import { ChannelModuleAuthorizer } from "#/channel/model/authorize.js";
 import type { Message, MessageId } from "#/channel/model/message.js";
 import type { MessageRepository } from "#/channel/model/repository/messageRepository.js";
 import type { DeleteMessageDomainService } from "#/channel/service/domain/deleteMessage.js";
@@ -28,7 +28,7 @@ export class DeleteMessageService {
       .runWith(({ message }) =>
         monad.map(() => [])(
           Promise.resolve(
-            ChannelAuthorizer.authorize(args.actor, "delete", {
+            ChannelModuleAuthorizer.authorize(args.actor, "delete", {
               type: "message",
               message,
             }),
