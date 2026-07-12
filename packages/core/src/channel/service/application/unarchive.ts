@@ -28,9 +28,8 @@ export class UnarchiveChannelService {
       .runWith(({ channel }) =>
         monad.map(() => [])(
           Promise.resolve(
-            ChannelAuthorizer.authorize(actor, {
+            ChannelAuthorizer.authorize(actor, "unarchive", {
               type: "channel",
-              action: "unarchive",
               channel,
             }),
           ),

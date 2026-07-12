@@ -29,9 +29,8 @@ export class UpdateParentChannelService {
       .runWith(({ channel }) =>
         monad.map(() => [])(
           Promise.resolve(
-            ChannelAuthorizer.authorize(args.actor, {
+            ChannelAuthorizer.authorize(args.actor, "changeParent", {
               type: "channel",
-              action: "changeParent",
               channel,
             }),
           ),

@@ -30,9 +30,8 @@ export class EditMessageService {
       .runWith(({ message }) =>
         monad.map(() => [])(
           Promise.resolve(
-            ChannelAuthorizer.authorize(args.actor, {
+            ChannelAuthorizer.authorize(args.actor, "edit", {
               type: "message",
-              action: "edit",
               message,
             }),
           ),

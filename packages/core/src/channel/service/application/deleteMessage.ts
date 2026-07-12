@@ -28,9 +28,8 @@ export class DeleteMessageService {
       .runWith(({ message }) =>
         monad.map(() => [])(
           Promise.resolve(
-            ChannelAuthorizer.authorize(args.actor, {
+            ChannelAuthorizer.authorize(args.actor, "delete", {
               type: "message",
-              action: "delete",
               message,
             }),
           ),

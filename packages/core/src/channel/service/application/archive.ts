@@ -28,9 +28,8 @@ export class ArchiveChannelService {
       .runWith(({ channel }) =>
         monad.map(() => [])(
           Promise.resolve(
-            ChannelAuthorizer.authorize(actor, {
+            ChannelAuthorizer.authorize(actor, "archive", {
               type: "channel",
-              action: "archive",
               channel,
             }),
           ),

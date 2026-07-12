@@ -63,9 +63,8 @@ export class CreateChannelService {
       .runWith(({ channel }) =>
         monad.map(() => [])(
           Promise.resolve(
-            ChannelAuthorizer.authorize(args.actor, {
+            ChannelAuthorizer.authorize(args.actor, "create", {
               type: "channel",
-              action: "create",
               channel,
             }),
           ),
