@@ -13,7 +13,8 @@ export type AccountEvent =
   | AccountAvatarSetEvent
   | AccountAvatarChangedEvent
   | AccountAvatarUnsetEvent
-  | AccountProfileBioChangedEvent;
+  | AccountProfileBioChangedEvent
+  | AccountNicknameChangedEvent;
 
 export type AccountEventName = DomainEventNameOf<AccountEvent>;
 
@@ -111,6 +112,16 @@ export const accountEventFactory = {
       version: 1,
     };
   },
+  nicknameChanged(
+    args: AccountEventArgs<AccountNicknameChangedEvent>,
+  ): AccountNicknameChangedEvent {
+    return {
+      ...args,
+      id: idGenerator.encodeWithBase32<"EventId">(),
+      timestamp: new Date(),
+      version: 1,
+    };
+  },
 };
 
 export interface AccountCreatedEvent
@@ -147,3 +158,10 @@ export interface AccountAvatarUnsetEvent
 
 export interface AccountProfileBioChangedEvent
   extends DomainEvent<AccountId, "account.profile.bio.changed", string> {}
+
+export interface AccountNicknameChangedEvent
+  extends DomainEvent<
+    AccountId,
+    "account.nickname.changed",
+    Option.Option<string>
+  > {}

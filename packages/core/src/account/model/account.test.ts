@@ -151,6 +151,43 @@ describe("Account.changeProfileBio", () => {
   });
 });
 
+describe("Account.changeNickname", () => {
+  describe("nickname バリデーション", () => {
+    const validCases = [
+      { label: "1文字", nickname: "a" },
+      { label: "32文字", nickname: "a".repeat(32) },
+      { label: "通常のテキスト", nickname: "Hello, world!" },
+      { label: "日本語", nickname: "こんにちは" },
+    ];
+    for (const { label, nickname } of validCases) {
+      it(`nickname が${label}の場合は変更され nickname.changed イベントが発行される`, () => {
+        const account = makeAccount();
+        const result = account.changeNickname(ACTOR, nickname);
+
+        expect(Result.isOk(result)).toBe(true);
+        expect(account.getNickname()).toEqual(Option.some(nickname));
+        const events = account.pullEvents();
+        expect(events).toHaveLength(1);
+        expect(events[0].eventName).toBe("account.nickname.changed");
+      });
+    }
+
+    const invalidCases = [
+      { label: "空文字", nickname: "" },
+      { label: "33文字", nickname: "a".repeat(33) },
+    ];
+    for (const { label, nickname } of invalidCases) {
+      it(`nickname が${label}の場合はエラーになりイベントも発行されない`, () => {
+        const account = makeAccount();
+        const result = account.changeNickname(ACTOR, nickname);
+
+        expect(Result.isErr(result)).toBe(true);
+        expect(account.pullEvents()).toHaveLength(0);
+      });
+    }
+  });
+});
+
 describe("Account.pullEvents", () => {
   it("pullEvents は破壊的取り出しで、2回目は空配列", () => {
     const account = makeAccount();

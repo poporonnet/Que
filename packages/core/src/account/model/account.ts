@@ -137,6 +137,33 @@ export class Account {
     return Result.ok(undefined);
   }
 
+  changeNickname(
+    actor: AccountId,
+    nickname: string,
+  ): Result.Result<Error, void> {
+    const parsedRes = v.safeParse(nicknameSchema, nickname);
+    if (!parsedRes.success) {
+      return Result.err(
+        new Error(`Invalid nickname`, { cause: { issues: parsedRes.issues } }),
+      );
+    }
+
+    const oldNickname = this.#nickname;
+    this.#nickname = Option.some(nickname);
+
+    const event = accountEventFactory.nicknameChanged({
+      actor,
+      target: this.#id,
+      eventName: "account.nickname.changed",
+      changes: {
+        before: oldNickname,
+        after: this.#nickname,
+      },
+    });
+    this.#events.push(event);
+    return Result.ok(undefined);
+  }
+
   deactivate(actor: AccountId): InactiveAccount {
     const event = accountEventFactory.deactivated({
       actor,
