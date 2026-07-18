@@ -34,7 +34,7 @@
     "@octokit/rest": "22.0.1",
     "@poporonnet/snowflakegen": "0.1.2",
     "@scalar/hono-api-reference": "0.11.9",
-    "@valkey/valkey-glide": "2.4.2",
+    "@valkey/valkey-glide": "2.5.0",
     "better-auth": "1.6.23",
     "drizzle-orm": "0.45.2",
     "hono": "4.12.30",
