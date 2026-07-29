@@ -1,5 +1,6 @@
 import { Cat, Promise, Result } from "@mikuroxina/mini-fn";
 import type { AccountId } from "#/account/model/account.js";
+import { ChannelModuleAuthorizer } from "#/channel/model/authorize.js";
 import type { Channel, ChannelId } from "#/channel/model/channel.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
 import { UnarchiveChannelDomainService } from "#/channel/service/domain/unarchive.js";
@@ -24,6 +25,16 @@ export class UnarchiveChannelService {
 
     return Cat.doT(monad)
       .addM("channel", this.#channelRepository.findById(channelId))
+      .runWith(({ channel }) =>
+        monad.map(() => [])(
+          Promise.resolve(
+            ChannelModuleAuthorizer.authorize(actor, "unarchive", {
+              type: "channel",
+              channel,
+            }),
+          ),
+        ),
+      )
       .addMWith("targets", ({ channel }) =>
         this.#unarchiveChannelDomainService.handle(channel, actor),
       )

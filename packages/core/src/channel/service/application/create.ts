@@ -1,6 +1,7 @@
 import { Cat, Option, Promise, Result } from "@mikuroxina/mini-fn";
 import type { SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
 import type { AccountId } from "#/account/model/account.js";
+import { ChannelModuleAuthorizer } from "#/channel/model/authorize.js";
 import { Channel, type ChannelId } from "#/channel/model/channel.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
 import type { PromiseResult } from "#/types/miniFn.js";
@@ -57,6 +58,16 @@ export class CreateChannelService {
             id,
             ancestors: ancestorIds,
           }),
+        ),
+      )
+      .runWith(({ channel }) =>
+        monad.map(() => [])(
+          Promise.resolve(
+            ChannelModuleAuthorizer.authorize(args.actor, "create", {
+              type: "channel",
+              channel,
+            }),
+          ),
         ),
       )
       .addMWith("result", ({ channel }) =>

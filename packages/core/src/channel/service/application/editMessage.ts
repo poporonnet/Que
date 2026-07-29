@@ -1,5 +1,6 @@
 import { Cat, Promise, Result } from "@mikuroxina/mini-fn";
 import type { AccountId } from "#/account/model/account.js";
+import { ChannelModuleAuthorizer } from "#/channel/model/authorize.js";
 import type { Message, MessageId } from "#/channel/model/message.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
 import type { MessageRepository } from "#/channel/model/repository/messageRepository.js";
@@ -26,6 +27,16 @@ export class EditMessageService {
 
     return Cat.doT(monad)
       .addM("message", this.#messageRepository.findById(args.messageId))
+      .runWith(({ message }) =>
+        monad.map(() => [])(
+          Promise.resolve(
+            ChannelModuleAuthorizer.authorize(args.actor, "edit", {
+              type: "message",
+              message,
+            }),
+          ),
+        ),
+      )
       .addMWith("channel", ({ message }) =>
         this.#channelRepository.findById(message.getChannelId()),
       )

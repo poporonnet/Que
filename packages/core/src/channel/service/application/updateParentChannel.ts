@@ -1,5 +1,6 @@
 import { Cat, type Option, Promise, Result } from "@mikuroxina/mini-fn";
 import type { AccountId } from "#/account/model/account.js";
+import { ChannelModuleAuthorizer } from "#/channel/model/authorize.js";
 import type { ChannelId } from "#/channel/model/channel.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
 import { MoveChannelDomainService } from "#/channel/service/domain/moveChannel.js";
@@ -25,6 +26,16 @@ export class UpdateParentChannelService {
 
     return Cat.doT(monad)
       .addM("channel", this.#channelRepository.findById(args.channelId))
+      .runWith(({ channel }) =>
+        monad.map(() => [])(
+          Promise.resolve(
+            ChannelModuleAuthorizer.authorize(args.actor, "changeParent", {
+              type: "channel",
+              channel,
+            }),
+          ),
+        ),
+      )
       .runWith(({ channel }) =>
         this.#moveChannelDomainService
           .handle(channel, args.actor, args.newParentChannelId)

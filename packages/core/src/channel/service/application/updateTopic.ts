@@ -1,5 +1,6 @@
 import { Cat, Promise, Result } from "@mikuroxina/mini-fn";
 import type { AccountId } from "#/account/model/account.js";
+import { ChannelModuleAuthorizer } from "#/channel/model/authorize.js";
 import type { ChannelId } from "#/channel/model/channel.js";
 import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
 import type { PromiseResult } from "#/types/miniFn.js";
@@ -20,6 +21,16 @@ export class UpdateChannelTopicService {
 
     return Cat.doT(monad)
       .addM("channel", this.#channelRepository.findById(args.channelId))
+      .runWith(({ channel }) =>
+        monad.map(() => [])(
+          Promise.resolve(
+            ChannelModuleAuthorizer.authorize(args.actor, "updateTopic", {
+              type: "channel",
+              channel,
+            }),
+          ),
+        ),
+      )
       .runWith(({ channel }) =>
         Promise.resolve(channel.updateTopic(args.actor, args.newTopic)).then(
           Result.map(() => []),
