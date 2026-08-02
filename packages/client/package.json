@@ -52,7 +52,7 @@
     "@vitest/browser-playwright": "4.1.10",
     "@vitest/coverage-v8": "4.1.10",
     "jsdom": "29.1.1",
-    "playwright": "1.62.0",
+    "playwright": "1.62.1",
     "postcss": "8.5.25",
     "postcss-preset-mantine": "1.18.0",
     "postcss-simple-vars": "7.0.1",
