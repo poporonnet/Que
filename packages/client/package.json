@@ -27,7 +27,7 @@
     "@tanstack/react-router-ssr-query": "1.167.1",
     "@tanstack/react-start": "1.168.35",
     "@tanstack/router-plugin": "1.168.23",
-    "better-auth": "1.6.25",
+    "better-auth": "1.6.26",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-error-boundary": "6.1.2",
