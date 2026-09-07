@@ -19,6 +19,12 @@ export class MoveChannelDomainService {
     const monad = Promise.monadT(Result.traversableMonad<Error>());
 
     return Cat.doT(monad)
+      .runWith(async () =>
+        Option.isSome(newParentChannelId) &&
+        Option.unwrap(newParentChannelId) === channel.getId()
+          ? Result.err(new Error("Cannot set channel itself as parent"))
+          : Result.ok([]),
+      )
       .when(
         () => Option.isSome(newParentChannelId),
         () =>
@@ -40,6 +46,11 @@ export class MoveChannelDomainService {
       .runWith(async ({ ancestors }) =>
         ancestors.length > 4
           ? Result.err(new Error("Channel depth exceeds maximum (5)"))
+          : Result.ok([]),
+      )
+      .runWith(async ({ ancestors }) =>
+        ancestors.some((ancestor) => ancestor.getId() === channel.getId())
+          ? Result.err(new Error("Cannot set a descendant channel as parent"))
           : Result.ok([]),
       )
       .addMWith("result", async () =>
