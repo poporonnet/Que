@@ -26,8 +26,6 @@ const testIdGenerator = new SnowflakeIdGenerator({
 
 const ACCOUNT_ID = testIdGenerator.encodeWithBase32<Account>();
 const ACTOR = ACCOUNT_ID as unknown as AccountId;
-const OTHER_ACTOR =
-  testIdGenerator.encodeWithBase32() as unknown as AccountId;
 const AVATAR_ID =
   testIdGenerator.encodeWithBase32<"Avatar">() as unknown as AvatarId;
 const AVATAR_ID_2 =
@@ -52,10 +50,9 @@ function makeAccount(
 describe("Account.deactivate", () => {
   it("deactivate するとアカウントが無効化され deactivated イベントが発行される", () => {
     const account = makeAccount();
-    const result = account.deactivate(ACTOR);
+    const inactiveAccount = account.deactivate(ACTOR);
 
-    expect(Result.isOk(result)).toBe(true);
-    expect(Result.unwrap(result)).toBeInstanceOf(InactiveAccount);
+    expect(inactiveAccount).toBeInstanceOf(InactiveAccount);
     const events = account.pullEvents();
     expect(events).toHaveLength(1);
     expect(events[0].eventName).toBe("account.deactivated");
@@ -72,7 +69,7 @@ describe("Account.deactivate", () => {
 
   it("deactivate は InactiveAccount を返す", () => {
     const account = makeAccount();
-    const inactiveAccount = Result.unwrap(account.deactivate(ACTOR));
+    const inactiveAccount = account.deactivate(ACTOR);
 
     expect(inactiveAccount).toBeInstanceOf(InactiveAccount);
     expect(inactiveAccount.getId()).toBe(ACCOUNT_ID);
@@ -85,28 +82,19 @@ describe("Account.deactivate", () => {
       nickname: "My Name",
       bio: "Hello world",
     });
-    const inactiveAccount = Result.unwrap(account.deactivate(ACTOR));
+    const inactiveAccount = account.deactivate(ACTOR);
 
     expect(inactiveAccount.getUsername()).toBe("myname");
     expect(inactiveAccount.getNickname()).toEqual(Option.some("My Name"));
     expect(inactiveAccount.getBio()).toBe("Hello world");
-  });
-
-  it("本人以外の actor ではエラーになりイベントも発行されない", () => {
-    const account = makeAccount();
-    const result = account.deactivate(OTHER_ACTOR);
-
-    expect(Result.isErr(result)).toBe(true);
-    expect(account.pullEvents()).toHaveLength(0);
   });
 });
 
 describe("Account.setAvatar", () => {
   it("アバターを設定すると avatar.set イベントが発行される", () => {
     const account = makeAccount();
-    const result = account.setAvatar(ACTOR, AVATAR_ID);
+    account.setAvatar(ACTOR, AVATAR_ID);
 
-    expect(Result.isOk(result)).toBe(true);
     expect(account.getAvatarId()).toEqual(Option.some(AVATAR_ID));
     const events = account.pullEvents();
     expect(events).toHaveLength(1);
@@ -123,21 +111,11 @@ describe("Account.setAvatar", () => {
       bio: "",
     });
 
-    const result = account.setAvatar(ACTOR, AVATAR_ID_2);
-    expect(Result.isOk(result)).toBe(true);
+    account.setAvatar(ACTOR, AVATAR_ID_2);
     expect(account.getAvatarId()).toEqual(Option.some(AVATAR_ID_2));
     const events = account.pullEvents();
     expect(events).toHaveLength(1);
     expect(events[0].eventName).toBe("account.avatar.changed");
-  });
-
-  it("本人以外の actor ではエラーになりアバターもイベントも変更されない", () => {
-    const account = makeAccount();
-    const result = account.setAvatar(OTHER_ACTOR, AVATAR_ID);
-
-    expect(Result.isErr(result)).toBe(true);
-    expect(account.getAvatarId()).toEqual(Option.none());
-    expect(account.pullEvents()).toHaveLength(0);
   });
 });
 
@@ -152,30 +130,12 @@ describe("Account.unsetAvatar", () => {
       bio: "",
     });
 
-    const result = account.unsetAvatar(ACTOR);
+    account.unsetAvatar(ACTOR);
 
-    expect(Result.isOk(result)).toBe(true);
     expect(account.getAvatarId()).toEqual(Option.none());
     const events = account.pullEvents();
     expect(events).toHaveLength(1);
     expect(events[0].eventName).toBe("account.avatar.unset");
-  });
-
-  it("本人以外の actor ではエラーになりアバターもイベントも変更されない", () => {
-    const account = Account.reconstruct({
-      id: ACCOUNT_ID,
-      authId: "auth-user-id",
-      accountName: "testuser",
-      nickname: Option.none(),
-      avatarId: Option.some(AVATAR_ID),
-      bio: "",
-    });
-
-    const result = account.unsetAvatar(OTHER_ACTOR);
-
-    expect(Result.isErr(result)).toBe(true);
-    expect(account.getAvatarId()).toEqual(Option.some(AVATAR_ID));
-    expect(account.pullEvents()).toHaveLength(0);
   });
 });
 
@@ -210,15 +170,6 @@ describe("Account.changeProfileBio", () => {
         expect(account.pullEvents()).toHaveLength(0);
       });
     }
-  });
-
-  it("本人以外の actor ではエラーになり bio もイベントも変更されない", () => {
-    const account = makeAccount({ bio: "元のbio" });
-    const result = account.changeProfileBio(OTHER_ACTOR, "新しいbio");
-
-    expect(Result.isErr(result)).toBe(true);
-    expect(account.getBio()).toBe("元のbio");
-    expect(account.pullEvents()).toHaveLength(0);
   });
 });
 
@@ -256,15 +207,6 @@ describe("Account.changeNickname", () => {
         expect(account.pullEvents()).toHaveLength(0);
       });
     }
-  });
-
-  it("本人以外の actor ではエラーになり nickname もイベントも変更されない", () => {
-    const account = makeAccount();
-    const result = account.changeNickname(OTHER_ACTOR, "newnickname");
-
-    expect(Result.isErr(result)).toBe(true);
-    expect(account.getNickname()).toEqual(Option.none());
-    expect(account.pullEvents()).toHaveLength(0);
   });
 });
 
