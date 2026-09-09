@@ -67,7 +67,14 @@ export class Account {
     return new Account(args, events);
   }
 
-  setAvatar(actor: AccountId, avatarId: AvatarId): void {
+  setAvatar(
+    actor: AccountId,
+    avatarId: AvatarId,
+  ): Result.Result<Error, void> {
+    if (actor !== this.#id) {
+      return Result.err(new Error("Unauthorized actor"));
+    }
+
     const oldAvatarId = this.#avatarId;
     this.#avatarId = Option.some(avatarId);
 
@@ -95,9 +102,14 @@ export class Account {
       });
       this.#events.push(event);
     }
+    return Result.ok(undefined);
   }
 
-  unsetAvatar(actor: AccountId): void {
+  unsetAvatar(actor: AccountId): Result.Result<Error, void> {
+    if (actor !== this.#id) {
+      return Result.err(new Error("Unauthorized actor"));
+    }
+
     const oldAvatarId = this.#avatarId;
     this.#avatarId = Option.none();
 
@@ -111,9 +123,14 @@ export class Account {
       },
     });
     this.#events.push(event);
+    return Result.ok(undefined);
   }
 
   changeProfileBio(actor: AccountId, bio: string): Result.Result<Error, void> {
+    if (actor !== this.#id) {
+      return Result.err(new Error("Unauthorized actor"));
+    }
+
     const parsedRes = v.safeParse(bioSchema, bio);
     if (!parsedRes.success) {
       return Result.err(
@@ -141,6 +158,10 @@ export class Account {
     actor: AccountId,
     nickname: string,
   ): Result.Result<Error, void> {
+    if (actor !== this.#id) {
+      return Result.err(new Error("Unauthorized actor"));
+    }
+
     const parsedRes = v.safeParse(nicknameSchema, nickname);
     if (!parsedRes.success) {
       return Result.err(
@@ -164,7 +185,11 @@ export class Account {
     return Result.ok(undefined);
   }
 
-  deactivate(actor: AccountId): InactiveAccount {
+  deactivate(actor: AccountId): Result.Result<Error, InactiveAccount> {
+    if (actor !== this.#id) {
+      return Result.err(new Error("Unauthorized actor"));
+    }
+
     const event = accountEventFactory.deactivated({
       actor,
       target: this.#id,
@@ -176,15 +201,17 @@ export class Account {
     });
     this.#events.push(event);
 
-    return InactiveAccount.new({
-      // Note: AccountIdはInactiveAccountIdのサブタイプなのでunknownを通してキャストする
-      id: this.#id as unknown as InactiveAccountId,
-      authId: this.#authId,
-      accountName: this.#accountName,
-      nickname: this.#nickname,
-      avatarId: this.#avatarId,
-      bio: this.#bio,
-    });
+    return Result.ok(
+      InactiveAccount.new({
+        // Note: AccountIdはInactiveAccountIdのサブタイプなのでunknownを通してキャストする
+        id: this.#id as unknown as InactiveAccountId,
+        authId: this.#authId,
+        accountName: this.#accountName,
+        nickname: this.#nickname,
+        avatarId: this.#avatarId,
+        bio: this.#bio,
+      }),
+    );
   }
 
   pullEvents(): AccountEvent[] {
