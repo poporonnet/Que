@@ -33,6 +33,7 @@ const idGenerator = new SnowflakeIdGenerator({
 
 const ACCOUNT_ID = idGenerator.encodeWithBase32<Account>();
 const ACTOR = ACCOUNT_ID as unknown as AccountId;
+const OTHER_ACTOR = idGenerator.encodeWithBase32() as unknown as AccountId;
 
 const mockedAccountRepository = {
   save: vi.fn(),
@@ -110,5 +111,18 @@ describe("EditBioService", () => {
     const result = await service.handle(ACTOR, "編集後のbio");
 
     expect(Result.isErr(result)).toBe(true);
+  });
+
+  it("本人以外のアカウントは編集できず、保存されない", async () => {
+    const account = makeAccount();
+    const service = new EditBioService(mockedAccountRepository);
+
+    mockedAccountRepository.findById.mockResolvedValue(Result.ok(account));
+
+    const result = await service.handle(OTHER_ACTOR, "編集後のbio");
+
+    expect(Result.isErr(result)).toBe(true);
+    expect(account.getBio()).toBe("元のbio");
+    expect(mockedAccountRepository.save).not.toHaveBeenCalled();
   });
 });
