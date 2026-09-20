@@ -11,7 +11,7 @@ services:
       - postgres_data:/var/lib/postgresql/18/docker
 
   valkey:
-    image: valkey/valkey:9.1
+    image: valkey/valkey:9.2
     ports:
       - "6379:6379"
     volumes:
