@@ -49,7 +49,7 @@ describe("FetchInactiveAccountService", () => {
         Result.ok(inactiveAccount),
       );
 
-      const result = await service.fetchSingleInactiveAccount({
+      const result = await service.fetchInactiveAccount({
         inactiveAccountId: inactiveAccount.getId(),
       });
 
@@ -71,7 +71,7 @@ describe("FetchInactiveAccountService", () => {
         Result.err(notFound),
       );
 
-      const result = await service.fetchSingleInactiveAccount({
+      const result = await service.fetchInactiveAccount({
         inactiveAccountId,
       });
 

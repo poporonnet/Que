@@ -12,7 +12,7 @@ export class FetchInactiveAccountService {
     this.#inactiveAccountRepository = inactiveAccountRepository;
   }
 
-  fetchSingleInactiveAccount(args: {
+  fetchInactiveAccount(args: {
     inactiveAccountId: InactiveAccountId;
   }): PromiseResult<Error, InactiveAccount> {
     return this.#inactiveAccountRepository.findById(args.inactiveAccountId);

@@ -33,7 +33,7 @@ export class FetchAccountController {
     }
 
     const inactiveResult =
-      await this.#fetchInactiveAccountService.fetchSingleInactiveAccount({
+      await this.#fetchInactiveAccountService.fetchInactiveAccount({
         // Note: AccountIdはInactiveAccountIdのサブタイプなのでunknownを通してキャストする
         inactiveAccountId: args.accountId as unknown as InactiveAccountId,
       });
