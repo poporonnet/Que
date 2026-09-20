@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { resolve } from "path";
 import { fileURLToPath } from "url";
 
@@ -12,6 +12,6 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    exclude: ["dist/**"],
+    exclude: [...configDefaults.exclude, "dist/**"],
   },
 });
