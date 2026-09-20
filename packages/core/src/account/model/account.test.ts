@@ -24,8 +24,8 @@ const testIdGenerator = new SnowflakeIdGenerator({
   workerId: 0,
 });
 
-const ACTOR = testIdGenerator.encodeWithBase32() as unknown as AccountId;
 const ACCOUNT_ID = testIdGenerator.encodeWithBase32<Account>();
+const ACTOR = ACCOUNT_ID as unknown as AccountId;
 const AVATAR_ID =
   testIdGenerator.encodeWithBase32<"Avatar">() as unknown as AvatarId;
 const AVATAR_ID_2 =
@@ -95,6 +95,7 @@ describe("Account.setAvatar", () => {
     const account = makeAccount();
     account.setAvatar(ACTOR, AVATAR_ID);
 
+    expect(account.getAvatarId()).toEqual(Option.some(AVATAR_ID));
     const events = account.pullEvents();
     expect(events).toHaveLength(1);
     expect(events[0].eventName).toBe("account.avatar.set");
@@ -111,9 +112,30 @@ describe("Account.setAvatar", () => {
     });
 
     account.setAvatar(ACTOR, AVATAR_ID_2);
+    expect(account.getAvatarId()).toEqual(Option.some(AVATAR_ID_2));
     const events = account.pullEvents();
     expect(events).toHaveLength(1);
     expect(events[0].eventName).toBe("account.avatar.changed");
+  });
+});
+
+describe("Account.unsetAvatar", () => {
+  it("アバターを解除すると avatar.unset イベントが発行される", () => {
+    const account = Account.reconstruct({
+      id: ACCOUNT_ID,
+      authId: "auth-user-id",
+      accountName: "testuser",
+      nickname: Option.none(),
+      avatarId: Option.some(AVATAR_ID),
+      bio: "",
+    });
+
+    account.unsetAvatar(ACTOR);
+
+    expect(account.getAvatarId()).toEqual(Option.none());
+    const events = account.pullEvents();
+    expect(events).toHaveLength(1);
+    expect(events[0].eventName).toBe("account.avatar.unset");
   });
 });
 

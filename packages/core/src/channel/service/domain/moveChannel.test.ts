@@ -159,6 +159,36 @@ describe("MoveChannelDomainService", () => {
     expect(Result.isOk(result)).toBe(true);
   });
 
+  it("自分自身を親に指定するとエラーになる", async () => {
+    const channel = makeChannel();
+
+    const result = await service.handle(
+      channel,
+      ACTOR,
+      Option.some(channel.getId()),
+    );
+
+    expect(Result.isErr(result)).toBe(true);
+    expect(mockedChannelRepository.findById).not.toHaveBeenCalled();
+  });
+
+  it("自分を祖先に持つチャンネル(子孫)を親に指定するとエラーになる", async () => {
+    const channel = makeChannel();
+    const descendant = makeChannel();
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(descendant));
+    mockedChannelRepository.findAncestorsById.mockResolvedValue(
+      Result.ok([channel]),
+    );
+
+    const result = await service.handle(
+      channel,
+      ACTOR,
+      Option.some(descendant.getId()),
+    );
+
+    expect(Result.isErr(result)).toBe(true);
+  });
+
   it("findById がエラーを返した場合はエラーになる", async () => {
     const channel = makeChannel();
     const newParentId = idGenerator.encodeWithBase32<Channel>();
