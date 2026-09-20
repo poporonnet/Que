@@ -183,8 +183,11 @@ export class DrizzleChannelRepository implements ChannelRepository {
           id: channelTable.id,
           name: channelTable.name,
           topic: channelTable.topic,
-          parentChannelId: channelTable.parentChannelId,
-          isArchived: channelTable.isArchived,
+          // Note: 実際のDBのカラム名はparent_channel_idなので、明示的にマッピングしないといけない
+          parentChannelId: sql`${channelTable.parentChannelId}`.as(
+            "parentChannelId",
+          ),
+          isArchived: sql`${channelTable.isArchived}`.as("isArchived"),
         })
         .from(channelTable)
         .where(
