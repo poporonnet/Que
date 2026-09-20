@@ -1,6 +1,7 @@
 import type { PromiseResult } from "#/types/miniFn.js";
 import type { Account, AccountId } from "../account.js";
 import type { InactiveAccount, InactiveAccountId } from "../inactiveAccount.js";
+import type { OnlineStatus } from "../onlineStatus.js";
 import type { PendingAccount, PendingAccountId } from "../pendingAccount.js";
 
 export interface AccountRepository {
@@ -81,4 +82,11 @@ export interface PendingAccountRepository {
    * @param id
    */
   delete(id: PendingAccountId): PromiseResult<Error, void>;
+}
+
+export interface OnlineStatusRepository {
+  /**
+   * 保存されているオンライン状態を返す．
+   */
+  findAll(): PromiseResult<Error, OnlineStatus[]>;
 }
