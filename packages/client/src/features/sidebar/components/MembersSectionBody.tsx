@@ -8,7 +8,6 @@ export const MembersSectionBody = () => {
   return (
     <AccountsSectionUI
       accounts={accounts.data.map((account) => ({
-        id: account.id,
         icon: account.icon,
         name: account.nickname ?? account.name,
         status: account.status,

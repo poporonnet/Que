@@ -7,19 +7,16 @@ import { AccountsSectionUI } from "./AccountsSectionUI";
 
 const sampleAccounts = [
   {
-    id: "1",
     icon: "",
     name: "残業は続くよどこまでも",
     status: "online" as const,
   },
   {
-    id: "2",
     icon: "",
     name: "mentaitai",
     status: "busy" as const,
   },
   {
-    id: "3",
     icon: "",
     name: "popolphin",
     status: "offline" as const,
