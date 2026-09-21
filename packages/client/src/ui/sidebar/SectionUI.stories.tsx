@@ -19,5 +19,5 @@ export const Default: Story = {
   args: {
     title: "Section 1",
     children: "セクション1",
-  }
+  },
 };
