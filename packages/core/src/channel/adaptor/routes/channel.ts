@@ -122,6 +122,18 @@ app.get(
           },
         },
       },
+      404: {
+        description: "指定した親チャンネルが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "PARENT_CHANNEL_NOT_FOUND",
+              "Parent channel is not found.",
+            ),
+          },
+        },
+      },
     },
   }),
   validator("query", getChannelsQuerySchema),
@@ -136,10 +148,18 @@ app.get(
       depth: depth === undefined ? Option.none() : Option.some(depth),
     });
     if (Result.isErr(res)) {
-      console.warn(
-        "[GET /channels] failed to fetch channels",
-        Result.unwrapErr(res),
-      );
+      const error = Result.unwrapErr(res);
+      if (error.message === "Channel not found") {
+        return c.json(
+          errorExample(
+            "PARENT_CHANNEL_NOT_FOUND",
+            "Parent channel is not found.",
+          ),
+          404,
+        );
+      }
+
+      console.warn("[GET /channels] failed to fetch channels", error);
       return c.json(
         errorExample("INTERNAL_ERROR", "Internal server error."),
         500,
