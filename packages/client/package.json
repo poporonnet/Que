@@ -30,7 +30,7 @@
     "better-auth": "1.6.28",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-error-boundary": "6.1.5",
+    "react-error-boundary": "6.1.6",
     "valibot": "1.5.0"
   },
   "devDependencies": {
