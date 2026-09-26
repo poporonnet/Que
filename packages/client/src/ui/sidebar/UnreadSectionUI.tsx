@@ -1,6 +1,6 @@
 import { Stack } from "@mantine/core";
-import { SectionUI } from "#/ui/sidebar/SectionUI";
-import { ChannelUI, type ChannelUIProps } from "./ChannelUI";
+import { ChannelUI, type ChannelUIProps } from "#/ui/channel/ChannelUI";
+import { SectionUI } from "./SectionUI";
 
 export type UnreadSectionUIProps = {
   channels: Pick<ChannelUIProps, "name" | "onClick">[];

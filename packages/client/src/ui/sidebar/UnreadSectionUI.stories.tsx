@@ -1,7 +1,7 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { fn } from "storybook/test";
-import { SectionsUI } from "#/ui/sidebar/SectionsUI";
+import { SectionsUI } from "./SectionsUI";
 import { UnreadSectionUI } from "./UnreadSectionUI";
 
 const meta = {
