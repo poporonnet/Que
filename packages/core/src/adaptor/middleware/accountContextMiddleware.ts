@@ -14,8 +14,8 @@ type AccountIdMiddlewareEnv = {
 };
 
 /**
- * 認証ユーザーの AccountId を設定するミドルウェアを作成する。
- * @param options.requireLogin 未ログイン時に 401 を返すか
+ * 認証情報を受け取ってアカウントIDを返す
+ * @param options.requireLogin 未ログインユーザーのアクセスを拒否するか
  */
 export const createAccountContextMiddleware = (options: {
   requireLogin: boolean;
