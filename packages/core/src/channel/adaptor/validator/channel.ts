@@ -24,16 +24,15 @@ export const getChannelsQuerySchema = v.object({
 
 export type GetChannelsQuery = v.InferOutput<typeof getChannelsQuerySchema>;
 
-// Note: 再帰的な children を持つツリー構造
-export type GetChannelsResponseItem = {
+type GetChannelsResponseItemShape = {
   id: string;
   name: string;
   topic: string;
   archived: boolean;
-  children?: GetChannelsResponseItem[];
+  children?: GetChannelsResponseItemShape[];
 };
 
-export const getChannelsResponseItemSchema: v.GenericSchema<GetChannelsResponseItem> =
+export const getChannelsResponseItemSchema: v.GenericSchema<GetChannelsResponseItemShape> =
   v.object({
     id: v.string(),
     name: v.string(),
@@ -41,6 +40,11 @@ export const getChannelsResponseItemSchema: v.GenericSchema<GetChannelsResponseI
     archived: v.boolean(),
     children: v.optional(v.lazy(() => v.array(getChannelsResponseItemSchema))),
   });
+
+// Note: 再帰する型は一度変数を通しておかないとうまく推論できない
+export type GetChannelsResponseItem = v.InferOutput<
+  typeof getChannelsResponseItemSchema
+>;
 
 export const getChannelsResponseSchema = v.array(getChannelsResponseItemSchema);
 
