@@ -1,16 +1,20 @@
+import { Option, Result } from "@mikuroxina/mini-fn";
 import { Hono } from "hono";
 import { describeRoute, resolver, validator } from "hono-openapi";
 import * as v from "valibot";
+import { drizzleClient } from "#/adaptor/drizzle.js";
 import {
   errorExample,
   errorResponseSchema,
 } from "#/adaptor/validator/error.js";
+import { DrizzleChannelRepository } from "#/channel/adaptor/drizzle/channelRepository.js";
 import {
   archiveChannelRequestSchema,
   archiveChannelResponseSchema,
   channelIdSchema,
   createChannelRequestSchema,
   createChannelResponseSchema,
+  type GetChannelsResponseItem,
   getChannelsQuerySchema,
   getChannelsResponseSchema,
   unarchiveChannelRequestSchema,
@@ -22,8 +26,72 @@ import {
   updateParentChannelRequestSchema,
   updateParentChannelResponseSchema,
 } from "#/channel/adaptor/validator/channel.js";
+import type { Channel, ChannelId } from "#/channel/model/channel.js";
+import { FetchChannelService } from "#/channel/service/application/fetchChannel.js";
 
 const app = new Hono();
+
+const channelRepository = new DrizzleChannelRepository(drizzleClient);
+const fetchChannelService = new FetchChannelService(channelRepository);
+
+const toParentKey = (id: Option.Option<ChannelId>): string =>
+  Option.unwrapOr("")(id);
+
+// childrenが必ず存在する方が扱いやすいので再定義しておく
+type ChildrenTreeNode = GetChannelsResponseItem & {
+  children: ChildrenTreeNode[];
+};
+
+const buildChannelTree = (
+  channels: Channel[],
+  parentChannelId: Option.Option<ChannelId>,
+): GetChannelsResponseItem[] => {
+  const nodeById = new Map<ChannelId, ChildrenTreeNode>(
+    channels.map((channel) => [
+      channel.getId(),
+      {
+        id: channel.getId(),
+        name: channel.getName(),
+        topic: channel.getTopic(),
+        archived: channel.isArchived(),
+        children: [],
+      },
+    ]),
+  );
+
+  const rootKey = toParentKey(parentChannelId);
+  const roots: ChildrenTreeNode[] = [];
+
+  for (const channel of channels) {
+    // biome-ignore lint/style/noNonNullAssertion: 直前で全チャンネル分のノードを詰めたMapなので必ず存在する
+    const node = nodeById.get(channel.getId())!;
+
+    if (toParentKey(channel.getParentChannelId()) === rootKey) {
+      roots.push(node);
+      continue;
+    }
+
+    const parent = Option.isSome(channel.getParentChannelId())
+      ? nodeById.get(Option.unwrap(channel.getParentChannelId()))
+      : undefined;
+    parent?.children.push(node);
+  }
+
+  return roots.map(omitEmptyChildren);
+};
+
+// childrenが空なら落とす
+const omitEmptyChildren = (node: ChildrenTreeNode): GetChannelsResponseItem => {
+  if (node.children.length === 0) {
+    return {
+      id: node.id,
+      name: node.name,
+      topic: node.topic,
+      archived: node.archived,
+    };
+  }
+  return { ...node, children: node.children.map(omitEmptyChildren) };
+};
 
 app.get(
   "/",
@@ -54,11 +122,51 @@ app.get(
           },
         },
       },
+      404: {
+        description: "指定した親チャンネルが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "PARENT_CHANNEL_NOT_FOUND",
+              "Parent channel is not found.",
+            ),
+          },
+        },
+      },
     },
   }),
   validator("query", getChannelsQuerySchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { parent, depth } = c.req.valid("query");
+    const parentChannelId: Option.Option<ChannelId> = parent
+      ? Option.some(parent as ChannelId)
+      : Option.none();
+
+    const res = await fetchChannelService.fetchChannelTree({
+      parentChannelId,
+      depth: depth === undefined ? Option.none() : Option.some(depth),
+    });
+    if (Result.isErr(res)) {
+      const error = Result.unwrapErr(res);
+      if (error.message === "Channel not found") {
+        return c.json(
+          errorExample(
+            "PARENT_CHANNEL_NOT_FOUND",
+            "Parent channel is not found.",
+          ),
+          404,
+        );
+      }
+
+      console.warn("[GET /channels] failed to fetch channels", error);
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json(buildChannelTree(Result.unwrap(res), parentChannelId));
   },
 );
 
@@ -83,7 +191,7 @@ app.post(
             schema: resolver(errorResponseSchema),
             example: errorExample(
               "PARENT_CHANNEL_NOT_FOUND",
-              "指定した親チャンネルが存在しない",
+              "Parent channel is not found.",
             ),
           },
         },
@@ -118,15 +226,12 @@ app.put(
             schema: resolver(errorResponseSchema),
             examples: {
               CHANNEL_ARCHIVED: {
-                value: errorExample(
-                  "CHANNEL_ARCHIVED",
-                  "チャンネルがアーカイブ済み",
-                ),
+                value: errorExample("CHANNEL_ARCHIVED", "Channel is archived."),
               },
               CHANNEL_NAME_DUPLICATED: {
                 value: errorExample(
                   "CHANNEL_NAME_DUPLICATED",
-                  "同名のチャンネルが既に存在する",
+                  "Channel name is duplicated.",
                 ),
               },
             },
@@ -161,10 +266,7 @@ app.put(
         content: {
           "application/json": {
             schema: resolver(errorResponseSchema),
-            example: errorExample(
-              "CHANNEL_ARCHIVED",
-              "チャンネルがアーカイブ済み",
-            ),
+            example: errorExample("CHANNEL_ARCHIVED", "Channel is archived."),
           },
         },
       },
@@ -196,10 +298,7 @@ app.put(
         content: {
           "application/json": {
             schema: resolver(errorResponseSchema),
-            example: errorExample(
-              "CHANNEL_ARCHIVED",
-              "チャンネルがアーカイブ済み",
-            ),
+            example: errorExample("CHANNEL_ARCHIVED", "Channel is archived."),
           },
         },
       },
@@ -210,7 +309,7 @@ app.put(
             schema: resolver(errorResponseSchema),
             example: errorExample(
               "CHANNEL_DEPTH_TOO_DEEP",
-              "移動先で階層が深くなりすぎる",
+              "Channel depth is too deep.",
             ),
           },
         },
