@@ -4,6 +4,10 @@ import { describeRoute, resolver, validator } from "hono-openapi";
 import * as v from "valibot";
 import { drizzleClient } from "#/adaptor/drizzle.js";
 import {
+  type AccountIdMiddlewareEnv,
+  accountContextMiddleware,
+} from "#/adaptor/middleware/accountContextMiddleware.js";
+import {
   errorExample,
   errorResponseSchema,
 } from "#/adaptor/validator/error.js";
@@ -27,11 +31,17 @@ import {
   updateParentChannelResponseSchema,
 } from "#/channel/adaptor/validator/channel.js";
 import type { Channel, ChannelId } from "#/channel/model/channel.js";
+import { CreateChannelService } from "#/channel/service/application/create.js";
 import { FetchChannelService } from "#/channel/service/application/fetchChannel.js";
+import { idGenerator } from "#/id/idGenerator.js";
 
-const app = new Hono();
+const app = new Hono<AccountIdMiddlewareEnv>();
 
 const channelRepository = new DrizzleChannelRepository(drizzleClient);
+const createChannelService = new CreateChannelService(
+  idGenerator,
+  channelRepository,
+);
 const fetchChannelService = new FetchChannelService(channelRepository);
 
 const toParentKey = (id: Option.Option<ChannelId>): string =>
@@ -196,11 +206,91 @@ app.post(
           },
         },
       },
+      422: {
+        description: "チャンネルの階層が深すぎる",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "CHANNEL_DEPTH_TOO_DEEP",
+              "Channel depth is too deep.",
+            ),
+          },
+        },
+      },
+      401: {
+        description: "認証されていない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "UNAUTHORIZED",
+              "Authentication is required.",
+            ),
+          },
+        },
+      },
+      403: {
+        description: "有効なアカウントが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "ACCOUNT_NOT_FOUND",
+              "Active account is not found.",
+            ),
+          },
+        },
+      },
+      500: {
+        description: "内部エラー",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("INTERNAL_ERROR", "Internal server error."),
+          },
+        },
+      },
     },
   }),
+  accountContextMiddleware,
   validator("json", createChannelRequestSchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { name, topic, parentId } = c.req.valid("json");
+    const result = await createChannelService.handle({
+      actor: Option.unwrap(c.get("accountId")),
+      name,
+      topic,
+      parentChannelId:
+        parentId === null ? Option.none() : Option.some(parentId as ChannelId),
+    });
+
+    if (Result.isErr(result)) {
+      const error = Result.unwrapErr(result);
+      if (error.message === "Channel not found") {
+        return c.json(
+          errorExample(
+            "PARENT_CHANNEL_NOT_FOUND",
+            "Parent channel is not found.",
+          ),
+          404,
+        );
+      }
+      if (error.message === "Channel depth exceeds maximum (5)") {
+        return c.json(
+          errorExample("CHANNEL_DEPTH_TOO_DEEP", "Channel depth is too deep."),
+          422,
+        );
+      }
+
+      console.warn("[POST /channels] failed to create channel", error);
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json({ id: Result.unwrap(result).getId() });
   },
 );
 

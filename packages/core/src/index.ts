@@ -10,6 +10,7 @@ import { unreadRoutes } from "#/channel/adaptor/routes/unread.js";
 const app = new Hono();
 
 app.route("/channels", channelRoutes);
+app.route("/channels/", channelRoutes);
 app.route("/channels/:channelId/messages", messageRoutes);
 app.route("/accounts", accountRoutes);
 app.route("/unreads", unreadRoutes);

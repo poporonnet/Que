@@ -33,23 +33,31 @@ export class CreateChannelService {
           Result.ok(this.#idGenerator.encodeWithBase32<Channel>()),
         ),
       )
-      .addM(
+      .when(
+        () => Option.isSome(args.parentChannelId),
+        () =>
+          this.#channelRepository
+            .findById(Option.unwrap(args.parentChannelId))
+            .then(Result.map(() => [])),
+      )
+      .addMWith(
         "ancestorIds",
-        Cat.cat(args.parentChannelId).feed(
-          Option.mapOr<PromiseResult<Error, ChannelId[]>>(
-            Promise.resolve(Result.ok([])),
-          )((parentId: ChannelId) =>
-            // Note: findAncestorsByIdは親チャンネル自身を含まないので先頭に付け足す
-            this.#channelRepository
-              .findAncestorsById(parentId)
-              .then(
-                Result.map((ancestors) => [
-                  parentId,
-                  ...ancestors.map((c) => c.getId()),
-                ]),
-              ),
-          ),
-        ).value,
+        () =>
+          Cat.cat(args.parentChannelId).feed(
+            Option.mapOr<PromiseResult<Error, ChannelId[]>>(
+              Promise.resolve(Result.ok([])),
+            )((parentId: ChannelId) =>
+              // Note: findAncestorsByIdは親チャンネル自身を含まないので先頭に付け足す
+              this.#channelRepository
+                .findAncestorsById(parentId)
+                .then(
+                  Result.map((ancestors) => [
+                    parentId,
+                    ...ancestors.map((ancestor) => ancestor.getId()),
+                  ]),
+                ),
+            ),
+          ).value,
       )
       .addMWith("channel", ({ id, ancestorIds }) =>
         Promise.resolve(
