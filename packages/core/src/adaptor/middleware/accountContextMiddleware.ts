@@ -7,7 +7,7 @@ import { drizzleClient } from "#/adaptor/drizzle.js";
 import { errorExample } from "#/adaptor/validator/error.js";
 import { account } from "#/db/schema/account.js";
 
-type AccountIdMiddlewareEnv = {
+export type AccountIdMiddlewareEnv = {
   Variables: {
     accountId: Option.Option<AccountId>;
   };

@@ -7,7 +7,7 @@ import { channelRoutes } from "#/channel/adaptor/routes/channel.js";
 import { messageRoutes } from "#/channel/adaptor/routes/message.js";
 import { unreadRoutes } from "#/channel/adaptor/routes/unread.js";
 
-const app = new Hono();
+const app = new Hono({ strict: false });
 
 app.route("/channels", channelRoutes);
 app.route("/channels/:channelId/messages", messageRoutes);
