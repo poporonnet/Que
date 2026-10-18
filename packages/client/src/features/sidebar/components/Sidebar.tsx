@@ -24,7 +24,10 @@ export const Sidebar = ({ expanded, toggleExpand }: SidebarProps) => {
   const account = { name: "popolphin", icon: "" };
   const onClickSearch = useCallback(() => navigate({ to: "/" }), [navigate]);
   const onClickHome = useCallback(() => navigate({ to: "/" }), [navigate]);
-  const onClickSettings = useCallback(() => navigate({ to: "/" }), [navigate]);
+  const onClickSettings = useCallback(
+    () => navigate({ to: "/settings" }),
+    [navigate],
+  );
 
   return (
     <SidebarUI
