@@ -21,7 +21,7 @@ export const postMessageFactory =
   };
 
 const postMessageQuery = createServerFn({ method: "POST" })
-  .inputValidator(postMessageQueryPropsSchema)
+  .validator(postMessageQueryPropsSchema)
   .handler(postMessageFactory(api));
 
 export const postMessageOptions = () =>
