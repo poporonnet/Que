@@ -9,7 +9,7 @@ export const errorResponseSchema = v.object({
 export type ErrorResponse = v.InferOutput<typeof errorResponseSchema>;
 
 export const errorExample = (code: string, title: string) => ({
-  type: `https://que.poporon.org/api/v1/docs/errors/${code}`,
+  type: `https://que.poporon.org/api/v1/docs/errors/${code.toLowerCase()}`,
   code,
   title,
 });

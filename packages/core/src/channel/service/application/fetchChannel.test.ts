@@ -98,6 +98,9 @@ describe("FetchChannelService", () => {
       const child = createChannel(Option.some(parentId));
       const service = new FetchChannelService(mockedChannelRepository);
 
+      mockedChannelRepository.findById.mockResolvedValue(
+        Result.ok(createChannel()),
+      );
       mockedChannelRepository.find.mockResolvedValue(Result.ok([child]));
 
       const result = await service.fetchChannelTree({
@@ -112,7 +115,24 @@ describe("FetchChannelService", () => {
       );
     });
 
-    it("チャンネルが存在しない場合は空配列を返す", async () => {
+    it("指定した親チャンネルが存在しない場合はエラーを返す", async () => {
+      const parentId = idGenerator.encodeWithBase32<Channel>();
+      const service = new FetchChannelService(mockedChannelRepository);
+
+      mockedChannelRepository.findById.mockResolvedValue(
+        Result.err(new Error("Channel not found")),
+      );
+
+      const result = await service.fetchChannelTree({
+        parentChannelId: Option.some(parentId),
+        depth: Option.none(),
+      });
+
+      expect(Result.isErr(result)).toBe(true);
+      expect(mockedChannelRepository.find).not.toHaveBeenCalled();
+    });
+
+    it("ルートチャンネルが1つも存在しない場合は空配列を返す", async () => {
       const service = new FetchChannelService(mockedChannelRepository);
 
       mockedChannelRepository.find.mockResolvedValue(Result.ok([]));

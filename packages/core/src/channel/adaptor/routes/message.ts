@@ -1,11 +1,17 @@
+import { Option, Result } from "@mikuroxina/mini-fn";
 import { Hono } from "hono";
-import type { BlankEnv, BlankSchema } from "hono/types";
+import type { BlankSchema } from "hono/types";
 import { describeRoute, resolver, validator } from "hono-openapi";
 import * as v from "valibot";
+import type { AccountId } from "#/account/model/account.js";
+import { drizzleClient } from "#/adaptor/drizzle.js";
+import { accountContextMiddleware } from "#/adaptor/middleware/accountContextMiddleware.js";
 import {
   errorExample,
   errorResponseSchema,
 } from "#/adaptor/validator/error.js";
+import { DrizzleChannelRepository } from "#/channel/adaptor/drizzle/channelRepository.js";
+import { DrizzleMessageRepository } from "#/channel/adaptor/drizzle/messageRepository.js";
 import { channelIdSchema } from "#/channel/adaptor/validator/channel.js";
 import {
   createMessageRequestSchema,
@@ -18,8 +24,22 @@ import {
   updateMessageRequestSchema,
   updateMessageResponseSchema,
 } from "#/channel/adaptor/validator/message.js";
+import type { ChannelId } from "#/channel/model/channel.js";
+import { PostMessageService } from "#/channel/service/application/postMessage.js";
+import { idGenerator } from "#/id/idGenerator.js";
 
-const app = new Hono<BlankEnv, BlankSchema, "/:channelId">();
+type MessageRouteEnv = {
+  Variables: {
+    accountId: Option.Option<AccountId>;
+  };
+};
+
+const app = new Hono<MessageRouteEnv, BlankSchema, "/:channelId">();
+const postMessageService = new PostMessageService(
+  idGenerator,
+  new DrizzleChannelRepository(drizzleClient),
+  new DrizzleMessageRepository(drizzleClient),
+);
 
 app.get(
   "/",
@@ -82,10 +102,38 @@ app.post(
       },
     },
   }),
+  accountContextMiddleware,
   validator("param", v.object({ channelId: channelIdSchema })),
   validator("json", createMessageRequestSchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { channelId } = c.req.valid("param");
+    const { content } = c.req.valid("json");
+    const result = await postMessageService.handle({
+      actor: Option.unwrap(c.get("accountId")),
+      channelId: channelId as ChannelId,
+      text: content,
+    });
+
+    if (Result.isErr(result)) {
+      const error = Result.unwrapErr(result);
+      if (error.message === "Cannot post to an archived channel") {
+        return c.json(
+          errorExample("CHANNEL_ARCHIVED", "Channel is archived."),
+          409,
+        );
+      }
+
+      console.warn(
+        "[POST /channels/:channelId/messages] failed to post",
+        error,
+      );
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json({ id: Result.unwrap(result).getId() });
   },
 );
 
