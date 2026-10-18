@@ -1,5 +1,5 @@
 import { Stack } from "@mantine/core";
-import { AccountUI, type AccountUIProps } from "./AccountUI";
+import { AccountUI, type AccountUIProps } from "../account/AccountUI";
 
 export const AccountsSectionUI = ({
   accounts,

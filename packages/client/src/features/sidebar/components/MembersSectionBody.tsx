@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { AccountsSectionUI } from "#/ui/account/AccountsSectionUI";
+import { AccountsSectionUI } from "#/ui/sidebar/AccountsSectionUI.tsx";
 import { getAccountsOptions } from "../queries/getAccounts";
 
 export const MembersSectionBody = () => {
