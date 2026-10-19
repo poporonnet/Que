@@ -1,9 +1,31 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { useState } from "react";
 import { expect, fn } from "storybook/test";
+import type { ProfileSettingUIProps } from "./ProfileSettingUI";
 import { ProfileSettingUI } from "./ProfileSettingUI";
+
+const ProfileSettingUIStateful = ({
+  displayName,
+  onChangeDisplayName,
+  ...args
+}: ProfileSettingUIProps) => {
+  const [name, setName] = useState(displayName);
+
+  return (
+    <ProfileSettingUI
+      {...args}
+      displayName={name}
+      onChangeDisplayName={(value) => {
+        setName(value);
+        onChangeDisplayName(value);
+      }}
+    />
+  );
+};
 
 const meta = {
   component: ProfileSettingUI,
+  render: (args) => <ProfileSettingUIStateful {...args} />,
   args: {
     icon: "",
     accountName: "popolphin",
