@@ -39,7 +39,10 @@ const createChannel = (isArchived = false) =>
   });
 
 describe("UpdateParentChannelService", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockedChannelRepository.find.mockResolvedValue(Result.ok([]));
+  });
 
   it("別の親チャンネルに移動できる", async () => {
     const channel = createChannel();

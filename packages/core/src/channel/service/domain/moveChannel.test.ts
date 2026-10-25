@@ -59,6 +59,7 @@ function makeAncestors(count: number): Channel[] {
 describe("MoveChannelDomainService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockedChannelRepository.find.mockResolvedValue(Result.ok([]));
   });
 
   it("トップレベルに移動できる", async () => {
@@ -125,12 +126,31 @@ describe("MoveChannelDomainService", () => {
     expect(Result.isErr(result)).toBe(true);
   });
 
+  it("移動先の親チャンネルが存在しない場合はエラーになる", async () => {
+    const channel = makeChannel();
+    const newParentId = idGenerator.encodeWithBase32<Channel>();
+    mockedChannelRepository.findById.mockResolvedValue(
+      Result.err(new Error("Channel not found")),
+    );
+
+    const result = await service.handle(
+      channel,
+      ACTOR,
+      Option.some(newParentId),
+    );
+
+    expect(Result.isErr(result)).toBe(true);
+    expect(Result.unwrapErr(result).message).toBe(
+      "Parent channel is not found",
+    );
+  });
+
   it("深さが最大(5)を超える場合はエラーになる", async () => {
     const channel = makeChannel();
     const newParent = makeChannel();
     mockedChannelRepository.findById.mockResolvedValue(Result.ok(newParent));
     mockedChannelRepository.findAncestorsById.mockResolvedValue(
-      Result.ok(makeAncestors(5)),
+      Result.ok(makeAncestors(4)),
     );
 
     const result = await service.handle(
@@ -140,6 +160,9 @@ describe("MoveChannelDomainService", () => {
     );
 
     expect(Result.isErr(result)).toBe(true);
+    expect(Result.unwrapErr(result).message).toBe(
+      "Channel depth exceeds maximum (5)",
+    );
   });
 
   it("深さが最大(5)ちょうどの場合は移動できる", async () => {
@@ -147,8 +170,61 @@ describe("MoveChannelDomainService", () => {
     const newParent = makeChannel();
     mockedChannelRepository.findById.mockResolvedValue(Result.ok(newParent));
     mockedChannelRepository.findAncestorsById.mockResolvedValue(
-      Result.ok(makeAncestors(4)),
+      Result.ok(makeAncestors(3)),
     );
+
+    const result = await service.handle(
+      channel,
+      ACTOR,
+      Option.some(newParent.getId()),
+    );
+
+    expect(Result.isOk(result)).toBe(true);
+  });
+
+  it("子孫を含めると深さが最大(5)を超える場合はエラーになる", async () => {
+    const channel = makeChannel();
+    const child = Channel.reconstruct({
+      id: idGenerator.encodeWithBase32<Channel>(),
+      name: "child",
+      topic: "",
+      parentChannelId: Option.some(channel.getId()),
+      isArchived: false,
+    });
+    const newParent = makeChannel();
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(newParent));
+    mockedChannelRepository.findAncestorsById.mockResolvedValue(
+      Result.ok(makeAncestors(3)),
+    );
+    mockedChannelRepository.find.mockResolvedValue(Result.ok([child]));
+
+    const result = await service.handle(
+      channel,
+      ACTOR,
+      Option.some(newParent.getId()),
+    );
+
+    expect(Result.isErr(result)).toBe(true);
+    expect(Result.unwrapErr(result).message).toBe(
+      "Channel depth exceeds maximum (5)",
+    );
+  });
+
+  it("子孫を含めて深さが最大(5)ちょうどの場合は移動できる", async () => {
+    const channel = makeChannel();
+    const child = Channel.reconstruct({
+      id: idGenerator.encodeWithBase32<Channel>(),
+      name: "child",
+      topic: "",
+      parentChannelId: Option.some(channel.getId()),
+      isArchived: false,
+    });
+    const newParent = makeChannel();
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(newParent));
+    mockedChannelRepository.findAncestorsById.mockResolvedValue(
+      Result.ok(makeAncestors(2)),
+    );
+    mockedChannelRepository.find.mockResolvedValue(Result.ok([child]));
 
     const result = await service.handle(
       channel,
