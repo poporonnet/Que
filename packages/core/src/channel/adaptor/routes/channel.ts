@@ -301,7 +301,7 @@ app.post(
           409,
         );
       }
-      if (error.message === "Channel depth exceeds maximum (5)") {
+      if (error.message === "Channel depth exceeds maximum") {
         return c.json(
           errorExample("CHANNEL_DEPTH_TOO_DEEP", "Channel depth is too deep."),
           422,
@@ -510,7 +510,7 @@ app.put(
           409,
         );
       }
-      if (error.message === "Channel depth exceeds maximum (5)") {
+      if (error.message === "Channel depth exceeds maximum") {
         return c.json(
           errorExample("CHANNEL_DEPTH_TOO_DEEP", "Channel depth is too deep."),
           422,

@@ -97,7 +97,7 @@ export class MoveChannelDomainService {
           (Option.isSome(newParentChannelId) ? 1 : 0) +
           maxDescendantDepth(channel.getId(), descendants);
         return ancestorCount > 4
-          ? Result.err(new Error("Channel depth exceeds maximum (5)"))
+          ? Result.err(new Error("Channel depth exceeds maximum"))
           : Result.ok([]);
       })
       .runWith(async ({ ancestors }) =>

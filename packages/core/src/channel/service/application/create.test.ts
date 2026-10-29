@@ -179,7 +179,7 @@ describe("CreateChannelService", () => {
 
     expect(Result.isErr(result)).toBe(true);
     expect(Result.unwrapErr(result).message).toBe(
-      "Channel depth exceeds maximum (5)",
+      "Channel depth exceeds maximum",
     );
     expect(mockedChannelRepository.save).not.toHaveBeenCalled();
   });
