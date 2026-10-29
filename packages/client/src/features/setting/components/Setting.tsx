@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { SettingPageUI } from "#/ui/setting/SettingPageUI";
 import { SettingSectionUI } from "#/ui/setting/SettingSectionUI";
 import { GithubLink } from "./GithubLink";
@@ -9,10 +9,15 @@ export type SettingProps = {
 };
 
 export const Setting = ({ accountName }: SettingProps) => {
+  const router = useRouter();
   const navigate = useNavigate();
+  const canGoBack = useCanGoBack();
+  const handleOnClickBack = () => {
+    canGoBack ? router.history.back() : navigate({ to: "/" });
+  };
 
   return (
-    <SettingPageUI onClickBack={() => navigate({ to: "/" })}>
+    <SettingPageUI onClickBack={() => handleOnClickBack()}>
       <SettingSectionUI title="プロフィール">
         <ProfileSetting accountName={accountName} />
       </SettingSectionUI>
