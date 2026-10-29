@@ -161,7 +161,7 @@ describe("MoveChannelDomainService", () => {
 
     expect(Result.isErr(result)).toBe(true);
     expect(Result.unwrapErr(result).message).toBe(
-      "Channel depth exceeds maximum (5)",
+      "Channel depth exceeds maximum",
     );
   });
 
@@ -206,7 +206,7 @@ describe("MoveChannelDomainService", () => {
 
     expect(Result.isErr(result)).toBe(true);
     expect(Result.unwrapErr(result).message).toBe(
-      "Channel depth exceeds maximum (5)",
+      "Channel depth exceeds maximum",
     );
   });
 
