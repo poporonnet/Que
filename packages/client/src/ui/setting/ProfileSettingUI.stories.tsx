@@ -46,7 +46,7 @@ export const Default: Story = {
     await expect(args.onClickChangeIcon).toHaveBeenCalledOnce();
 
     const displayNameInput = canvas.getByLabelText("表示名");
-    await userEvent.type(displayNameInput, "!");
+    await userEvent.type(displayNameInput, "残業は続くよどこまでも!");
     await expect(args.onChangeDisplayName).toHaveBeenCalled();
 
     await userEvent.clear(displayNameInput);
