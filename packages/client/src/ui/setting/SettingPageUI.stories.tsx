@@ -25,7 +25,7 @@ const meta = {
           />
         </SettingSectionUI>
         <SettingSectionUI title="GitHub連携">
-          <GithubLinkUI accountName="Iaminne" />
+          <GithubLinkUI accountName="laminne" />
         </SettingSectionUI>
       </>
     ),

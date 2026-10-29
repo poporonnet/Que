@@ -4,7 +4,7 @@ import { GithubLinkUI } from "./GithubLinkUI";
 const meta = {
   component: GithubLinkUI,
   args: {
-    accountName: "Iaminne",
+    accountName: "laminne",
   },
 } satisfies Meta<typeof GithubLinkUI>;
 
