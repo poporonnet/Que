@@ -49,7 +49,19 @@ describe("UpdateParentChannelService", () => {
     const newParentId = idGenerator.encodeWithBase32<Channel>();
     const service = new UpdateParentChannelService(mockedChannelRepository);
 
-    mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
+    mockedChannelRepository.findById
+      .mockResolvedValueOnce(Result.ok(channel))
+      .mockResolvedValueOnce(
+        Result.ok(
+          Channel.reconstruct({
+            id: newParentId,
+            name: "parent",
+            topic: "",
+            parentChannelId: Option.none(),
+            isArchived: false,
+          }),
+        ),
+      );
     mockedChannelRepository.findAncestorsById.mockResolvedValue(Result.ok([]));
     mockedChannelRepository.save.mockImplementation((c: Channel) =>
       Promise.resolve(Result.ok(c)),
@@ -126,4 +138,30 @@ describe("UpdateParentChannelService", () => {
     expect(Result.isErr(result)).toBe(true);
     expect(mockedChannelRepository.save).not.toHaveBeenCalled();
   });
+  it.each(["Channel not found", "repository error"])(
+    "親の取得に失敗した場合は保存しない: %s",
+    async (message) => {
+      const channel = createChannel();
+      const service = new UpdateParentChannelService(mockedChannelRepository);
+      mockedChannelRepository.findById
+        .mockResolvedValueOnce(Result.ok(channel))
+        .mockResolvedValueOnce(Result.err(new Error(message)));
+
+      const result = await service.handle({
+        actor: actorId,
+        channelId: channel.getId(),
+        newParentChannelId: Option.some(
+          idGenerator.encodeWithBase32<Channel>(),
+        ),
+      });
+
+      expect(Result.unwrapErr(result).message).toBe(
+        message === "Channel not found"
+          ? "Parent channel is not found"
+          : message,
+      );
+      expect(mockedChannelRepository.save).not.toHaveBeenCalled();
+      expect(mockedChannelRepository.find).not.toHaveBeenCalled();
+    },
+  );
 });

@@ -464,14 +464,24 @@ app.put(
         },
       },
       422: {
-        description: "移動先で階層が深くなりすぎる",
+        description: "移動先で階層が深くなりすぎる、または親指定が循環する",
         content: {
           "application/json": {
             schema: resolver(errorResponseSchema),
-            example: errorExample(
-              "CHANNEL_DEPTH_TOO_DEEP",
-              "Channel depth is too deep.",
-            ),
+            examples: {
+              CHANNEL_DEPTH_TOO_DEEP: {
+                value: errorExample(
+                  "CHANNEL_DEPTH_TOO_DEEP",
+                  "Channel depth is too deep.",
+                ),
+              },
+              INVALID_PARENT_CHANNEL: {
+                value: errorExample(
+                  "INVALID_PARENT_CHANNEL",
+                  "Cannot set channel itself or a descendant channel as parent.",
+                ),
+              },
+            },
           },
         },
       },
@@ -513,6 +523,18 @@ app.put(
       if (error.message === "Channel depth exceeds maximum") {
         return c.json(
           errorExample("CHANNEL_DEPTH_TOO_DEEP", "Channel depth is too deep."),
+          422,
+        );
+      }
+      if (
+        error.message === "Cannot set channel itself as parent" ||
+        error.message === "Cannot set a descendant channel as parent"
+      ) {
+        return c.json(
+          errorExample(
+            "INVALID_PARENT_CHANNEL",
+            "Cannot set channel itself or a descendant channel as parent.",
+          ),
           422,
         );
       }
