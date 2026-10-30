@@ -1,0 +1,13 @@
+.label {
+  color: #222222;
+}
+
+.input {
+  background-color: #d9d9d9;
+  border-color: #a6a6a6;
+  color: #222222;
+
+  &::placeholder {
+    color: #666666;
+  }
+}
