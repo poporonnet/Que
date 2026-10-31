@@ -1,3 +1,2 @@
 [tools]
-node = "24.22.2"
-pnpm = "12.16.0"
+node = { version = "24.22.2", postinstall = "corepack enable && corepack install" }
