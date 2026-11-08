@@ -206,6 +206,18 @@ app.post(
           },
         },
       },
+      409: {
+        description: "親チャンネルがアーカイブ済み",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "PARENT_CHANNEL_ARCHIVED",
+              "Parent channel is archived.",
+            ),
+          },
+        },
+      },
       422: {
         description: "チャンネルの階層が深すぎる",
         content: {
@@ -274,6 +286,15 @@ app.post(
             "Parent channel is not found.",
           ),
           404,
+        );
+      }
+      if (error.message === "Parent channel is archived") {
+        return c.json(
+          errorExample(
+            "PARENT_CHANNEL_ARCHIVED",
+            "Parent channel is archived.",
+          ),
+          409,
         );
       }
       if (error.message === "Channel depth exceeds maximum (5)") {
