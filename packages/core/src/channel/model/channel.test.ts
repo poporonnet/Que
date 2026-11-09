@@ -165,6 +165,19 @@ describe("updateName", () => {
     });
   }
 
+  it("アーカイブ済みチャンネルの名前は変更できない", () => {
+    const ch = Result.unwrap(makeChannel({ name: "original" }));
+    ch.archive(ACTOR);
+    ch.pullEvents();
+    const res = ch.updateName(ACTOR, "renamed");
+    expect(Result.isErr(res)).toBe(true);
+    if (Result.isErr(res)) {
+      expect(Result.unwrapErr(res).message).toBe("Channel is archived");
+    }
+    expect(ch.getName()).toBe("original");
+    expect(ch.pullEvents()).toHaveLength(0);
+  });
+
   it("nameChanged イベントの before/after に変更前後の名前が入る", () => {
     const ch = Result.unwrap(makeChannel({ name: "old" }));
     ch.pullEvents();
