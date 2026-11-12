@@ -42,7 +42,6 @@ const createChannel = (name: string, isArchived = false) =>
 describe("UpdateChannelNameService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockedChannelRepository.findByName.mockResolvedValue(Result.ok([]));
   });
 
   it("チャンネル名を変更できる", async () => {
@@ -50,6 +49,7 @@ describe("UpdateChannelNameService", () => {
     const service = new UpdateChannelNameService(mockedChannelRepository);
 
     mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
+    mockedChannelRepository.findByName.mockResolvedValue(Result.ok([]));
     mockedChannelRepository.save.mockImplementation((c) =>
       Promise.resolve(Result.ok(c)),
     );
@@ -118,6 +118,7 @@ describe("UpdateChannelNameService", () => {
     const service = new UpdateChannelNameService(mockedChannelRepository);
 
     mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
+    mockedChannelRepository.findByName.mockResolvedValue(Result.ok([]));
 
     const result = await service.handle({
       actor: actorId,
