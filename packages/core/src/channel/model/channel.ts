@@ -117,6 +117,10 @@ export class Channel {
   }
 
   updateName(actor: AccountId, newName: string): Result.Result<Error, void> {
+    if (this.#isArchived) {
+      return Result.err(new Error("Channel is archived"));
+    }
+
     const parsedRes = v.safeParse(
       createChannelArgsSchema.entries.name,
       newName,

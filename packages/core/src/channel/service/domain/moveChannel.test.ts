@@ -26,6 +26,7 @@ const mockedChannelRepository = {
   saveMany: vi.fn(),
   find: vi.fn(),
   findById: vi.fn(),
+  findByName: vi.fn(),
   findAncestorsById: vi.fn(),
 } as const satisfies MockedObject<ChannelRepository>;
 
