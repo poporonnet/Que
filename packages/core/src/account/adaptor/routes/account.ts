@@ -226,7 +226,6 @@ app.put(
         );
       }
 
-      console.warn("[PUT /accounts/@me/bio] failed to update bio", error);
       return c.json(
         errorExample("INTERNAL_ERROR", "Internal server error."),
         500,
