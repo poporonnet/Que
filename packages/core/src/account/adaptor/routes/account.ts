@@ -1,6 +1,8 @@
+import { Option, Result } from "@mikuroxina/mini-fn";
 import { Hono } from "hono";
 import { describeRoute, resolver, validator } from "hono-openapi";
 import * as v from "valibot";
+import { DrizzleAccountRepository } from "#/account/adaptor/drizzle/accountRepository.js";
 import {
   accountIdSchema,
   activateAccountRequestSchema,
@@ -13,8 +15,21 @@ import {
   updateNicknameRequestSchema,
   updateNicknameResponseSchema,
 } from "#/account/adaptor/validator/account.js";
+import { EditBioService } from "#/account/service/application/editBio.js";
+import { drizzleClient } from "#/adaptor/drizzle.js";
+import {
+  type AccountIdMiddlewareEnv,
+  accountContextMiddleware,
+} from "#/adaptor/middleware/accountContextMiddleware.js";
+import {
+  errorExample,
+  errorResponseSchema,
+} from "#/adaptor/validator/error.js";
 
-const app = new Hono();
+const app = new Hono<AccountIdMiddlewareEnv>();
+
+const accountRepository = new DrizzleAccountRepository(drizzleClient);
+const editBioService = new EditBioService(accountRepository);
 
 app.get(
   "/",
@@ -158,11 +173,67 @@ app.put(
           },
         },
       },
+      401: {
+        description: "認証されていない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "UNAUTHORIZED",
+              "Authentication is required.",
+            ),
+          },
+        },
+      },
+      403: {
+        description: "有効なアカウントが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "ACCOUNT_NOT_FOUND",
+              "Active account is not found.",
+            ),
+          },
+        },
+      },
+      500: {
+        description: "内部エラー",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("INTERNAL_ERROR", "Internal server error."),
+          },
+        },
+      },
     },
   }),
+  accountContextMiddleware,
   validator("json", updateBioRequestSchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { bio } = c.req.valid("json");
+    const result = await editBioService.handle(
+      Option.unwrap(c.get("accountId")),
+      bio,
+    );
+
+    if (Result.isErr(result)) {
+      const error = Result.unwrapErr(result);
+      if (error.message === "Account not found") {
+        return c.json(
+          errorExample("ACCOUNT_NOT_FOUND", "Active account is not found."),
+          403,
+        );
+      }
+
+      console.warn("[PUT /accounts/@me/bio] failed to update bio", error);
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json({ bio: Result.unwrap(result).getBio() });
   },
 );
 
