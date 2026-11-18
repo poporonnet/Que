@@ -38,7 +38,7 @@
     "better-auth": "1.6.28",
     "drizzle-orm": "0.45.4",
     "hono": "4.13.18",
-    "hono-openapi": "1.5.0",
+    "hono-openapi": "1.6.0",
     "pg": "8.23.1",
     "valibot": "1.5.0"
   }
