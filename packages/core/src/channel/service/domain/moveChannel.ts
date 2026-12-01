@@ -2,7 +2,6 @@ import { Option, Result } from "@mikuroxina/mini-fn";
 import type { AccountId } from "#/account/model/account.js";
 import type { Channel, ChannelId } from "#/channel/model/channel.js";
 
-// Note: 移動するチャンネル自身からの深さ。子孫がなければ 0
 const maxDescendantDepth = (
   rootId: ChannelId,
   descendants: readonly Channel[],
