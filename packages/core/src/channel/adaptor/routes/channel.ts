@@ -467,24 +467,6 @@ app.put(
           },
         },
       },
-      404: {
-        description: "チャンネルが存在しない",
-        content: {
-          "application/json": {
-            schema: resolver(errorResponseSchema),
-            example: errorExample("CHANNEL_NOT_FOUND", "Channel is not found."),
-          },
-        },
-      },
-      409: {
-        description: "チャンネルがアーカイブ済み",
-        content: {
-          "application/json": {
-            schema: resolver(errorResponseSchema),
-            example: errorExample("CHANNEL_ARCHIVED", "Channel is archived."),
-          },
-        },
-      },
       401: {
         description: "認証されていない",
         content: {
@@ -506,6 +488,24 @@ app.put(
               "ACCOUNT_NOT_FOUND",
               "Active account is not found.",
             ),
+          },
+        },
+      },
+      404: {
+        description: "チャンネルが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("CHANNEL_NOT_FOUND", "Channel is not found."),
+          },
+        },
+      },
+      409: {
+        description: "チャンネルがアーカイブ済み",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("CHANNEL_ARCHIVED", "Channel is archived."),
           },
         },
       },
