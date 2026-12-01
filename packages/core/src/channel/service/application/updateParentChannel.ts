@@ -52,11 +52,14 @@ export class UpdateParentChannelService {
             );
         },
       )
-      .addMWith("ancestors", async () =>
-        Option.mapOr<PromiseResult<Error, Channel[]>>(
-          Promise.resolve(Result.ok([])),
-        )(this.#channelRepository.findAncestorsById)(args.newParentChannelId),
-      )
+      .addMWith("ancestors", async (): PromiseResult<Error, Channel[]> => {
+        if (Option.isNone(args.newParentChannelId)) {
+          return Result.ok([]);
+        }
+        return this.#channelRepository.findAncestorsById(
+          Option.unwrap(args.newParentChannelId),
+        );
+      })
       .addMWith("descendants", ({ channel }) =>
         this.#channelRepository.find(
           Option.some(channel.getId()),
