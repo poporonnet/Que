@@ -1,6 +1,6 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Account } from "#/account/model/account.js";
 import { Channel } from "#/channel/model/channel.js";
 import { MoveChannelDomainService } from "./moveChannel.js";
@@ -14,8 +14,6 @@ const idGenerator = new SnowflakeIdGenerator({
 const ACTOR = idGenerator.encodeWithBase32<Account>();
 
 const service = new MoveChannelDomainService();
-let ancestors: Channel[];
-let descendants: Channel[];
 
 function makeChannel(): Channel {
   return Result.unwrap(
@@ -43,13 +41,10 @@ function makeAncestors(count: number): Channel[] {
 }
 
 describe("MoveChannelDomainService", () => {
-  beforeEach(() => {
-    ancestors = [];
-    descendants = [];
-  });
-
   it("トップレベルに移動できる", async () => {
     const channel = makeChannel();
+    const ancestors: Channel[] = [];
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
@@ -66,7 +61,8 @@ describe("MoveChannelDomainService", () => {
   it("別の親チャンネルに移動できる", async () => {
     const channel = makeChannel();
     const newParent = makeChannel();
-    ancestors = [];
+    const ancestors: Channel[] = [];
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
@@ -86,7 +82,8 @@ describe("MoveChannelDomainService", () => {
     const channel = makeChannel();
     channel.pullEvents();
     const newParent = makeChannel();
-    ancestors = [];
+    const ancestors: Channel[] = [];
+    const descendants: Channel[] = [];
 
     await service.handle(
       channel,
@@ -110,6 +107,8 @@ describe("MoveChannelDomainService", () => {
       parentChannelId: Option.none(),
       isArchived: true,
     });
+    const ancestors: Channel[] = [];
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
@@ -125,7 +124,8 @@ describe("MoveChannelDomainService", () => {
   it("深さが最大(5)を超える場合はエラーになる", async () => {
     const channel = makeChannel();
     const newParent = makeChannel();
-    ancestors = makeAncestors(4);
+    const ancestors = makeAncestors(4);
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
@@ -144,7 +144,8 @@ describe("MoveChannelDomainService", () => {
   it("深さが最大(5)ちょうどの場合は移動できる", async () => {
     const channel = makeChannel();
     const newParent = makeChannel();
-    ancestors = makeAncestors(3);
+    const ancestors = makeAncestors(3);
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
@@ -167,8 +168,8 @@ describe("MoveChannelDomainService", () => {
       isArchived: false,
     });
     const newParent = makeChannel();
-    ancestors = makeAncestors(3);
-    descendants = [child];
+    const ancestors = makeAncestors(3);
+    const descendants = [child];
 
     const result = await service.handle(
       channel,
@@ -194,8 +195,8 @@ describe("MoveChannelDomainService", () => {
       isArchived: false,
     });
     const newParent = makeChannel();
-    ancestors = makeAncestors(2);
-    descendants = [child];
+    const ancestors = makeAncestors(2);
+    const descendants = [child];
 
     const result = await service.handle(
       channel,
@@ -210,6 +211,8 @@ describe("MoveChannelDomainService", () => {
 
   it("自分自身を親に指定するとエラーになる", async () => {
     const channel = makeChannel();
+    const ancestors: Channel[] = [];
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
@@ -225,7 +228,8 @@ describe("MoveChannelDomainService", () => {
   it("自分を祖先に持つチャンネル(子孫)を親に指定するとエラーになる", async () => {
     const channel = makeChannel();
     const descendant = makeChannel();
-    ancestors = [channel];
+    const ancestors = [channel];
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
