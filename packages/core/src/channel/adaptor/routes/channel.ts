@@ -564,7 +564,7 @@ app.put(
               INVALID_PARENT_CHANNEL: {
                 value: errorExample(
                   "INVALID_PARENT_CHANNEL",
-                  "Cannot set channel itself or a descendant channel as parent.",
+                  "Invalid parent channel",
                 ),
               },
             },
