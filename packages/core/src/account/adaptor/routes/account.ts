@@ -18,8 +18,8 @@ import {
 } from "#/account/adaptor/validator/account.js";
 import { Account, type AccountId } from "#/account/model/account.js";
 import { EditBioService } from "#/account/service/application/editBio.js";
-import { FetchAccountService } from "#/account/service/application/fetch.js";
 import { EditNicknameService } from "#/account/service/application/editNickname.js";
+import { FetchAccountService } from "#/account/service/application/fetch.js";
 import { drizzleClient } from "#/adaptor/drizzle.js";
 import {
   type AccountIdMiddlewareEnv,
