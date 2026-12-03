@@ -31,6 +31,7 @@ import {
   updateParentChannelResponseSchema,
 } from "#/channel/adaptor/validator/channel.js";
 import type { Channel, ChannelId } from "#/channel/model/channel.js";
+import { ArchiveChannelService } from "#/channel/service/application/archive.js";
 import { CreateChannelService } from "#/channel/service/application/create.js";
 import { FetchChannelService } from "#/channel/service/application/fetchChannel.js";
 import { UpdateChannelNameService } from "#/channel/service/application/updateName.js";
@@ -47,6 +48,7 @@ const fetchChannelService = new FetchChannelService(channelRepository);
 const updateChannelNameService = new UpdateChannelNameService(
   channelRepository,
 );
+const archiveChannelService = new ArchiveChannelService(channelRepository);
 
 const toParentKey = (id: Option.Option<ChannelId>): string =>
   Option.unwrapOr("")(id);
@@ -535,12 +537,76 @@ app.post(
           },
         },
       },
+      404: {
+        description: "チャンネルが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("CHANNEL_NOT_FOUND", "Channel is not found."),
+          },
+        },
+      },
+      401: {
+        description: "認証されていない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "UNAUTHORIZED",
+              "Authentication is required.",
+            ),
+          },
+        },
+      },
+      403: {
+        description: "有効なアカウントが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "ACCOUNT_NOT_FOUND",
+              "Active account is not found.",
+            ),
+          },
+        },
+      },
+      500: {
+        description: "内部エラー",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("INTERNAL_ERROR", "Internal server error."),
+          },
+        },
+      },
     },
   }),
+  accountContextMiddleware,
   validator("param", v.object({ id: channelIdSchema })),
   validator("json", archiveChannelRequestSchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { id } = c.req.valid("param");
+    const result = await archiveChannelService.handle(
+      Option.unwrap(c.get("accountId")),
+      id as ChannelId,
+    );
+
+    if (Result.isErr(result)) {
+      const error = Result.unwrapErr(result);
+      if (error.message === "Channel not found") {
+        return c.json(
+          errorExample("CHANNEL_NOT_FOUND", "Channel is not found."),
+          404,
+        );
+      }
+
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json({});
   },
 );
 
