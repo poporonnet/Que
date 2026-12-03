@@ -53,10 +53,6 @@ const updateChannelTopicService = new UpdateChannelTopicService(
   channelRepository,
 );
 const archiveChannelService = new ArchiveChannelService(channelRepository);
-const updateChannelTopicService = new UpdateChannelTopicService(
-  channelRepository,
-);
-
 const toParentKey = (id: Option.Option<ChannelId>): string =>
   Option.unwrapOr("")(id);
 
