@@ -22,7 +22,7 @@ export class FetchAccountService {
     this.#inactiveAccountRepository = inactiveAccountRepository;
   }
 
-  fetchAccounts(): PromiseResult<Error, (Account | InactiveAccount)[]> {
+  async fetchAccounts(): PromiseResult<Error, (Account | InactiveAccount)[]> {
     const monad = Promise.monadT(Result.traversableMonad<Error>());
 
     return Cat.doT(monad)
