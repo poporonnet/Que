@@ -71,6 +71,70 @@ const createService = () =>
 describe("FetchAccountService", () => {
   beforeEach(() => vi.clearAllMocks());
 
+  describe("fetchAccounts", () => {
+    it("アクティブなアカウントと無効化済みアカウントを返す", async () => {
+      const activeAccount = createAccount(createAccountId());
+      const inactiveAccount = createInactiveAccount(createAccountId());
+      const service = createService();
+
+      mockedAccountRepository.findAll.mockResolvedValue(
+        Result.ok([activeAccount]),
+      );
+      mockedInactiveAccountRepository.findAll.mockResolvedValue(
+        Result.ok([inactiveAccount]),
+      );
+
+      const result = await service.fetchAccounts();
+
+      expect(Result.isOk(result)).toBe(true);
+      expect(Result.unwrap(result)).toEqual([activeAccount, inactiveAccount]);
+      expect(mockedAccountRepository.findAll).toHaveBeenCalledOnce();
+      expect(mockedInactiveAccountRepository.findAll).toHaveBeenCalledOnce();
+    });
+
+    it("どちらも存在しない場合は空配列を返す", async () => {
+      const service = createService();
+
+      mockedAccountRepository.findAll.mockResolvedValue(Result.ok([]));
+      mockedInactiveAccountRepository.findAll.mockResolvedValue(Result.ok([]));
+
+      const result = await service.fetchAccounts();
+
+      expect(Result.isOk(result)).toBe(true);
+      expect(Result.unwrap(result)).toEqual([]);
+    });
+
+    it("アクティブなアカウントの取得に失敗した場合はエラーを返す", async () => {
+      const service = createService();
+
+      mockedAccountRepository.findAll.mockResolvedValue(
+        Result.err(new Error("failed to fetch accounts")),
+      );
+
+      const result = await service.fetchAccounts();
+
+      expect(Result.isErr(result)).toBe(true);
+      expect(Result.unwrapErr(result).message).toBe("failed to fetch accounts");
+      expect(mockedInactiveAccountRepository.findAll).not.toHaveBeenCalled();
+    });
+
+    it("無効化済みアカウントの取得に失敗した場合はエラーを返す", async () => {
+      const service = createService();
+
+      mockedAccountRepository.findAll.mockResolvedValue(Result.ok([]));
+      mockedInactiveAccountRepository.findAll.mockResolvedValue(
+        Result.err(new Error("failed to fetch inactive accounts")),
+      );
+
+      const result = await service.fetchAccounts();
+
+      expect(Result.isErr(result)).toBe(true);
+      expect(Result.unwrapErr(result).message).toBe(
+        "failed to fetch inactive accounts",
+      );
+    });
+  });
+
   describe("fetchAccount", () => {
     it("アクティブなアカウントを取得できる", async () => {
       const accountId = createAccountId();
