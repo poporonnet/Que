@@ -35,6 +35,7 @@ import { ArchiveChannelService } from "#/channel/service/application/archive.js"
 import { CreateChannelService } from "#/channel/service/application/create.js";
 import { FetchChannelService } from "#/channel/service/application/fetchChannel.js";
 import { UpdateChannelNameService } from "#/channel/service/application/updateName.js";
+import { UpdateParentChannelService } from "#/channel/service/application/updateParentChannel.js";
 import { idGenerator } from "#/id/idGenerator.js";
 
 const app = new Hono<AccountIdMiddlewareEnv>();
@@ -45,6 +46,9 @@ const createChannelService = new CreateChannelService(
   channelRepository,
 );
 const fetchChannelService = new FetchChannelService(channelRepository);
+const updateParentChannelService = new UpdateParentChannelService(
+  channelRepository,
+);
 const updateChannelNameService = new UpdateChannelNameService(
   channelRepository,
 );
@@ -303,7 +307,7 @@ app.post(
           409,
         );
       }
-      if (error.message === "Channel depth exceeds maximum (5)") {
+      if (error.message === "Channel depth exceeds maximum") {
         return c.json(
           errorExample("CHANNEL_DEPTH_TOO_DEEP", "Channel depth is too deep."),
           422,
@@ -492,6 +496,52 @@ app.put(
           },
         },
       },
+      401: {
+        description: "認証されていない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "UNAUTHORIZED",
+              "Authentication is required.",
+            ),
+          },
+        },
+      },
+      403: {
+        description: "有効なアカウントが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "ACCOUNT_NOT_FOUND",
+              "Active account is not found.",
+            ),
+          },
+        },
+      },
+      404: {
+        description: "チャンネルまたは親チャンネルが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            examples: {
+              CHANNEL_NOT_FOUND: {
+                value: errorExample(
+                  "CHANNEL_NOT_FOUND",
+                  "Channel is not found.",
+                ),
+              },
+              PARENT_CHANNEL_NOT_FOUND: {
+                value: errorExample(
+                  "PARENT_CHANNEL_NOT_FOUND",
+                  "Parent channel is not found.",
+                ),
+              },
+            },
+          },
+        },
+      },
       409: {
         description: "チャンネルがアーカイブ済み",
         content: {
@@ -502,23 +552,104 @@ app.put(
         },
       },
       422: {
-        description: "移動先で階層が深くなりすぎる",
+        description: "移動先で階層が深くなりすぎる、または親指定が循環する",
         content: {
           "application/json": {
             schema: resolver(errorResponseSchema),
-            example: errorExample(
-              "CHANNEL_DEPTH_TOO_DEEP",
-              "Channel depth is too deep.",
-            ),
+            examples: {
+              CHANNEL_DEPTH_TOO_DEEP: {
+                value: errorExample(
+                  "CHANNEL_DEPTH_TOO_DEEP",
+                  "Channel depth is too deep.",
+                ),
+              },
+              INVALID_PARENT_CHANNEL: {
+                value: errorExample(
+                  "INVALID_PARENT_CHANNEL",
+                  "Invalid parent channel",
+                ),
+              },
+            },
+          },
+        },
+      },
+      500: {
+        description: "内部エラー",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("INTERNAL_ERROR", "Internal server error."),
           },
         },
       },
     },
   }),
+  accountContextMiddleware,
   validator("param", v.object({ id: channelIdSchema })),
   validator("json", updateParentChannelRequestSchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { id } = c.req.valid("param");
+    const { parentId } = c.req.valid("json");
+    const result = await updateParentChannelService.handle({
+      actor: Option.unwrap(c.get("accountId")),
+      channelId: id as ChannelId,
+      newParentChannelId:
+        parentId === null ? Option.none() : Option.some(parentId as ChannelId),
+    });
+
+    if (Result.isErr(result)) {
+      const error = Result.unwrapErr(result);
+      if (
+        error.message === "Channel is archived" ||
+        error.message === "Parent channel is archived"
+      ) {
+        return c.json(
+          errorExample("CHANNEL_ARCHIVED", "Channel is archived."),
+          409,
+        );
+      }
+      if (error.message === "Channel depth exceeds maximum") {
+        return c.json(
+          errorExample("CHANNEL_DEPTH_TOO_DEEP", "Channel depth is too deep."),
+          422,
+        );
+      }
+      if (
+        error.message === "Cannot set channel itself as parent" ||
+        error.message === "Cannot set a descendant channel as parent"
+      ) {
+        return c.json(
+          errorExample(
+            "INVALID_PARENT_CHANNEL",
+            "Cannot set channel itself or a descendant channel as parent.",
+          ),
+          422,
+        );
+      }
+      if (error.message === "Channel not found") {
+        return c.json(
+          errorExample("CHANNEL_NOT_FOUND", "Channel is not found."),
+          404,
+        );
+      }
+      if (error.message === "Parent channel is not found") {
+        return c.json(
+          errorExample(
+            "PARENT_CHANNEL_NOT_FOUND",
+            "Parent channel is not found.",
+          ),
+          404,
+        );
+      }
+
+      console.warn("[PUT /channels/:id/move] failed to move channel", error);
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json({});
   },
 );
 
