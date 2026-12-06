@@ -1,4 +1,4 @@
-import { relations, sql } from "drizzle-orm";
+import { relations } from "drizzle-orm";
 import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import type { AccountId } from "#/account/model/account.js";
 import type { ChannelId } from "#/channel/model/channel.js";
@@ -20,10 +20,8 @@ export const message = pgTable("message", {
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .defaultNow()
-    .$onUpdate(() => sql`now()`)
-    .notNull(),
+  // Note: 一度も編集されていないメッセージは null
+  updatedAt: timestamp("updated_at", { withTimezone: true }),
 });
 
 export const messageRelations = relations(message, ({ one }) => ({
