@@ -1,6 +1,9 @@
+import { Option, Result } from "@mikuroxina/mini-fn";
 import { Hono } from "hono";
 import { describeRoute, resolver, validator } from "hono-openapi";
 import * as v from "valibot";
+import { DrizzleAccountRepository } from "#/account/adaptor/drizzle/accountRepository.js";
+import { DrizzleInactiveAccountRepository } from "#/account/adaptor/drizzle/inactiveAccountRepository.js";
 import {
   accountIdSchema,
   activateAccountRequestSchema,
@@ -13,8 +16,29 @@ import {
   updateNicknameRequestSchema,
   updateNicknameResponseSchema,
 } from "#/account/adaptor/validator/account.js";
+import { Account, type AccountId } from "#/account/model/account.js";
+import { EditBioService } from "#/account/service/application/editBio.js";
+import { EditNicknameService } from "#/account/service/application/editNickname.js";
+import { FetchAccountService } from "#/account/service/application/fetch.js";
+import { drizzleClient } from "#/adaptor/drizzle.js";
+import {
+  type AccountIdMiddlewareEnv,
+  accountContextMiddleware,
+} from "#/adaptor/middleware/accountContextMiddleware.js";
+import {
+  errorExample,
+  errorResponseSchema,
+} from "#/adaptor/validator/error.js";
 
-const app = new Hono();
+const app = new Hono<AccountIdMiddlewareEnv>();
+
+const accountRepository = new DrizzleAccountRepository(drizzleClient);
+const editBioService = new EditBioService(accountRepository);
+const fetchAccountService = new FetchAccountService(
+  accountRepository,
+  new DrizzleInactiveAccountRepository(drizzleClient),
+);
+const editNicknameService = new EditNicknameService(accountRepository);
 
 app.get(
   "/",
@@ -91,11 +115,38 @@ app.get(
           },
         },
       },
+      404: {
+        description: "アカウントが見つからない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("ACCOUNT_NOT_FOUND", "Account not found."),
+          },
+        },
+      },
     },
   }),
   validator("param", v.object({ id: accountIdSchema })),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { id } = c.req.valid("param");
+    const result = await fetchAccountService.fetchAccount({
+      accountId: id as AccountId,
+    });
+    if (Result.isErr(result)) {
+      return c.json(
+        errorExample("ACCOUNT_NOT_FOUND", "Account not found."),
+        404,
+      );
+    }
+
+    const account = Result.unwrap(result);
+    return c.json({
+      id: account.getId(),
+      name: account.getUsername(),
+      nickname: Option.unwrapOr(account.getUsername())(account.getNickname()),
+      bio: account.getBio(),
+      active: account instanceof Account,
+    });
   },
 );
 
@@ -136,11 +187,68 @@ app.put(
           },
         },
       },
+      401: {
+        description: "認証されていない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "UNAUTHORIZED",
+              "Authentication is required.",
+            ),
+          },
+        },
+      },
+      403: {
+        description: "有効なアカウントが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "ACCOUNT_NOT_FOUND",
+              "Active account is not found.",
+            ),
+          },
+        },
+      },
+      500: {
+        description: "内部エラー",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("INTERNAL_ERROR", "Internal server error."),
+          },
+        },
+      },
     },
   }),
+  accountContextMiddleware,
   validator("json", updateNicknameRequestSchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { nickname } = c.req.valid("json");
+    const result = await editNicknameService.handle(
+      Option.unwrap(c.get("accountId")),
+      nickname,
+    );
+
+    if (Result.isErr(result)) {
+      const error = Result.unwrapErr(result);
+      if (error.message === "Account not found") {
+        return c.json(
+          errorExample("ACCOUNT_NOT_FOUND", "Active account is not found."),
+          403,
+        );
+      }
+
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json({
+      nickname: Option.unwrap(Result.unwrap(result).getNickname()),
+    });
   },
 );
 
@@ -158,11 +266,66 @@ app.put(
           },
         },
       },
+      401: {
+        description: "認証されていない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "UNAUTHORIZED",
+              "Authentication is required.",
+            ),
+          },
+        },
+      },
+      403: {
+        description: "有効なアカウントが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "ACCOUNT_NOT_FOUND",
+              "Active account is not found.",
+            ),
+          },
+        },
+      },
+      500: {
+        description: "内部エラー",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("INTERNAL_ERROR", "Internal server error."),
+          },
+        },
+      },
     },
   }),
+  accountContextMiddleware,
   validator("json", updateBioRequestSchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { bio } = c.req.valid("json");
+    const result = await editBioService.handle(
+      Option.unwrap(c.get("accountId")),
+      bio,
+    );
+
+    if (Result.isErr(result)) {
+      const error = Result.unwrapErr(result);
+      if (error.message === "Account not found") {
+        return c.json(
+          errorExample("ACCOUNT_NOT_FOUND", "Active account is not found."),
+          403,
+        );
+      }
+
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json({ bio: Result.unwrap(result).getBio() });
   },
 );
 

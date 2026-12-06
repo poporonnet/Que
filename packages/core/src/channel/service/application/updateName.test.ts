@@ -24,28 +24,32 @@ const mockedChannelRepository = {
   saveMany: vi.fn(),
   find: vi.fn(),
   findById: vi.fn(),
+  findByName: vi.fn(),
   findAncestorsById: vi.fn(),
 } as const satisfies MockedObject<ChannelRepository>;
 
 const actorId = idGenerator.encodeWithBase32<Account>();
 
-const createChannel = (name: string) =>
+const createChannel = (name: string, isArchived = false) =>
   Channel.reconstruct({
     id: idGenerator.encodeWithBase32<Channel>(),
     name,
     topic: "",
     parentChannelId: Option.none(),
-    isArchived: false,
+    isArchived,
   });
 
 describe("UpdateChannelNameService", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
   it("チャンネル名を変更できる", async () => {
     const channel = createChannel("old-name");
     const service = new UpdateChannelNameService(mockedChannelRepository);
 
     mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
+    mockedChannelRepository.findByName.mockResolvedValue(Result.ok([]));
     mockedChannelRepository.save.mockImplementation((c) =>
       Promise.resolve(Result.ok(c)),
     );
@@ -57,8 +61,56 @@ describe("UpdateChannelNameService", () => {
     });
 
     expect(Result.isOk(result)).toBe(true);
+    if (Result.isOk(result)) {
+      expect(Result.unwrap(result)).toBe("new-name");
+    }
     expect(channel.getName()).toBe("new-name");
     expect(mockedChannelRepository.save).toHaveBeenCalledOnce();
+  });
+
+  it("アーカイブ済みチャンネルの名前は変更できない", async () => {
+    const channel = createChannel("old-name", true);
+    const service = new UpdateChannelNameService(mockedChannelRepository);
+
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
+
+    const result = await service.handle({
+      actor: actorId,
+      channelId: channel.getId(),
+      newName: "new-name",
+    });
+
+    expect(Result.isErr(result)).toBe(true);
+    if (Result.isErr(result)) {
+      expect(Result.unwrapErr(result).message).toBe("Channel is archived");
+    }
+    expect(channel.getName()).toBe("old-name");
+    expect(mockedChannelRepository.findByName).not.toHaveBeenCalled();
+    expect(mockedChannelRepository.save).not.toHaveBeenCalled();
+  });
+
+  it("別のチャンネルと同じ名前には変更できない", async () => {
+    const channel = createChannel("old-name");
+    const other = createChannel("times");
+    const service = new UpdateChannelNameService(mockedChannelRepository);
+
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
+    mockedChannelRepository.findByName.mockResolvedValue(Result.ok([other]));
+
+    const result = await service.handle({
+      actor: actorId,
+      channelId: channel.getId(),
+      newName: "times",
+    });
+
+    expect(Result.isErr(result)).toBe(true);
+    if (Result.isErr(result)) {
+      expect(Result.unwrapErr(result).message).toBe(
+        "Channel name is duplicated",
+      );
+    }
+    expect(channel.getName()).toBe("old-name");
+    expect(mockedChannelRepository.save).not.toHaveBeenCalled();
   });
 
   it("無効なチャンネル名ではエラーを返す", async () => {
@@ -66,6 +118,7 @@ describe("UpdateChannelNameService", () => {
     const service = new UpdateChannelNameService(mockedChannelRepository);
 
     mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
+    mockedChannelRepository.findByName.mockResolvedValue(Result.ok([]));
 
     const result = await service.handle({
       actor: actorId,

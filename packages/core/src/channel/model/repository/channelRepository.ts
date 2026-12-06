@@ -36,4 +36,10 @@ export interface ChannelRepository {
    * @param channelId 起点となるチャンネルのid
    */
   findAncestorsById(channelId: ChannelId): PromiseResult<Error, Channel[]>;
+
+  /**
+   * 名前が一致するチャンネルをすべて取得する。該当がなければ空配列
+   * @param name チャンネル名
+   */
+  findByName(name: string): PromiseResult<Error, Channel[]>;
 }

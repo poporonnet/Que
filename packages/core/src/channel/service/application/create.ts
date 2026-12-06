@@ -38,7 +38,13 @@ export class CreateChannelService {
         () =>
           this.#channelRepository
             .findById(Option.unwrap(args.parentChannelId))
-            .then(Result.map(() => [])),
+            .then(
+              Result.andThen((parent) =>
+                parent.isArchived()
+                  ? Result.err(new Error("Parent channel is archived"))
+                  : Result.ok([]),
+              ),
+            ),
       )
       .addMWith(
         "ancestorIds",

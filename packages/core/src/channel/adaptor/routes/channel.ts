@@ -31,9 +31,12 @@ import {
   updateParentChannelResponseSchema,
 } from "#/channel/adaptor/validator/channel.js";
 import type { Channel, ChannelId } from "#/channel/model/channel.js";
+import { ArchiveChannelService } from "#/channel/service/application/archive.js";
 import { CreateChannelService } from "#/channel/service/application/create.js";
 import { FetchChannelService } from "#/channel/service/application/fetchChannel.js";
 import { UnarchiveChannelService } from "#/channel/service/application/unarchive.js";
+import { UpdateChannelNameService } from "#/channel/service/application/updateName.js";
+import { UpdateChannelTopicService } from "#/channel/service/application/updateTopic.js";
 import { idGenerator } from "#/id/idGenerator.js";
 
 const app = new Hono<AccountIdMiddlewareEnv>();
@@ -46,6 +49,13 @@ const createChannelService = new CreateChannelService(
 const fetchChannelService = new FetchChannelService(channelRepository);
 const unarchiveChannelService = new UnarchiveChannelService(channelRepository);
 
+const updateChannelNameService = new UpdateChannelNameService(
+  channelRepository,
+);
+const updateChannelTopicService = new UpdateChannelTopicService(
+  channelRepository,
+);
+const archiveChannelService = new ArchiveChannelService(channelRepository);
 const toParentKey = (id: Option.Option<ChannelId>): string =>
   Option.unwrapOr("")(id);
 
@@ -208,6 +218,18 @@ app.post(
           },
         },
       },
+      409: {
+        description: "親チャンネルがアーカイブ済み",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "PARENT_CHANNEL_ARCHIVED",
+              "Parent channel is archived.",
+            ),
+          },
+        },
+      },
       422: {
         description: "チャンネルの階層が深すぎる",
         content: {
@@ -278,6 +300,15 @@ app.post(
           404,
         );
       }
+      if (error.message === "Parent channel is archived") {
+        return c.json(
+          errorExample(
+            "PARENT_CHANNEL_ARCHIVED",
+            "Parent channel is archived.",
+          ),
+          409,
+        );
+      }
       if (error.message === "Channel depth exceeds maximum (5)") {
         return c.json(
           errorExample("CHANNEL_DEPTH_TOO_DEEP", "Channel depth is too deep."),
@@ -310,6 +341,15 @@ app.put(
           },
         },
       },
+      404: {
+        description: "チャンネルが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("CHANNEL_NOT_FOUND", "Channel is not found."),
+          },
+        },
+      },
       409: {
         description:
           "チャンネルがアーカイブ済み、または同名のチャンネルが既に存在する",
@@ -330,12 +370,85 @@ app.put(
           },
         },
       },
+      401: {
+        description: "認証されていない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "UNAUTHORIZED",
+              "Authentication is required.",
+            ),
+          },
+        },
+      },
+      403: {
+        description: "有効なアカウントが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "ACCOUNT_NOT_FOUND",
+              "Active account is not found.",
+            ),
+          },
+        },
+      },
+      500: {
+        description: "内部エラー",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("INTERNAL_ERROR", "Internal server error."),
+          },
+        },
+      },
     },
   }),
+  accountContextMiddleware,
   validator("param", v.object({ id: channelIdSchema })),
   validator("json", updateChannelNameRequestSchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { id } = c.req.valid("param");
+    const { name } = c.req.valid("json");
+    const result = await updateChannelNameService.handle({
+      actor: Option.unwrap(c.get("accountId")),
+      channelId: id as ChannelId,
+      newName: name,
+    });
+
+    if (Result.isErr(result)) {
+      const error = Result.unwrapErr(result);
+      if (error.message === "Channel not found") {
+        return c.json(
+          errorExample("CHANNEL_NOT_FOUND", "Channel is not found."),
+          404,
+        );
+      }
+      if (error.message === "Channel is archived") {
+        return c.json(
+          errorExample("CHANNEL_ARCHIVED", "Channel is archived."),
+          409,
+        );
+      }
+      if (error.message === "Channel name is duplicated") {
+        return c.json(
+          errorExample(
+            "CHANNEL_NAME_DUPLICATED",
+            "Channel name is duplicated.",
+          ),
+          409,
+        );
+      }
+
+      console.warn("[PUT /channels/:id/name] failed to update name", error);
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json({ name: Result.unwrap(result) });
   },
 );
 
@@ -353,6 +466,39 @@ app.put(
           },
         },
       },
+      401: {
+        description: "認証されていない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "UNAUTHORIZED",
+              "Authentication is required.",
+            ),
+          },
+        },
+      },
+      403: {
+        description: "有効なアカウントが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "ACCOUNT_NOT_FOUND",
+              "Active account is not found.",
+            ),
+          },
+        },
+      },
+      404: {
+        description: "チャンネルが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("CHANNEL_NOT_FOUND", "Channel is not found."),
+          },
+        },
+      },
       409: {
         description: "チャンネルがアーカイブ済み",
         content: {
@@ -362,12 +508,52 @@ app.put(
           },
         },
       },
+      500: {
+        description: "内部エラー",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("INTERNAL_ERROR", "Internal server error."),
+          },
+        },
+      },
     },
   }),
+  accountContextMiddleware,
   validator("param", v.object({ id: channelIdSchema })),
   validator("json", updateChannelTopicRequestSchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { id } = c.req.valid("param");
+    const { topic } = c.req.valid("json");
+    const result = await updateChannelTopicService.handle({
+      actor: Option.unwrap(c.get("accountId")),
+      channelId: id as ChannelId,
+      newTopic: topic,
+    });
+
+    if (Result.isErr(result)) {
+      const error = Result.unwrapErr(result);
+      if (error.message === "Channel not found") {
+        return c.json(
+          errorExample("CHANNEL_NOT_FOUND", "Channel is not found."),
+          404,
+        );
+      }
+      if (error.message === "Cannot update topic of an archived channel") {
+        return c.json(
+          errorExample("CHANNEL_ARCHIVED", "Channel is archived."),
+          409,
+        );
+      }
+
+      console.warn("[PUT /channels/:id/topic] failed to update topic", error);
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json({ topic });
   },
 );
 
@@ -430,12 +616,76 @@ app.post(
           },
         },
       },
+      404: {
+        description: "チャンネルが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("CHANNEL_NOT_FOUND", "Channel is not found."),
+          },
+        },
+      },
+      401: {
+        description: "認証されていない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "UNAUTHORIZED",
+              "Authentication is required.",
+            ),
+          },
+        },
+      },
+      403: {
+        description: "有効なアカウントが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "ACCOUNT_NOT_FOUND",
+              "Active account is not found.",
+            ),
+          },
+        },
+      },
+      500: {
+        description: "内部エラー",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("INTERNAL_ERROR", "Internal server error."),
+          },
+        },
+      },
     },
   }),
+  accountContextMiddleware,
   validator("param", v.object({ id: channelIdSchema })),
   validator("json", archiveChannelRequestSchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { id } = c.req.valid("param");
+    const result = await archiveChannelService.handle(
+      Option.unwrap(c.get("accountId")),
+      id as ChannelId,
+    );
+
+    if (Result.isErr(result)) {
+      const error = Result.unwrapErr(result);
+      if (error.message === "Channel not found") {
+        return c.json(
+          errorExample("CHANNEL_NOT_FOUND", "Channel is not found."),
+          404,
+        );
+      }
+
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json({});
   },
 );
 

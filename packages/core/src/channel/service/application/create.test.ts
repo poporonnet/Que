@@ -18,6 +18,7 @@ const mockedChannelRepository = {
   saveMany: vi.fn(),
   find: vi.fn(),
   findById: vi.fn(),
+  findByName: vi.fn(),
   findAncestorsById: vi.fn(),
 } as const satisfies MockedObject<ChannelRepository>;
 
@@ -92,6 +93,33 @@ describe("CreateChannelService", () => {
     expect(
       mockedChannelRepository.save.mock.calls[0][0].getParentChannelId(),
     ).toEqual(Option.some(parent.getId()));
+  });
+
+  it("親チャンネルがアーカイブ済みの場合は保存しない", async () => {
+    const parent = Channel.reconstruct({
+      id: idGenerator.encodeWithBase32<Channel>(),
+      name: "parent",
+      topic: "",
+      parentChannelId: Option.none(),
+      isArchived: true,
+    });
+    const service = new CreateChannelService(
+      idGenerator,
+      mockedChannelRepository,
+    );
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(parent));
+
+    const result = await service.handle({
+      actor: idGenerator.encodeWithBase32<Account>(),
+      name: "child",
+      topic: "",
+      parentChannelId: Option.some(parent.getId()),
+    });
+
+    expect(Result.isErr(result)).toBe(true);
+    expect(Result.unwrapErr(result).message).toBe("Parent channel is archived");
+    expect(mockedChannelRepository.findAncestorsById).not.toHaveBeenCalled();
+    expect(mockedChannelRepository.save).not.toHaveBeenCalled();
   });
 
   it("親チャンネルが存在しない場合は保存しない", async () => {

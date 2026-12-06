@@ -1,4 +1,4 @@
-import { Result } from "@mikuroxina/mini-fn";
+import { Cat, Promise, Result } from "@mikuroxina/mini-fn";
 import type { Account, AccountId } from "#/account/model/account.js";
 import type {
   InactiveAccount,
@@ -20,6 +20,20 @@ export class FetchAccountService {
   ) {
     this.#accountRepository = accountRepository;
     this.#inactiveAccountRepository = inactiveAccountRepository;
+  }
+
+  async fetchAccounts(): PromiseResult<Error, (Account | InactiveAccount)[]> {
+    const monad = Promise.monadT(Result.traversableMonad<Error>());
+
+    return Cat.doT(monad)
+      .addM("accounts", this.#accountRepository.findAll())
+      .addMWith("inactiveAccounts", () =>
+        this.#inactiveAccountRepository.findAll(),
+      )
+      .finish(({ accounts, inactiveAccounts }) => [
+        ...accounts,
+        ...inactiveAccounts,
+      ]);
   }
 
   async fetchAccount(args: {

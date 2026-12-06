@@ -95,6 +95,17 @@ export class DrizzleChannelRepository implements ChannelRepository {
     }
   }
 
+  async findByName(name: string): PromiseResult<Error, Channel[]> {
+    try {
+      const rows = await this.#db.query.channel.findMany({
+        where: eq(channelTable.name, name),
+      });
+      return Result.ok(rows.map((row) => this.#deserialize(row)));
+    } catch (e) {
+      return Result.err(e as Error);
+    }
+  }
+
   async findById(channelId: ChannelId): PromiseResult<Error, Channel> {
     try {
       const row = await this.#db.query.channel.findFirst({
