@@ -40,7 +40,10 @@ const createChannel = () =>
   });
 
 describe("UnarchiveChannelService", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockedChannelRepository.findAncestorsById.mockResolvedValue(Result.ok([]));
+  });
 
   it("チャンネルのアーカイブを解除できる", async () => {
     const channel = createChannel();

@@ -16,7 +16,17 @@ export class UnarchiveChannelDomainService {
 
     return Cat.doT(monad)
       .addM(
-        "descendants",
+        "ancestors",
+        this.#channelRepository.findAncestorsById(channel.getId()),
+      )
+      .runWith(({ ancestors }) =>
+        Promise.resolve(
+          ancestors.some((ancestor) => ancestor.isArchived())
+            ? Result.err(new Error("Ancestor channel is archived"))
+            : Result.ok([]),
+        ),
+      )
+      .addMWith("descendants", () =>
         this.#channelRepository.find(
           Option.some(channel.getId()),
           Option.none(),
