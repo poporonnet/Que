@@ -43,7 +43,10 @@ const createChannel = (
   });
 
 describe("UnarchiveChannelDomainService", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockedChannelRepository.findAncestorsById.mockResolvedValue(Result.ok([]));
+  });
 
   it("チャンネルのアーカイブを解除できる", async () => {
     const channel = createChannel();
@@ -87,6 +90,25 @@ describe("UnarchiveChannelDomainService", () => {
 
     expect(Result.isOk(result)).toBe(true);
     expect(channel.isArchived()).toBe(false);
+  });
+
+  it("祖先がアーカイブ済みの場合は解除せずエラーになる", async () => {
+    const parent = createChannel(Option.none(), true);
+    const channel = createChannel(Option.some(parent.getId()));
+    const service = new UnarchiveChannelDomainService(mockedChannelRepository);
+
+    mockedChannelRepository.findAncestorsById.mockResolvedValue(
+      Result.ok([parent]),
+    );
+
+    const result = await service.handle(channel, actorId);
+
+    expect(Result.isErr(result)).toBe(true);
+    expect(Result.unwrapErr(result).message).toBe(
+      "Ancestor channel is archived",
+    );
+    expect(channel.isArchived()).toBe(true);
+    expect(mockedChannelRepository.find).not.toHaveBeenCalled();
   });
 
   it("find がエラーを返した場合はエラーになる", async () => {
