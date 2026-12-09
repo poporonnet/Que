@@ -1,16 +1,8 @@
 import { Option, Result } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
-import {
-  beforeEach,
-  describe,
-  expect,
-  it,
-  type MockedObject,
-  vi,
-} from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Account } from "#/account/model/account.js";
 import { Channel } from "#/channel/model/channel.js";
-import type { ChannelRepository } from "#/channel/model/repository/channelRepository.js";
 import { MoveChannelDomainService } from "./moveChannel.js";
 
 const idGenerator = new SnowflakeIdGenerator({
@@ -21,16 +13,7 @@ const idGenerator = new SnowflakeIdGenerator({
 
 const ACTOR = idGenerator.encodeWithBase32<Account>();
 
-const mockedChannelRepository = {
-  save: vi.fn(),
-  saveMany: vi.fn(),
-  find: vi.fn(),
-  findById: vi.fn(),
-  findByName: vi.fn(),
-  findAncestorsById: vi.fn(),
-} as const satisfies MockedObject<ChannelRepository>;
-
-const service = new MoveChannelDomainService(mockedChannelRepository);
+const service = new MoveChannelDomainService();
 
 function makeChannel(): Channel {
   return Result.unwrap(
@@ -58,30 +41,35 @@ function makeAncestors(count: number): Channel[] {
 }
 
 describe("MoveChannelDomainService", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it("トップレベルに移動できる", async () => {
     const channel = makeChannel();
+    const ancestors: Channel[] = [];
+    const descendants: Channel[] = [];
 
-    const result = await service.handle(channel, ACTOR, Option.none());
+    const result = await service.handle(
+      channel,
+      ACTOR,
+      Option.none(),
+      ancestors,
+      descendants,
+    );
 
     expect(Result.isOk(result)).toBe(true);
     expect(Option.isNone(channel.getParentChannelId())).toBe(true);
-    expect(mockedChannelRepository.findById).not.toHaveBeenCalled();
   });
 
   it("別の親チャンネルに移動できる", async () => {
     const channel = makeChannel();
     const newParent = makeChannel();
-    mockedChannelRepository.findById.mockResolvedValue(Result.ok(newParent));
-    mockedChannelRepository.findAncestorsById.mockResolvedValue(Result.ok([]));
+    const ancestors: Channel[] = [];
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
       ACTOR,
-      Option.some(newParent.getId()),
+      Option.some(newParent),
+      ancestors,
+      descendants,
     );
 
     expect(Result.isOk(result)).toBe(true);
@@ -94,10 +82,16 @@ describe("MoveChannelDomainService", () => {
     const channel = makeChannel();
     channel.pullEvents();
     const newParent = makeChannel();
-    mockedChannelRepository.findById.mockResolvedValue(Result.ok(newParent));
-    mockedChannelRepository.findAncestorsById.mockResolvedValue(Result.ok([]));
+    const ancestors: Channel[] = [];
+    const descendants: Channel[] = [];
 
-    await service.handle(channel, ACTOR, Option.some(newParent.getId()));
+    await service.handle(
+      channel,
+      ACTOR,
+      Option.some(newParent),
+      ancestors,
+      descendants,
+    );
 
     const events = channel.pullEvents();
     expect(events).toHaveLength(1);
@@ -113,14 +107,15 @@ describe("MoveChannelDomainService", () => {
       parentChannelId: Option.none(),
       isArchived: true,
     });
-    mockedChannelRepository.findById.mockResolvedValue(
-      Result.ok(archivedParent),
-    );
+    const ancestors: Channel[] = [];
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
       ACTOR,
-      Option.some(archivedParent.getId()),
+      Option.some(archivedParent),
+      ancestors,
+      descendants,
     );
 
     expect(Result.isErr(result)).toBe(true);
@@ -129,32 +124,86 @@ describe("MoveChannelDomainService", () => {
   it("深さが最大(5)を超える場合はエラーになる", async () => {
     const channel = makeChannel();
     const newParent = makeChannel();
-    mockedChannelRepository.findById.mockResolvedValue(Result.ok(newParent));
-    mockedChannelRepository.findAncestorsById.mockResolvedValue(
-      Result.ok(makeAncestors(5)),
-    );
+    const ancestors = makeAncestors(4);
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
       ACTOR,
-      Option.some(newParent.getId()),
+      Option.some(newParent),
+      ancestors,
+      descendants,
     );
 
     expect(Result.isErr(result)).toBe(true);
+    expect(Result.unwrapErr(result).message).toBe(
+      "Channel depth exceeds maximum",
+    );
   });
 
   it("深さが最大(5)ちょうどの場合は移動できる", async () => {
     const channel = makeChannel();
     const newParent = makeChannel();
-    mockedChannelRepository.findById.mockResolvedValue(Result.ok(newParent));
-    mockedChannelRepository.findAncestorsById.mockResolvedValue(
-      Result.ok(makeAncestors(4)),
-    );
+    const ancestors = makeAncestors(3);
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
       ACTOR,
-      Option.some(newParent.getId()),
+      Option.some(newParent),
+      ancestors,
+      descendants,
+    );
+
+    expect(Result.isOk(result)).toBe(true);
+  });
+
+  it("子孫を含めると深さが最大(5)を超える場合はエラーになる", async () => {
+    const channel = makeChannel();
+    const child = Channel.reconstruct({
+      id: idGenerator.encodeWithBase32<Channel>(),
+      name: "child",
+      topic: "",
+      parentChannelId: Option.some(channel.getId()),
+      isArchived: false,
+    });
+    const newParent = makeChannel();
+    const ancestors = makeAncestors(3);
+    const descendants = [child];
+
+    const result = await service.handle(
+      channel,
+      ACTOR,
+      Option.some(newParent),
+      ancestors,
+      descendants,
+    );
+
+    expect(Result.isErr(result)).toBe(true);
+    expect(Result.unwrapErr(result).message).toBe(
+      "Channel depth exceeds maximum",
+    );
+  });
+
+  it("子孫を含めて深さが最大(5)ちょうどの場合は移動できる", async () => {
+    const channel = makeChannel();
+    const child = Channel.reconstruct({
+      id: idGenerator.encodeWithBase32<Channel>(),
+      name: "child",
+      topic: "",
+      parentChannelId: Option.some(channel.getId()),
+      isArchived: false,
+    });
+    const newParent = makeChannel();
+    const ancestors = makeAncestors(2);
+    const descendants = [child];
+
+    const result = await service.handle(
+      channel,
+      ACTOR,
+      Option.some(newParent),
+      ancestors,
+      descendants,
     );
 
     expect(Result.isOk(result)).toBe(true);
@@ -162,45 +211,32 @@ describe("MoveChannelDomainService", () => {
 
   it("自分自身を親に指定するとエラーになる", async () => {
     const channel = makeChannel();
+    const ancestors: Channel[] = [];
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
       ACTOR,
-      Option.some(channel.getId()),
+      Option.some(channel),
+      ancestors,
+      descendants,
     );
 
     expect(Result.isErr(result)).toBe(true);
-    expect(mockedChannelRepository.findById).not.toHaveBeenCalled();
   });
 
   it("自分を祖先に持つチャンネル(子孫)を親に指定するとエラーになる", async () => {
     const channel = makeChannel();
     const descendant = makeChannel();
-    mockedChannelRepository.findById.mockResolvedValue(Result.ok(descendant));
-    mockedChannelRepository.findAncestorsById.mockResolvedValue(
-      Result.ok([channel]),
-    );
+    const ancestors = [channel];
+    const descendants: Channel[] = [];
 
     const result = await service.handle(
       channel,
       ACTOR,
-      Option.some(descendant.getId()),
-    );
-
-    expect(Result.isErr(result)).toBe(true);
-  });
-
-  it("findById がエラーを返した場合はエラーになる", async () => {
-    const channel = makeChannel();
-    const newParentId = idGenerator.encodeWithBase32<Channel>();
-    mockedChannelRepository.findById.mockResolvedValue(
-      Result.err(new Error("repository error")),
-    );
-
-    const result = await service.handle(
-      channel,
-      ACTOR,
-      Option.some(newParentId),
+      Option.some(descendant),
+      ancestors,
+      descendants,
     );
 
     expect(Result.isErr(result)).toBe(true);
