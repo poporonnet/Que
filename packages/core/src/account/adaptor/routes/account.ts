@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { describeRoute, resolver, validator } from "hono-openapi";
 import * as v from "valibot";
 import { DrizzleAccountRepository } from "#/account/adaptor/drizzle/accountRepository.js";
+import { DrizzleInactiveAccountRepository } from "#/account/adaptor/drizzle/inactiveAccountRepository.js";
 import {
   accountIdSchema,
   activateAccountRequestSchema,
@@ -15,8 +16,10 @@ import {
   updateNicknameRequestSchema,
   updateNicknameResponseSchema,
 } from "#/account/adaptor/validator/account.js";
+import { Account, type AccountId } from "#/account/model/account.js";
 import { EditBioService } from "#/account/service/application/editBio.js";
 import { EditNicknameService } from "#/account/service/application/editNickname.js";
+import { FetchAccountService } from "#/account/service/application/fetch.js";
 import { drizzleClient } from "#/adaptor/drizzle.js";
 import {
   type AccountIdMiddlewareEnv,
@@ -31,6 +34,10 @@ const app = new Hono<AccountIdMiddlewareEnv>();
 
 const accountRepository = new DrizzleAccountRepository(drizzleClient);
 const editBioService = new EditBioService(accountRepository);
+const fetchAccountService = new FetchAccountService(
+  accountRepository,
+  new DrizzleInactiveAccountRepository(drizzleClient),
+);
 const editNicknameService = new EditNicknameService(accountRepository);
 
 app.get(
@@ -108,11 +115,38 @@ app.get(
           },
         },
       },
+      404: {
+        description: "アカウントが見つからない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("ACCOUNT_NOT_FOUND", "Account not found."),
+          },
+        },
+      },
     },
   }),
   validator("param", v.object({ id: accountIdSchema })),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { id } = c.req.valid("param");
+    const result = await fetchAccountService.fetchAccount({
+      accountId: id as AccountId,
+    });
+    if (Result.isErr(result)) {
+      return c.json(
+        errorExample("ACCOUNT_NOT_FOUND", "Account not found."),
+        404,
+      );
+    }
+
+    const account = Result.unwrap(result);
+    return c.json({
+      id: account.getId(),
+      name: account.getUsername(),
+      nickname: Option.unwrapOr(account.getUsername())(account.getNickname()),
+      bio: account.getBio(),
+      active: account instanceof Account,
+    });
   },
 );
 
