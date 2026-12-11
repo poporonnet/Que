@@ -28,7 +28,7 @@
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.6.28",
     "@hono/node-server": "2.1.11",
-    "@valibot/to-json-schema": "1.8.0",
+    "@valibot/to-json-schema": "1.8.1",
     "@hono/standard-validator": "0.4.1",
     "@mikuroxina/mini-fn": "7.4.1",
     "@octokit/rest": "22.0.1",
