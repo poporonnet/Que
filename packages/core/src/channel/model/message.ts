@@ -1,4 +1,4 @@
-import { Result } from "@mikuroxina/mini-fn";
+import { Option, Result } from "@mikuroxina/mini-fn";
 import type { ID } from "@poporonnet/snowflakegen";
 import * as v from "valibot";
 import type { AccountId } from "#/account/model/account.js";
@@ -24,8 +24,15 @@ export interface MessageConstructorArgs {
 
   channelId: ChannelId;
   authorId: AccountId;
+
+  createdAt: Date;
+  // Note: 一度も編集されていないメッセージは None
+  updatedAt: Option.Option<Date>;
 }
-export type CreateMessageArgs = Omit<MessageConstructorArgs, "authorId"> & {
+export type CreateMessageArgs = Omit<
+  MessageConstructorArgs,
+  "authorId" | "createdAt" | "updatedAt"
+> & {
   actor: AccountId;
 };
 
@@ -38,6 +45,8 @@ export class Message {
   readonly #channelId: ChannelId;
   readonly #authorId: AccountId;
   #text: string;
+  readonly #createdAt: Date;
+  #updatedAt: Option.Option<Date>;
 
   private constructor(
     args: MessageConstructorArgs,
@@ -47,6 +56,8 @@ export class Message {
     this.#channelId = args.channelId;
     this.#authorId = args.authorId;
     this.#text = args.text;
+    this.#createdAt = args.createdAt;
+    this.#updatedAt = args.updatedAt;
 
     this.#events = events;
   }
@@ -87,6 +98,8 @@ export class Message {
           channelId: args.channelId,
           authorId: args.actor,
           text: parsedRes.output.text,
+          createdAt: createdEvent.timestamp,
+          updatedAt: Option.none(),
         },
         [createdEvent],
       ),
@@ -113,6 +126,7 @@ export class Message {
       eventName: "message.edited",
       changes: { before: oldText, after: this.#text },
     });
+    this.#updatedAt = Option.some(editedEvent.timestamp);
     this.#events.push(editedEvent);
 
     return Result.ok(undefined);
@@ -149,5 +163,13 @@ export class Message {
 
   getText(): string {
     return this.#text;
+  }
+
+  getCreatedAt(): Date {
+    return this.#createdAt;
+  }
+
+  getUpdatedAt(): Option.Option<Date> {
+    return this.#updatedAt;
   }
 }

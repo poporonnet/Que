@@ -43,6 +43,8 @@ const createMessage = (channel: Channel) =>
     text: "Hello, world!",
     channelId: channel.getId(),
     authorId: actorId,
+    createdAt: new Date(),
+    updatedAt: Option.none(),
   });
 
 describe("FetchMessageService", () => {

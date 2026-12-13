@@ -1,4 +1,4 @@
-import { Result } from "@mikuroxina/mini-fn";
+import { Option, Result } from "@mikuroxina/mini-fn";
 import { DefaultClock, SnowflakeIdGenerator } from "@poporonnet/snowflakegen";
 import { describe, expect, it, vi } from "vitest";
 import type { AccountId } from "#/account/model/account.js";
@@ -266,6 +266,57 @@ describe("edit", () => {
     const [event] = msg.pullEvents();
     expect(event.changes.before).toBe("old text");
     expect(event.changes.after).toBe("new text");
+  });
+});
+
+describe("createdAt / updatedAt", () => {
+  it("新規作成直後は createdAt が設定され、updatedAt は None", () => {
+    const before = new Date();
+    const msg = Result.unwrap(makeMessage());
+    const after = new Date();
+
+    expect(msg.getCreatedAt().getTime()).toBeGreaterThanOrEqual(
+      before.getTime(),
+    );
+    expect(msg.getCreatedAt().getTime()).toBeLessThanOrEqual(after.getTime());
+    expect(Option.isNone(msg.getUpdatedAt())).toBe(true);
+  });
+
+  it("編集すると updatedAt が Some になり、createdAt は変わらない", () => {
+    const msg = Result.unwrap(makeMessage());
+    const createdAt = msg.getCreatedAt();
+
+    msg.edit("edited text");
+
+    expect(Option.isSome(msg.getUpdatedAt())).toBe(true);
+    expect(Option.unwrap(msg.getUpdatedAt()).getTime()).toBeGreaterThanOrEqual(
+      createdAt.getTime(),
+    );
+    expect(msg.getCreatedAt()).toBe(createdAt);
+  });
+
+  it("編集に失敗した場合 updatedAt は None のまま", () => {
+    const msg = Result.unwrap(makeMessage());
+
+    expect(Result.isErr(msg.edit(""))).toBe(true);
+
+    expect(Option.isNone(msg.getUpdatedAt())).toBe(true);
+  });
+
+  it("reconstruct で渡した時刻を保持する", () => {
+    const createdAt = new Date("2026-05-06T01:37:00.000Z");
+    const updatedAt = new Date("2026-05-06T02:00:00.000Z");
+    const msg = Message.reconstruct({
+      id: MESSAGE_ID,
+      text: "hello",
+      channelId: CHANNEL_ID,
+      authorId: ACTOR,
+      createdAt,
+      updatedAt: Option.some(updatedAt),
+    });
+
+    expect(msg.getCreatedAt()).toBe(createdAt);
+    expect(Option.unwrap(msg.getUpdatedAt())).toBe(updatedAt);
   });
 });
 
