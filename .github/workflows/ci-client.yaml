@@ -2,8 +2,6 @@ name: CI (client)
 
 on:
   pull_request:
-    paths:
-      - packages/client/**
 
 jobs:
   check:
