@@ -2,12 +2,10 @@ name: CI (core)
 
 on:
   pull_request:
-    paths:
-      - packages/core/**
 
 jobs:
   check:
-    name: Code check
+    name: Code check (core)
     runs-on: ubuntu-latest
     defaults:
       run:
