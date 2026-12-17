@@ -4,6 +4,7 @@ import { describeRoute, resolver, validator } from "hono-openapi";
 import * as v from "valibot";
 import { DrizzleAccountRepository } from "#/account/adaptor/drizzle/accountRepository.js";
 import { DrizzleInactiveAccountRepository } from "#/account/adaptor/drizzle/inactiveAccountRepository.js";
+import { DrizzlePendingAccountRepository } from "#/account/adaptor/drizzle/pendingAccountRepository.js";
 import {
   accountIdSchema,
   activateAccountRequestSchema,
@@ -17,20 +18,26 @@ import {
   updateNicknameResponseSchema,
 } from "#/account/adaptor/validator/account.js";
 import { Account, type AccountId } from "#/account/model/account.js";
+import { ActivateAccountService } from "#/account/service/application/activate.js";
 import { EditBioService } from "#/account/service/application/editBio.js";
 import { EditNicknameService } from "#/account/service/application/editNickname.js";
 import { FetchAccountService } from "#/account/service/application/fetch.js";
+import { EnsureAccountNameUniqueDomainService } from "#/account/service/domain/ensureAccountNameUnique.js";
 import { drizzleClient } from "#/adaptor/drizzle.js";
 import {
   type AccountIdMiddlewareEnv,
   accountContextMiddleware,
 } from "#/adaptor/middleware/accountContextMiddleware.js";
 import {
+  type PendingAccountIdMiddlewareEnv,
+  pendingAccountContextMiddleware,
+} from "#/adaptor/middleware/pendingAccountContextMiddleware.js";
+import {
   errorExample,
   errorResponseSchema,
 } from "#/adaptor/validator/error.js";
 
-const app = new Hono<AccountIdMiddlewareEnv>();
+const app = new Hono<AccountIdMiddlewareEnv & PendingAccountIdMiddlewareEnv>();
 
 const accountRepository = new DrizzleAccountRepository(drizzleClient);
 const editBioService = new EditBioService(accountRepository);
@@ -39,6 +46,11 @@ const fetchAccountService = new FetchAccountService(
   new DrizzleInactiveAccountRepository(drizzleClient),
 );
 const editNicknameService = new EditNicknameService(accountRepository);
+const activateAccountService = new ActivateAccountService(
+  new DrizzlePendingAccountRepository(drizzleClient),
+  accountRepository,
+  new EnsureAccountNameUniqueDomainService(accountRepository),
+);
 
 app.get(
   "/",
@@ -165,11 +177,109 @@ app.post(
           },
         },
       },
+      400: {
+        description: "アカウント名が不正",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "INVALID_ACCOUNT_NAME",
+              "Invalid account name.",
+            ),
+          },
+        },
+      },
+      401: {
+        description: "認証されていない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "UNAUTHORIZED",
+              "Authentication is required.",
+            ),
+          },
+        },
+      },
+      403: {
+        description: "仮登録アカウントが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "PENDING_ACCOUNT_NOT_FOUND",
+              "Pending account is not found.",
+            ),
+          },
+        },
+      },
+      409: {
+        description: "アカウント名が既に使用されている",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "ACCOUNT_NAME_ALREADY_TAKEN",
+              "Account name is already taken.",
+            ),
+          },
+        },
+      },
+      500: {
+        description: "内部エラー",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("INTERNAL_ERROR", "Internal server error."),
+          },
+        },
+      },
     },
   }),
+  pendingAccountContextMiddleware,
   validator("json", activateAccountRequestSchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { name } = c.req.valid("json");
+    const result = await activateAccountService.handle(
+      Option.unwrap(c.get("pendingAccountId")),
+      name,
+    );
+
+    if (Result.isErr(result)) {
+      const error = Result.unwrapErr(result);
+      if (error.message === "PendingAccount not found") {
+        return c.json(
+          errorExample(
+            "PENDING_ACCOUNT_NOT_FOUND",
+            "Pending account is not found.",
+          ),
+          403,
+        );
+      }
+      if (error.message === "Account name already taken") {
+        return c.json(
+          errorExample(
+            "ACCOUNT_NAME_ALREADY_TAKEN",
+            "Account name is already taken.",
+          ),
+          409,
+        );
+      }
+      if (error.message === "Invalid account name") {
+        return c.json(
+          errorExample("INVALID_ACCOUNT_NAME", "Invalid account name."),
+          400,
+        );
+      }
+
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    const account = Result.unwrap(result);
+    return c.json({ id: account.getId(), name: account.getUsername() });
   },
 );
 
