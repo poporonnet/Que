@@ -3,9 +3,7 @@ import { idGenerator } from "#/id/idGenerator.js";
 import type { DomainEvent, DomainEventNameOf } from "#/types/event.js";
 
 export type MessageEvent =
-  | MessageCreatedEvent
-  | MessageEditedEvent
-  | MessageDeletedEvent;
+  MessageCreatedEvent | MessageEditedEvent | MessageDeletedEvent;
 
 export type MessageEventName = DomainEventNameOf<MessageEvent>;
 
