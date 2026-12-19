@@ -28,7 +28,7 @@ export class DrizzleMessageRepository implements MessageRepository {
   #deserialize(
     row: Pick<
       InferSelectModel<typeof messageTable>,
-      "id" | "channelId" | "authorId" | "text"
+      "id" | "channelId" | "authorId" | "text" | "createdAt" | "updatedAt"
     >,
   ): Message {
     return Message.reconstruct({
@@ -36,6 +36,9 @@ export class DrizzleMessageRepository implements MessageRepository {
       channelId: row.channelId,
       authorId: row.authorId,
       text: row.text,
+      createdAt: row.createdAt,
+      updatedAt:
+        row.updatedAt !== null ? Option.some(row.updatedAt) : Option.none(),
     });
   }
 
@@ -48,10 +51,17 @@ export class DrizzleMessageRepository implements MessageRepository {
           channelId: message.getChannelId(),
           authorId: message.getAuthorId(),
           text: message.getText(),
+          createdAt: message.getCreatedAt(),
+          updatedAt: Option.unwrapOr<Date | null>(null)(message.getUpdatedAt()),
         })
         .onConflictDoUpdate({
           target: messageTable.id,
-          set: { text: message.getText() },
+          set: {
+            text: message.getText(),
+            updatedAt: Option.unwrapOr<Date | null>(null)(
+              message.getUpdatedAt(),
+            ),
+          },
         });
       return Result.ok(message);
     } catch (e) {

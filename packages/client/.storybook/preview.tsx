@@ -32,7 +32,6 @@ const preview: Preview = {
     theme: {
       name: "Theme",
       description: "Mantine color scheme",
-      defaultValue: "light",
       toolbar: {
         icon: "mirror",
         items: [
@@ -43,6 +42,7 @@ const preview: Preview = {
     },
   },
   tags: ["autodocs"],
+  initialGlobals: { theme: "dark" },
 };
 
 export default preview;

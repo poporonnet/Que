@@ -74,7 +74,7 @@ export class Channel {
 
     // Note: 自分自身を含まないので4
     if (args.ancestors.length > 4) {
-      return Result.err(new Error("Channel depth exceeds maximum (5)"));
+      return Result.err(new Error("Channel depth exceeds maximum"));
     }
 
     if (Option.isSome(args.parentChannelId)) {
