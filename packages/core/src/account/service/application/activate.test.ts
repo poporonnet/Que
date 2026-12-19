@@ -12,6 +12,7 @@ import { Account } from "#/account/model/account.js";
 import { PendingAccount } from "#/account/model/pendingAccount.js";
 import type {
   AccountRepository,
+  ActivateAccountRepository,
   PendingAccountRepository,
 } from "#/account/model/repository/account.js";
 import { EnsureAccountNameUniqueDomainService } from "#/account/service/domain/ensureAccountNameUnique.js";
@@ -51,6 +52,10 @@ const mockedAccountRepository = {
   delete: vi.fn(),
 } as const satisfies MockedObject<AccountRepository>;
 
+const mockedActivateAccountRepository = {
+  commit: vi.fn(),
+} as const satisfies MockedObject<ActivateAccountRepository>;
+
 const ensureAccountNameUnique = new EnsureAccountNameUniqueDomainService(
   mockedAccountRepository,
 );
@@ -63,21 +68,18 @@ describe("ActivateAccountService", () => {
     const pendingAccount = PendingAccount.new(pendingAccountId, "auth-user-id");
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
-      mockedAccountRepository,
       ensureAccountNameUnique,
+      mockedActivateAccountRepository,
     );
 
     mockedPendingAccountRepository.findById.mockResolvedValue(
       Result.ok(pendingAccount),
     );
-    mockedPendingAccountRepository.delete.mockResolvedValue(
-      Result.ok(undefined),
-    );
     mockedAccountRepository.findByName.mockResolvedValue(
       Result.err(new Error("Account not found")),
     );
-    mockedAccountRepository.save.mockImplementation((account: Account) =>
-      Promise.resolve(Result.ok(account)),
+    mockedActivateAccountRepository.commit.mockImplementation(
+      (account: Account) => Promise.resolve(Result.ok(account)),
     );
 
     const result = await service.handle(pendingAccount.getId(), "newuser");
@@ -86,16 +88,15 @@ describe("ActivateAccountService", () => {
     const account = Result.unwrap(result);
     expect(account).toBeInstanceOf(Account);
     expect(account.getUsername()).toBe("newuser");
-    expect(mockedPendingAccountRepository.delete).toHaveBeenCalledOnce();
-    expect(mockedAccountRepository.save).toHaveBeenCalledOnce();
+    expect(mockedActivateAccountRepository.commit).toHaveBeenCalledOnce();
   });
 
   it("存在しない仮アカウントの場合はエラーを返す", async () => {
     const pendingAccountId = idGenerator.encodeWithBase32<PendingAccount>();
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
-      mockedAccountRepository,
       ensureAccountNameUnique,
+      mockedActivateAccountRepository,
     );
 
     mockedPendingAccountRepository.findById.mockResolvedValue(
@@ -105,8 +106,7 @@ describe("ActivateAccountService", () => {
     const result = await service.handle(pendingAccountId, "newuser");
 
     expect(Result.isErr(result)).toBe(true);
-    expect(mockedPendingAccountRepository.delete).not.toHaveBeenCalled();
-    expect(mockedAccountRepository.save).not.toHaveBeenCalled();
+    expect(mockedActivateAccountRepository.commit).not.toHaveBeenCalled();
   });
 
   it("すでに使用されているアカウント名の場合はエラーを返す", async () => {
@@ -114,8 +114,8 @@ describe("ActivateAccountService", () => {
     const pendingAccount = PendingAccount.new(pendingAccountId, "auth-user-id");
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
-      mockedAccountRepository,
       ensureAccountNameUnique,
+      mockedActivateAccountRepository,
     );
 
     mockedPendingAccountRepository.findById.mockResolvedValue(
@@ -128,8 +128,7 @@ describe("ActivateAccountService", () => {
     const result = await service.handle(pendingAccount.getId(), "takenuser");
 
     expect(Result.isErr(result)).toBe(true);
-    expect(mockedPendingAccountRepository.delete).not.toHaveBeenCalled();
-    expect(mockedAccountRepository.save).not.toHaveBeenCalled();
+    expect(mockedActivateAccountRepository.commit).not.toHaveBeenCalled();
   });
 
   it("無効なアカウント名の場合はエラーを返す", async () => {
@@ -137,8 +136,8 @@ describe("ActivateAccountService", () => {
     const pendingAccount = PendingAccount.new(pendingAccountId, "auth-user-id");
     const service = new ActivateAccountService(
       mockedPendingAccountRepository,
-      mockedAccountRepository,
       ensureAccountNameUnique,
+      mockedActivateAccountRepository,
     );
 
     mockedPendingAccountRepository.findById.mockResolvedValue(
@@ -151,7 +150,6 @@ describe("ActivateAccountService", () => {
     const result = await service.handle(pendingAccount.getId(), "ab");
 
     expect(Result.isErr(result)).toBe(true);
-    expect(mockedPendingAccountRepository.delete).not.toHaveBeenCalled();
-    expect(mockedAccountRepository.save).not.toHaveBeenCalled();
+    expect(mockedActivateAccountRepository.commit).not.toHaveBeenCalled();
   });
 });

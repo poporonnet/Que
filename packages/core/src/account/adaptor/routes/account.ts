@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { describeRoute, resolver, validator } from "hono-openapi";
 import * as v from "valibot";
 import { DrizzleAccountRepository } from "#/account/adaptor/drizzle/accountRepository.js";
+import { DrizzleActivateAccountRepository } from "#/account/adaptor/drizzle/activateAccountRepository.js";
 import { DrizzleInactiveAccountRepository } from "#/account/adaptor/drizzle/inactiveAccountRepository.js";
 import { DrizzlePendingAccountRepository } from "#/account/adaptor/drizzle/pendingAccountRepository.js";
 import {
@@ -46,12 +47,15 @@ const fetchAccountService = new FetchAccountService(
   new DrizzleInactiveAccountRepository(drizzleClient),
 );
 const editNicknameService = new EditNicknameService(accountRepository);
+
+const activateAccountRepository = new DrizzleActivateAccountRepository(
+  drizzleClient,
+);
 const activateAccountService = new ActivateAccountService(
   new DrizzlePendingAccountRepository(drizzleClient),
-  accountRepository,
   new EnsureAccountNameUniqueDomainService(accountRepository),
+  activateAccountRepository,
 );
-
 app.get(
   "/",
   describeRoute({
@@ -241,10 +245,9 @@ app.post(
   async (c) => {
     const { name } = c.req.valid("json");
     const result = await activateAccountService.handle(
-      Option.unwrap(c.get("pendingAccountId")),
+      c.get("pendingAccountId"),
       name,
     );
-
     if (Result.isErr(result)) {
       const error = Result.unwrapErr(result);
       if (error.message === "PendingAccount not found") {
@@ -263,12 +266,6 @@ app.post(
             "Account name is already taken.",
           ),
           409,
-        );
-      }
-      if (error.message === "Invalid account name") {
-        return c.json(
-          errorExample("INVALID_ACCOUNT_NAME", "Invalid account name."),
-          400,
         );
       }
 

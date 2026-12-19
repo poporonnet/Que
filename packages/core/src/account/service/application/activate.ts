@@ -2,25 +2,25 @@ import { Cat, Promise, Result } from "@mikuroxina/mini-fn";
 import type { Account } from "#/account/model/account.js";
 import type { PendingAccountId } from "#/account/model/pendingAccount.js";
 import type {
-  AccountRepository,
+  ActivateAccountRepository,
   PendingAccountRepository,
 } from "#/account/model/repository/account.js";
 import type { EnsureAccountNameUniqueDomainService } from "#/account/service/domain/ensureAccountNameUnique.js";
 import type { PromiseResult } from "#/types/miniFn.js";
 
 export class ActivateAccountService {
-  readonly #accountRepository: AccountRepository;
   readonly #pendingAccountRepository: PendingAccountRepository;
   readonly #ensureAccountNameUnique: EnsureAccountNameUniqueDomainService;
+  readonly #activateAccountRepository: ActivateAccountRepository;
 
   constructor(
     pendingAccountRepository: PendingAccountRepository,
-    accountRepository: AccountRepository,
     ensureAccountNameUniqueService: EnsureAccountNameUniqueDomainService,
+    activateAccountRepository: ActivateAccountRepository,
   ) {
-    this.#accountRepository = accountRepository;
     this.#pendingAccountRepository = pendingAccountRepository;
     this.#ensureAccountNameUnique = ensureAccountNameUniqueService;
+    this.#activateAccountRepository = activateAccountRepository;
   }
 
   handle(
@@ -29,31 +29,19 @@ export class ActivateAccountService {
   ): PromiseResult<Error, Account> {
     const monad = Promise.monadT(Result.traversableMonad<Error>());
 
-    return (
-      Cat.doT(monad)
-        .addM(
-          "pendingAccount",
-          this.#pendingAccountRepository.findById(actorId),
-        )
-        // Note: アカウント名はuniqueなのでチェックする
-        .runWith(() =>
-          this.#ensureAccountNameUnique
-            .handle(accountName)
-            .then(Result.map(() => [])),
-        )
-        .addMWith("account", ({ pendingAccount }) =>
-          Promise.resolve(pendingAccount.activate(accountName)),
-        )
-        // Note: ここでアカウントを保存しておかないと、削除に失敗したときにアカウントが消えてしまう
-        .addMWith("savedAccount", ({ account }) =>
-          this.#accountRepository.save(account),
-        )
-        .runWith(({ pendingAccount }) =>
-          this.#pendingAccountRepository
-            .delete(pendingAccount.getId())
-            .then(Result.map(() => [])),
-        )
-        .finish(({ savedAccount }) => savedAccount)
-    );
+    return Cat.doT(monad)
+      .addM("pendingAccount", this.#pendingAccountRepository.findById(actorId))
+      .runWith(() =>
+        this.#ensureAccountNameUnique
+          .handle(accountName)
+          .then(Result.map(() => [])),
+      )
+      .addMWith("account", ({ pendingAccount }) =>
+        Promise.resolve(pendingAccount.activate(accountName)),
+      )
+      .addMWith("savedAccount", ({ pendingAccount, account }) =>
+        this.#activateAccountRepository.commit(account, pendingAccount),
+      )
+      .finish(({ savedAccount }) => savedAccount);
   }
 }

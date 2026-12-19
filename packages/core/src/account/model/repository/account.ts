@@ -84,6 +84,18 @@ export interface PendingAccountRepository {
   delete(id: PendingAccountId): PromiseResult<Error, void>;
 }
 
+export interface ActivateAccountRepository {
+  /**
+   * 有効化したアカウントの保存と，対応する仮アカウントの削除を一つの処理として行う．
+   * @param account
+   * @param pendingAccount
+   */
+  commit(
+    account: Account,
+    pendingAccount: PendingAccount,
+  ): PromiseResult<Error, Account>;
+}
+
 export interface OnlineStatusRepository {
   /**
    * 保存されているオンライン状態を返す．

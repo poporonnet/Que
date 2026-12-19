@@ -1,4 +1,3 @@
-import { Option } from "@mikuroxina/mini-fn";
 import { eq } from "drizzle-orm";
 import { createMiddleware } from "hono/factory";
 import { betterAuthClient } from "#/account/adaptor/betterAuth.js";
@@ -9,7 +8,7 @@ import { pendingAccount } from "#/db/schema/account.js";
 
 export type PendingAccountIdMiddlewareEnv = {
   Variables: {
-    pendingAccountId: Option.Option<PendingAccountId>;
+    pendingAccountId: PendingAccountId;
   };
 };
 
@@ -45,6 +44,6 @@ export const pendingAccountContextMiddleware =
       );
     }
 
-    c.set("pendingAccountId", Option.some(row.id));
+    c.set("pendingAccountId", row.id);
     await next();
   });
