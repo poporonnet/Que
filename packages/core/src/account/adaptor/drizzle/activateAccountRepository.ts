@@ -35,6 +35,9 @@ export class DrizzleActivateAccountRepository
           .delete(pendingAccountTable)
           .where(eq(pendingAccountTable.id, pendingAccount.getId()))
           .returning({ id: pendingAccountTable.id });
+        if (deleted.length === 0) {
+          throw new Error("PendingAccount not found");
+        }
         if (deleted.length !== 1) {
           throw new Error(
             `Failed to delete pending account: expected 1 row, deleted ${deleted.length}`,
