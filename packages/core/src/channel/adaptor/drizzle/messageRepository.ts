@@ -2,6 +2,7 @@ import { Option, Result } from "@mikuroxina/mini-fn";
 import {
   and,
   asc,
+  desc,
   eq,
   gt,
   type InferSelectModel,
@@ -74,9 +75,8 @@ export class DrizzleMessageRepository implements MessageRepository {
     cursor: MessageCursor,
   ): PromiseResult<Error, Message[]> {
     try {
-      const limit = Option.unwrapOr<number | undefined>(undefined)(
-        cursor.limit,
-      );
+      const limit = Option.unwrapOr<number | undefined>(25)(cursor.limit);
+
       const cursorCondition = Option.mapOr<SQL | undefined>(undefined)(
         (c: { before: MessageId } | { after: MessageId }) => {
           if ("before" in c) return lt(messageTable.id, c.before);
@@ -84,11 +84,17 @@ export class DrizzleMessageRepository implements MessageRepository {
         },
       )(cursor.cursor);
 
+      const isBefore = Option.mapOr(false)(
+        (c: { before: MessageId } | { after: MessageId }) => "before" in c,
+      )(cursor.cursor);
+
       const rows = await this.#db.query.message.findMany({
         where: and(eq(messageTable.channelId, channelId), cursorCondition),
-        orderBy: asc(messageTable.id),
+        orderBy: isBefore ? desc(messageTable.id) : asc(messageTable.id),
         limit,
       });
+
+      if (isBefore) rows.reverse();
 
       return Result.ok(rows.map((row) => this.#deserialize(row)));
     } catch (e) {

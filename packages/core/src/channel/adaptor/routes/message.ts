@@ -1,4 +1,4 @@
-import { Option, Result } from "@mikuroxina/mini-fn";
+import { Cat, Option, Result } from "@mikuroxina/mini-fn";
 import { Hono } from "hono";
 import type { BlankSchema } from "hono/types";
 import { describeRoute, resolver, validator } from "hono-openapi";
@@ -18,6 +18,8 @@ import {
   createMessageResponseSchema,
   deleteMessageRequestSchema,
   deleteMessageResponseSchema,
+  type GetMessagesQuery,
+  type GetMessagesResponseItem,
   getMessagesQuerySchema,
   getMessagesResponseSchema,
   messageIdSchema,
@@ -25,6 +27,9 @@ import {
   updateMessageResponseSchema,
 } from "#/channel/adaptor/validator/message.js";
 import type { ChannelId } from "#/channel/model/channel.js";
+import type { Message, MessageId } from "#/channel/model/message.js";
+import type { MessageCursor } from "#/channel/model/repository/messageRepository.js";
+import { FetchMessageService } from "#/channel/service/application/fetchMessage.js";
 import { PostMessageService } from "#/channel/service/application/postMessage.js";
 import { idGenerator } from "#/id/idGenerator.js";
 
@@ -35,11 +40,44 @@ type MessageRouteEnv = {
 };
 
 const app = new Hono<MessageRouteEnv, BlankSchema, "/:channelId">();
+const channelRepository = new DrizzleChannelRepository(drizzleClient);
+const messageRepository = new DrizzleMessageRepository(drizzleClient);
+
 const postMessageService = new PostMessageService(
   idGenerator,
-  new DrizzleChannelRepository(drizzleClient),
-  new DrizzleMessageRepository(drizzleClient),
+  channelRepository,
+  messageRepository,
 );
+const fetchMessageService = new FetchMessageService(messageRepository);
+
+const toMessageCursor = (query: GetMessagesQuery): MessageCursor => {
+  const limit =
+    query.limit === undefined ? Option.none() : Option.some(query.limit);
+
+  if ("before" in query) {
+    return {
+      cursor: Option.some({ before: query.before as MessageId }),
+      limit,
+    };
+  }
+
+  if ("after" in query) {
+    return { cursor: Option.some({ after: query.after as MessageId }), limit };
+  }
+
+  return { cursor: Option.none(), limit };
+};
+
+const toMessageResponse = (message: Message): GetMessagesResponseItem => ({
+  id: message.getId(),
+  content: message.getText(),
+  authorId: message.getAuthorId(),
+  channelId: message.getChannelId(),
+  createdAt: message.getCreatedAt().toISOString(),
+  updatedAt: Cat.cat(message.getUpdatedAt())
+    .feed(Option.map((d) => d.toISOString()))
+    .feed(Option.unwrapOr<string | null>(null)).value,
+});
 
 app.get(
   "/",
@@ -69,8 +107,27 @@ app.get(
   }),
   validator("param", v.object({ channelId: channelIdSchema })),
   validator("query", getMessagesQuerySchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { channelId } = c.req.valid("param");
+    const query = c.req.valid("query");
+
+    const result = await fetchMessageService.handle({
+      channelId: channelId as ChannelId,
+      cursor: toMessageCursor(query),
+    });
+
+    if (Result.isErr(result)) {
+      console.warn(
+        "[GET /channels/:channelId/messages] failed to fetch",
+        Result.unwrapErr(result),
+      );
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json(Result.unwrap(result).map(toMessageResponse));
   },
 );
 
