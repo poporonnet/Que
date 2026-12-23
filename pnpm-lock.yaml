@@ -360,8 +360,8 @@ importers:
         specifier: 4.13.27
         version: 4.13.27
       hono-openapi:
-        specifier: 1.6.0
-        version: 1.6.0(@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@7.1.2)))(hono@4.13.27)(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
+        specifier: 1.6.1
+        version: 1.6.1(@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@7.1.2)))(hono@4.13.27)(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
       pg:
         specifier: 8.23.1
         version: 8.23.1
@@ -3060,10 +3060,10 @@ packages:
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
 
-  hono-openapi@1.6.0:
-    resolution: {integrity: sha512-KeJlG8IcpLk0jDFFbHUBrTs4v4fom1dCYpD5O3gPwJ1Sga63e6NOtT5Gmm0oVfNOLtwwHXcHBpk91MksLm0qZw==}
+  hono-openapi@1.6.1:
+    resolution: {integrity: sha512-Wj8i0+zJL5AKiwi7nwKdREYxZbw5J1x5K3s8STJF8ss5DQxtUZzq6+Iw/2+u9Yewvzwr/mwpLpRvWpxdWWwZDA==}
     peerDependencies:
-      hono: ^4.11.2
+      hono: ^4.11.2 || ^5.0.0
 
   hono@4.13.27:
     resolution: {integrity: sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ==}
@@ -6023,7 +6023,7 @@ snapshots:
   graceful-fs@4.2.11:
     optional: true
 
-  hono-openapi@1.6.0(@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@7.1.2)))(hono@4.13.27)(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7):
+  hono-openapi@1.6.1(@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@7.1.2)))(hono@4.13.27)(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7):
     dependencies:
       '@hono/standard-validator': 0.4.2(@standard-schema/spec@1.1.0)(hono@4.13.27)
       '@standard-community/standard-json': 0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@7.1.2)))(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
