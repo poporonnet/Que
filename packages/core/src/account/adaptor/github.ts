@@ -1,7 +1,7 @@
 import { Result } from "@mikuroxina/mini-fn";
 import { Octokit } from "@octokit/rest";
-import type { PromiseResult } from "#/types/miniFn.js";
 import type { GithubProfile } from "better-auth";
+import type { PromiseResult } from "#/types/miniFn.js";
 
 export type GitHubUser = {
   user: {
@@ -9,8 +9,8 @@ export type GitHubUser = {
     email: string;
     image: string;
     emailVerified: boolean;
-  }
-  data: GithubProfile
+  };
+  data: GithubProfile;
 };
 
 export const fetchGitHubUser = async (
@@ -50,7 +50,8 @@ export const fetchGitHubUser = async (
       emailVerified: true,
     },
     data: {
-      ...userInfo, id: String(userInfo.id)
-    } as unknown as GithubProfile
+      ...userInfo,
+      id: String(userInfo.id),
+    } as unknown as GithubProfile,
   });
 };

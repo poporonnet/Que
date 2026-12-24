@@ -45,7 +45,7 @@ export const betterAuthClient = betterAuth({
           token.accessToken,
           process.env.GITHUB_ORG ?? "",
         );
-        const user = Result.unwrap(userRes)
+        const user = Result.unwrap(userRes);
         return user;
       },
     },
