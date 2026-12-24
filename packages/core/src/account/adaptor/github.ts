@@ -39,7 +39,7 @@ export const fetchGitHubUser = async (
   */
   const primaryEmail = await octokit.rest.users
     .listEmailsForAuthenticatedUser()
-    .then(({ data }) => data.find((e) => e.primary)?.email);
+    .then(({ data }) => data.find((e) => e.primary && e.verified)?.email);
   if (!primaryEmail) return Result.err(new Error("Primary email not found"));
 
   return Result.ok({
