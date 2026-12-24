@@ -41,14 +41,12 @@ export const betterAuthClient = betterAuth({
       scope: ["user:email", "read:org"],
       getUserInfo: async (token) => {
         if (!token.accessToken) return null;
-        const user = await fetchGitHubUser(
+        const userRes = await fetchGitHubUser(
           token.accessToken,
           process.env.GITHUB_ORG ?? "",
         );
-        return {
-          user: { ...Result.unwrap(user), emailVerified: true },
-          data: Result.unwrap(user),
-        };
+        const user = Result.unwrap(userRes)
+        return user;
       },
     },
   },
