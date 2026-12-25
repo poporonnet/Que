@@ -8,7 +8,7 @@ type ErrorResult = {
   title: string;
 };
 
-const fetchError = async (response: Response): Promise<Error> => {
+const createFetchError = async (response: Response): Promise<Error> => {
   const result: ErrorResult = await response.json();
   return new Error(
     `Fetch \`${response.url}\` failed with code \`${result.code}\``,
@@ -23,7 +23,7 @@ export const fetcher = {
   ) => {
     const url = buildUrl(path, query);
     const response = await fetch(url);
-    if (!response.ok) throw await fetchError(response);
+    if (!response.ok) throw await createFetchError(response);
 
     return (await response.json()) as Result;
   },
@@ -34,7 +34,7 @@ export const fetcher = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
-    if (!response.ok) throw await fetchError(response);
+    if (!response.ok) throw await createFetchError(response);
 
     return (await response.json()) as Result;
   },
@@ -45,7 +45,7 @@ export const fetcher = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
-    if (!response.ok) throw await fetchError(response);
+    if (!response.ok) throw await createFetchError(response);
 
     return (await response.json()) as Result;
   },
@@ -54,7 +54,7 @@ export const fetcher = {
     const response = await fetch(url, {
       method: "DELETE",
     });
-    if (!response.ok) throw await fetchError(response);
+    if (!response.ok) throw await createFetchError(response);
 
     return (await response.json()) as Result;
   },
