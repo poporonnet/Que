@@ -9,6 +9,7 @@
     "./dist/src/*.js": "./dist/src/*.js"
   },
   "scripts": {
+    "dev": "tsx watch --env-file=.env --env-file=.env.local src/index.ts",
     "test": "vitest run",
     "check": "tsc --noEmit && biome check --write",
     "ci": "tsc --noEmit && biome ci",
@@ -22,18 +23,19 @@
     "@types/pg": "8.23.1",
     "@vitest/coverage-v8": "5.1.2",
     "drizzle-kit": "0.31.11",
+    "tsx": "4.23.16",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.31",
     "@hono/node-server": "2.1.13",
-    "@valibot/to-json-schema": "1.8.1",
     "@hono/standard-validator": "0.4.3",
     "@mikuroxina/mini-fn": "7.4.1",
     "@octokit/rest": "22.0.1",
     "@poporonnet/snowflakegen": "0.1.2",
     "@scalar/hono-api-reference": "0.12.34",
+    "@valibot/to-json-schema": "1.8.1",
     "@valkey/valkey-glide": "2.7.0",
     "better-auth": "1.7.31",
     "drizzle-orm": "0.45.4",
