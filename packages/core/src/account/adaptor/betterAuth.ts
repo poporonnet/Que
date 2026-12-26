@@ -6,13 +6,22 @@ import { registerAccountService } from "#/account/index.js";
 import { drizzleClient } from "#/adaptor/drizzle.js";
 import { idGenerator } from "#/id/idGenerator.js";
 
-if (!process.env.GITHUB_CLIENT_ID)
-  throw new Error("GITHUB_CLIENT_ID is required.");
-if (!process.env.GITHUB_CLIENT_SECRET)
-  throw new Error("GITHUB_CLIENT_SECRET is required.");
-if (!process.env.GITHUB_ORG) throw new Error("GITHUB_ORG is required.");
+const getEnv = (key: string): string => {
+  const env = process.env[key];
+  if (!env) throw new Error(`${key} is required.`);
+
+  return env;
+};
+
+const gitHubClientId = getEnv("GITHUB_CLIENT_ID");
+const gitHubClientSecret = getEnv("GITHUB_CLIENT_SECRET");
+const gitHubOrg = getEnv("GITHUB_ORG");
+const betterAuthUrl = getEnv("BETTER_AUTH_URL");
+const betterAuthSecret = getEnv("BETTER_AUTH_SECRET");
 
 export const betterAuthClient = betterAuth({
+  baseURL: betterAuthUrl,
+  secret: betterAuthSecret,
   database: drizzleAdapter(drizzleClient, {
     provider: "pg",
   }),
@@ -36,15 +45,12 @@ export const betterAuthClient = betterAuth({
   socialProviders: {
     github: {
       enabled: true,
-      clientId: process.env.GITHUB_CLIENT_ID,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET,
+      clientId: gitHubClientId,
+      clientSecret: gitHubClientSecret,
       scope: ["user:email", "read:org"],
       getUserInfo: async (token) => {
         if (!token.accessToken) return null;
-        const userRes = await fetchGitHubUser(
-          token.accessToken,
-          process.env.GITHUB_ORG ?? "",
-        );
+        const userRes = await fetchGitHubUser(token.accessToken, gitHubOrg);
         const user = Result.unwrap(userRes);
         return user;
       },
