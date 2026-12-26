@@ -14,7 +14,7 @@
     "ci": "tsc --noEmit && biome ci",
     "db": "drizzle-kit",
     "build": "tsc -p .",
-    "start": "node dist/src/index.js"
+    "start": "node --env-file=.env --env-file=.env.local dist/src/index.js"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
