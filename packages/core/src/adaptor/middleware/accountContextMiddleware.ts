@@ -1,6 +1,6 @@
 import { Option } from "@mikuroxina/mini-fn";
 import { and, eq, isNull } from "drizzle-orm";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import { betterAuthClient } from "#/account/adaptor/betterAuth.js";
 import type { AccountId } from "#/account/model/account.js";
 import { drizzleClient } from "#/adaptor/drizzle.js";
@@ -20,7 +20,7 @@ export type AccountIdMiddlewareEnv = {
 export const createAccountContextMiddleware = (options: {
   requireLogin: boolean;
 }) =>
-  createMiddleware<AccountIdMiddlewareEnv>(async (c, next) => {
+  defineMiddleware<AccountIdMiddlewareEnv>(async (c, next) => {
     const session = await betterAuthClient.api.getSession({
       headers: c.req.raw.headers,
     });
