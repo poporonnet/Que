@@ -17,6 +17,7 @@ import type {
 } from "#/account/model/repository/account.js";
 import { EnsureAccountNameUniqueDomainService } from "#/account/service/domain/ensureAccountNameUnique.js";
 import { ActivateAccountService } from "./activate.js";
+import type { defineHandler } from "hono/handler";
 
 vi.mock("#/id/idGenerator.js", async () => {
   const { SnowflakeIdGenerator, DefaultClock } = await import(
@@ -53,7 +54,7 @@ const mockedAccountRepository = {
 } as const satisfies MockedObject<AccountRepository>;
 
 const mockedActivateAccountRepository = {
-  commit: vi.fn(),
+  handle: vi.fn(),
 } as const satisfies MockedObject<ActivateAccountRepository>;
 
 const ensureAccountNameUnique = new EnsureAccountNameUniqueDomainService(
@@ -78,7 +79,7 @@ describe("ActivateAccountService", () => {
     mockedAccountRepository.findByName.mockResolvedValue(
       Result.err(new Error("Account not found")),
     );
-    mockedActivateAccountRepository.commit.mockImplementation(
+    mockedActivateAccountRepository.handle.mockImplementation(
       (account: Account) => Promise.resolve(Result.ok(account)),
     );
 
@@ -88,7 +89,7 @@ describe("ActivateAccountService", () => {
     const account = Result.unwrap(result);
     expect(account).toBeInstanceOf(Account);
     expect(account.getUsername()).toBe("newuser");
-    expect(mockedActivateAccountRepository.commit).toHaveBeenCalledOnce();
+    expect(mockedActivateAccountRepository.handle).toHaveBeenCalledOnce();
   });
 
   it("存在しない仮アカウントの場合はエラーを返す", async () => {
@@ -106,7 +107,7 @@ describe("ActivateAccountService", () => {
     const result = await service.handle(pendingAccountId, "newuser");
 
     expect(Result.isErr(result)).toBe(true);
-    expect(mockedActivateAccountRepository.commit).not.toHaveBeenCalled();
+    expect(mockedActivateAccountRepository.handle).not.toHaveBeenCalled();
   });
 
   it("すでに使用されているアカウント名の場合はエラーを返す", async () => {
@@ -128,7 +129,7 @@ describe("ActivateAccountService", () => {
     const result = await service.handle(pendingAccount.getId(), "takenuser");
 
     expect(Result.isErr(result)).toBe(true);
-    expect(mockedActivateAccountRepository.commit).not.toHaveBeenCalled();
+    expect(mockedActivateAccountRepository.handle).not.toHaveBeenCalled();
   });
 
   it("無効なアカウント名の場合はエラーを返す", async () => {
@@ -150,6 +151,6 @@ describe("ActivateAccountService", () => {
     const result = await service.handle(pendingAccount.getId(), "ab");
 
     expect(Result.isErr(result)).toBe(true);
-    expect(mockedActivateAccountRepository.commit).not.toHaveBeenCalled();
+    expect(mockedActivateAccountRepository.handle).not.toHaveBeenCalled();
   });
 });
