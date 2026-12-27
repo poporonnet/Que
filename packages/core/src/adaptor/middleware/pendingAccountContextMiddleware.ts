@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import { betterAuthClient } from "#/account/adaptor/betterAuth.js";
 import type { PendingAccountId } from "#/account/model/pendingAccount.js";
 import { drizzleClient } from "#/adaptor/drizzle.js";
@@ -16,10 +16,15 @@ export type PendingAccountIdMiddlewareEnv = {
  * 認証情報を受け取って仮登録アカウントIDを返す
  */
 export const pendingAccountContextMiddleware =
-  createMiddleware<PendingAccountIdMiddlewareEnv>(async (c, next) => {
-    const session = await betterAuthClient.api.getSession({
-      headers: c.req.raw.headers,
-    });
+  defineMiddleware<PendingAccountIdMiddlewareEnv>(async (c, next) => {
+    const { headers, response: session } =
+      await betterAuthClient.api.getSession({
+        headers: c.req.raw.headers,
+        returnHeaders: true,
+      });
+    for (const cookie of headers.getSetCookie()) {
+      c.header("Set-Cookie", cookie, { append: true });
+    }
 
     if (!session) {
       return c.json(
