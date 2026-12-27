@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.32",
-    "@hono/node-server": "2.1.13",
+    "@hono/node-server": "2.2.0",
     "@hono/standard-validator": "0.4.3",
     "@mikuroxina/mini-fn": "7.4.1",
     "@octokit/rest": "22.0.1",
