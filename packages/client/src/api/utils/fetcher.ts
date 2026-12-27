@@ -1,4 +1,4 @@
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { appendResponseHeader, getRequestHeader } from "@tanstack/react-start/server";
 import { urlBuilder } from "./urlBuilder";
 
 const buildUrl = urlBuilder(process.env.API_URL);
@@ -25,6 +25,7 @@ const fetchWithCookie: typeof fetch = async (input, init) => {
   }
 
   const response = await fetch(input, { ...init, headers });
+  appendResponseHeader("Set-Cookie", response.headers.getSetCookie());
   return response;
 };
 
