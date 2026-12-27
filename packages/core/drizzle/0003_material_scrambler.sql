@@ -14,7 +14,6 @@
 */
 
 -- ALTER TABLE "account" DROP CONSTRAINT "<constraint_name>";--> statement-breakpoint
-ALTER TABLE "account" ALTER COLUMN "id" DROP NOT NULL;--> statement-breakpoint
 ALTER TABLE "account" ALTER COLUMN "created_at" SET DATA TYPE timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "account" ALTER COLUMN "created_at" SET DEFAULT now();--> statement-breakpoint
 ALTER TABLE "account" ALTER COLUMN "updated_at" SET DATA TYPE timestamp with time zone;--> statement-breakpoint
@@ -39,7 +38,6 @@ ALTER TABLE "avatar" ALTER COLUMN "updated_at" SET DEFAULT now();--> statement-b
 */
 
 -- ALTER TABLE "pending_account" DROP CONSTRAINT "<constraint_name>";--> statement-breakpoint
-ALTER TABLE "pending_account" ALTER COLUMN "id" DROP NOT NULL;--> statement-breakpoint
 ALTER TABLE "pending_account" ALTER COLUMN "created_at" SET DATA TYPE timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "pending_account" ALTER COLUMN "created_at" SET DEFAULT now();--> statement-breakpoint
 ALTER TABLE "pending_account" ALTER COLUMN "updated_at" SET DATA TYPE timestamp with time zone;--> statement-breakpoint
