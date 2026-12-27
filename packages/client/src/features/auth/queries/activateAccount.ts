@@ -18,7 +18,9 @@ export const activateAccountFactory =
     const account = await api.activateAccount({ name: data.name });
     // ニックネームの設定に失敗してもエラーにしていない
     // activateAccount成功後にupdateNicknameに失敗すると実際は有効化された状態でクエリが失敗してしまうため
-    await api.updateNickname({ nickname: data.nickname }).catch(() => undefined);
+    await api
+      .updateNickname({ nickname: data.nickname })
+      .catch(() => undefined);
     return { id: account.id };
   };
 

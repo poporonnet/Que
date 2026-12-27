@@ -47,7 +47,7 @@ describe("activateAccountQuery", () => {
     api.updateNickname.mockRejectedValue(new Error());
 
     await expect(
-      query({ data: { name: "popolphin", nickname: "popo" } })
+      query({ data: { name: "popolphin", nickname: "popo" } }),
     ).resolves.toEqual({ id: "AAAA33884874" });
-  })
+  });
 });
