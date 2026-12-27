@@ -5,7 +5,7 @@ import { type Api, api } from "#/api";
 
 const updateParentChannelQueryPropsSchema = v.object({
   id: v.pipe(v.string(), v.trim(), v.nonEmpty()),
-  parentId: v.nullable(v.string()),
+  parentId: v.nullable(v.pipe(v.string(), v.trim(), v.nonEmpty())),
 });
 type UpdateParentChannelQueryProps = v.InferOutput<
   typeof updateParentChannelQueryPropsSchema
