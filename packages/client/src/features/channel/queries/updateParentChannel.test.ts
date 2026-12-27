@@ -5,8 +5,6 @@ import { updateParentChannelFactory } from "./updateParentChannel";
 const api = createApiMock();
 
 describe("updateParentChannelQuery", () => {
-  beforeEach(() => vi.clearAllMocks());
-
   it("親チャンネルを変更できる", async () => {
     const query = updateParentChannelFactory(api);
     api.updateParentChannel.mockResolvedValue({});
