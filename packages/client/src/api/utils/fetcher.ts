@@ -1,4 +1,7 @@
-import { appendResponseHeader, getRequestHeader } from "@tanstack/react-start/server";
+import {
+  appendResponseHeader,
+  getRequestHeader,
+} from "@tanstack/react-start/server";
 import { urlBuilder } from "./urlBuilder";
 
 const buildUrl = urlBuilder(process.env.API_URL);
