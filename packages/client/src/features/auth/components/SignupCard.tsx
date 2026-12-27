@@ -1,9 +1,9 @@
+import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { authClient } from "#/features/auth/libs/authClient";
 import { SignupCardUI } from "#/ui/auth/SignupCardUI";
-import { useMutation } from "@tanstack/react-query";
 import { activateAccountOptions } from "../queries/activateAccount";
-import { useNavigate } from "@tanstack/react-router";
 
 export type SignupCardProps = {
   redirect: string;
@@ -33,16 +33,19 @@ export const SignupCard = ({ redirect }: SignupCardProps) => {
   };
 
   const onClickCreateAccount = async () => {
-    if(!accountName) return;
+    if (!accountName) return;
 
     setLoadingCreateAccount(true);
-    
-    activateAccount.mutate({
-      data: { name: accountName, nickname },
-    }, {
-      onSuccess: () => navigate({ to: redirect }),
-      onSettled: () => setLoadingCreateAccount(false),
-    })
+
+    activateAccount.mutate(
+      {
+        data: { name: accountName, nickname },
+      },
+      {
+        onSuccess: () => navigate({ to: redirect }),
+        onSettled: () => setLoadingCreateAccount(false),
+      },
+    );
   };
 
   return (

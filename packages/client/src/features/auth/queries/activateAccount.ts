@@ -16,7 +16,7 @@ export const activateAccountFactory =
   (api: Api) =>
   async ({ data }: { data: ActivateAccountQueryProps }) => {
     const account = await api.activateAccount({ name: data.name });
-    await api.updateNickname({ nickname: data.nickname })
+    await api.updateNickname({ nickname: data.nickname });
     return { id: account.id };
   };
 

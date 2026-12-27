@@ -11,7 +11,9 @@ describe("activateAccountQuery", () => {
       id: "AAAA33884874",
       name,
     }));
-    api.updateNickname.mockImplementation(async ({nickname}) => ({ nickname }))
+    api.updateNickname.mockImplementation(async ({ nickname }) => ({
+      nickname,
+    }));
 
     const res = await query({
       data: { name: "popolphin", nickname: "popo" },
@@ -22,7 +24,7 @@ describe("activateAccountQuery", () => {
     });
     expect(api.updateNickname).toHaveBeenCalledAfter(api.activateAccount);
     expect(api.updateNickname).toHaveBeenCalledWith({
-      nickname: "popo"
+      nickname: "popo",
     });
     expect(res).toEqual({ id: "AAAA33884874" });
   });
@@ -32,6 +34,8 @@ describe("activateAccountQuery", () => {
     api.activateAccount.mockRejectedValue(new Error());
     api.updateNickname.mockRejectedValue(new Error());
 
-    await expect(query({ data: { name: "popolphin", nickname: "popo" } })).rejects.toThrow();
+    await expect(
+      query({ data: { name: "popolphin", nickname: "popo" } }),
+    ).rejects.toThrow();
   });
 });
