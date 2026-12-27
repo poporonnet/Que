@@ -17,7 +17,6 @@ import type {
 } from "#/account/model/repository/account.js";
 import { EnsureAccountNameUniqueDomainService } from "#/account/service/domain/ensureAccountNameUnique.js";
 import { ActivateAccountService } from "./activate.js";
-import type { defineHandler } from "hono/handler";
 
 vi.mock("#/id/idGenerator.js", async () => {
   const { SnowflakeIdGenerator, DefaultClock } = await import(
