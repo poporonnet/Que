@@ -90,7 +90,7 @@ export interface ActivateAccountRepository {
    * @param account
    * @param pendingAccount
    */
-  commit(
+  handle(
     account: Account,
     pendingAccount: PendingAccount,
   ): PromiseResult<Error, Account>;

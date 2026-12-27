@@ -40,7 +40,7 @@ export class ActivateAccountService {
         Promise.resolve(pendingAccount.activate(accountName)),
       )
       .addMWith("savedAccount", ({ pendingAccount, account }) =>
-        this.#activateAccountRepository.commit(account, pendingAccount),
+        this.#activateAccountRepository.handle(account, pendingAccount),
       )
       .finish(({ savedAccount }) => savedAccount);
   }

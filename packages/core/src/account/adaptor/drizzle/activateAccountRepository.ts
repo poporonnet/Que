@@ -18,7 +18,7 @@ export class DrizzleActivateAccountRepository
     this.#db = db;
   }
 
-  async commit(
+  async handle(
     account: Account,
     pendingAccount: PendingAccount,
   ): PromiseResult<Error, Account> {
