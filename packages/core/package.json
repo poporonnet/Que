@@ -28,7 +28,7 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "1.7.31",
+    "@better-auth/drizzle-adapter": "1.7.32",
     "@hono/node-server": "2.1.13",
     "@hono/standard-validator": "0.4.3",
     "@mikuroxina/mini-fn": "7.4.1",
@@ -37,7 +37,7 @@
     "@scalar/hono-api-reference": "0.12.34",
     "@valibot/to-json-schema": "1.8.1",
     "@valkey/valkey-glide": "2.7.0",
-    "better-auth": "1.7.31",
+    "better-auth": "1.7.32",
     "drizzle-orm": "0.45.4",
     "hono": "5.0.5",
     "hono-openapi": "1.7.0",
