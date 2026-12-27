@@ -4,7 +4,7 @@ import * as v from "valibot";
 import { type Api, api } from "#/api";
 
 const updateNicknameQueryPropsSchema = v.object({
-  nickname: v.pipe(v.string(), v.trim(), v.nonEmpty()),
+  nickname: v.string(),
 });
 
 type UpdateNicknameQueryProps = v.InferOutput<
