@@ -21,4 +21,11 @@ describe("activateAccountQuery", () => {
     });
     expect(res).toEqual({ id: "AAAA33884874" });
   });
+
+  it("APIが失敗した場合はエラーになる", async () => {
+    const query = activateAccountFactory(api);
+    api.activateAccount.mockRejectedValue(new Error());
+
+    await expect(query({ data: { name: "popolphin" } })).rejects.toThrow();
+  });
 });
