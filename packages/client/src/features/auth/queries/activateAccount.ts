@@ -5,6 +5,7 @@ import { type Api, api } from "#/api";
 
 const activateAccountQueryPropsSchema = v.object({
   name: v.pipe(v.string(), v.trim(), v.nonEmpty()),
+  nickname: v.string(),
 });
 
 type ActivateAccountQueryProps = v.InferOutput<
@@ -15,6 +16,7 @@ export const activateAccountFactory =
   (api: Api) =>
   async ({ data }: { data: ActivateAccountQueryProps }) => {
     const account = await api.activateAccount({ name: data.name });
+    await api.updateNickname({ nickname: data.nickname })
     return { id: account.id };
   };
 
