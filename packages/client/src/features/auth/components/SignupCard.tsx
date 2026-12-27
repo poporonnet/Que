@@ -1,40 +1,56 @@
 import { useState } from "react";
 import { authClient } from "#/features/auth/libs/authClient";
 import { SignupCardUI } from "#/ui/auth/SignupCardUI";
+import { useMutation } from "@tanstack/react-query";
+import { activateAccountOptions } from "../queries/activateAccount";
+import { useNavigate } from "@tanstack/react-router";
 
-// TODO: 認証系の実装
-export const SignupCard = () => {
+export type SignupCardProps = {
+  redirect: string;
+};
+
+// TODO: エラーのUI表示
+export const SignupCard = ({ redirect }: SignupCardProps) => {
   const [loadingGithubAuth, setLoadingGithubAuth] = useState(false);
   const [loadingCreateAccount, setLoadingCreateAccount] = useState(false);
   const [accountName, setAccountName] = useState("");
   const [nickname, setNickname] = useState("");
+  const navigate = useNavigate();
+  const { data: session, isPending, isRefetching } = authClient.useSession();
+  const activateAccount = useMutation(activateAccountOptions());
 
   const onClickGithubAuth = async () => {
     setLoadingGithubAuth(true);
     try {
       await authClient.signIn.social({
         provider: "github",
-        callbackURL: "/signup",
+        callbackURL: location.href,
       });
-    } catch {
-      setLoadingGithubAuth(false);
+    } catch (err) {
+      console.error(err);
     }
+    setLoadingGithubAuth(false);
   };
 
   const onClickCreateAccount = async () => {
+    if(!accountName) return;
+
     setLoadingCreateAccount(true);
-    try {
-      // TODO: アカウント作成APIの呼び出し
-    } finally {
-      setLoadingCreateAccount(false);
-    }
+    
+    activateAccount.mutate({
+      data: { name: accountName, nickname },
+    }, {
+      onSuccess: () => navigate({ to: redirect }),
+      onSettled: () => setLoadingCreateAccount(false),
+    })
   };
 
   return (
     <SignupCardUI
       title="Que@Poporon Networkにサインアップ"
       onClickGithubAuth={onClickGithubAuth}
-      loadingGithubAuth={loadingGithubAuth}
+      loadingGithubAuth={isPending || isRefetching || loadingGithubAuth}
+      githubAccountName={session?.user.name}
       accountName={accountName}
       onChangeAccountName={setAccountName}
       nickname={nickname}
