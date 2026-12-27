@@ -1,12 +1,16 @@
 import { Result } from "@mikuroxina/mini-fn";
 import { Octokit } from "@octokit/rest";
+import type { GithubProfile } from "better-auth";
 import type { PromiseResult } from "#/types/miniFn.js";
 
 export type GitHubUser = {
-  id: string;
-  name: string;
-  email: string;
-  image: string;
+  user: {
+    name: string;
+    email: string;
+    image: string;
+    emailVerified: boolean;
+  };
+  data: GithubProfile;
 };
 
 export const fetchGitHubUser = async (
@@ -35,13 +39,19 @@ export const fetchGitHubUser = async (
   */
   const primaryEmail = await octokit.rest.users
     .listEmailsForAuthenticatedUser()
-    .then(({ data }) => data.find((e) => e.primary)?.email);
+    .then(({ data }) => data.find((e) => e.primary && e.verified)?.email);
   if (!primaryEmail) return Result.err(new Error("Primary email not found"));
 
   return Result.ok({
-    id: String(userInfo.id),
-    name: userInfo.name ?? userInfo.login,
-    email: primaryEmail,
-    image: userInfo.avatar_url,
+    user: {
+      name: userInfo.name ?? userInfo.login,
+      email: primaryEmail,
+      image: userInfo.avatar_url,
+      emailVerified: true,
+    },
+    data: {
+      ...userInfo,
+      id: String(userInfo.id),
+    } as unknown as GithubProfile,
   });
 };
