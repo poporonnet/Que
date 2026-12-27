@@ -1,15 +1,15 @@
 import { Center } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
-import { SignupCard } from "#/features/auth/components/SignupCard";
 import * as v from "valibot";
+import { SignupCard } from "#/features/auth/components/SignupCard";
 
 const signupSearchSchema = v.object({
-  redirect: v.optional(v.pipe(v.string(), v.url()))
-})
+  redirect: v.optional(v.pipe(v.string())),
+});
 
 export const Route = createFileRoute("/signup")({
   component: SignupPage,
-  validateSearch: signupSearchSchema
+  validateSearch: signupSearchSchema,
 });
 
 function SignupPage() {
