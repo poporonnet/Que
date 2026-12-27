@@ -17,7 +17,7 @@ function SignupPage() {
 
   return (
     <Center mih="100dvh" bg="#d9d9d9">
-      <SignupCard redirect={redirect ?? "/"} />
+      <SignupCard redirectTo={redirect ?? "/"} />
     </Center>
   );
 }

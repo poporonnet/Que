@@ -6,11 +6,11 @@ import { SignupCardUI } from "#/ui/auth/SignupCardUI";
 import { activateAccountOptions } from "../queries/activateAccount";
 
 export type SignupCardProps = {
-  redirect: string;
+  redirectTo: string;
 };
 
 // TODO: エラーのUI表示
-export const SignupCard = ({ redirect }: SignupCardProps) => {
+export const SignupCard = ({ redirectTo }: SignupCardProps) => {
   const [loadingGithubAuth, setLoadingGithubAuth] = useState(false);
   const [loadingCreateAccount, setLoadingCreateAccount] = useState(false);
   const [accountName, setAccountName] = useState("");
@@ -42,7 +42,7 @@ export const SignupCard = ({ redirect }: SignupCardProps) => {
         data: { name: accountName, nickname },
       },
       {
-        onSuccess: () => navigate({ to: redirect }),
+        onSuccess: () => navigate({ to: redirectTo }),
         onSettled: () => setLoadingCreateAccount(false),
       },
     );
