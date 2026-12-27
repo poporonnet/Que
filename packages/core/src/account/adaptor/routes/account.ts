@@ -241,7 +241,14 @@ app.post(
     },
   }),
   pendingAccountContextMiddleware,
-  validator("json", activateAccountRequestSchema),
+  validator("json", activateAccountRequestSchema, (result, c) => {
+    if (!result.success) {
+      return c.json(
+        errorExample("INVALID_ACCOUNT_NAME", "Invalid account name."),
+        400,
+      );
+    }
+  }),
   async (c) => {
     const { name } = c.req.valid("json");
     const result = await activateAccountService.handle(
