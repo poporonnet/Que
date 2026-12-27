@@ -21,9 +21,13 @@ export const createAccountContextMiddleware = (options: {
   requireLogin: boolean;
 }) =>
   defineMiddleware<AccountIdMiddlewareEnv>(async (c, next) => {
-    const session = await betterAuthClient.api.getSession({
+    const { headers, response: session } = await betterAuthClient.api.getSession({
       headers: c.req.raw.headers,
+      returnHeaders: true
     });
+    for(const cookie of headers.getSetCookie()) {
+      c.header("Set-Cookie", cookie, { append: true });
+    }
 
     if (!session) {
       if (options.requireLogin) {
