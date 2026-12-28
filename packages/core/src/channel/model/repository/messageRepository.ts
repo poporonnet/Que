@@ -33,4 +33,10 @@ export interface MessageRepository {
    * @param messageId 取得するメッセージのID
    */
   findById(messageId: MessageId): PromiseResult<Error, Message>;
+
+  /**
+   * メッセージを削除する
+   * @param messageId 削除するメッセージのID
+   */
+  delete(messageId: MessageId): PromiseResult<Error, void>;
 }
