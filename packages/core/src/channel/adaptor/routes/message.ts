@@ -29,8 +29,10 @@ import {
 import type { ChannelId } from "#/channel/model/channel.js";
 import type { Message, MessageId } from "#/channel/model/message.js";
 import type { MessageCursor } from "#/channel/model/repository/messageRepository.js";
+import { DeleteMessageService } from "#/channel/service/application/deleteMessage.js";
 import { FetchMessageService } from "#/channel/service/application/fetchMessage.js";
 import { PostMessageService } from "#/channel/service/application/postMessage.js";
+import { DeleteMessageDomainService } from "#/channel/service/domain/deleteMessage.js";
 import { idGenerator } from "#/id/idGenerator.js";
 
 type MessageRouteEnv = {
@@ -49,6 +51,10 @@ const postMessageService = new PostMessageService(
   messageRepository,
 );
 const fetchMessageService = new FetchMessageService(messageRepository);
+const deleteMessageService = new DeleteMessageService(
+  messageRepository,
+  new DeleteMessageDomainService(channelRepository),
+);
 
 const toMessageCursor = (query: GetMessagesQuery): MessageCursor => {
   const limit =
@@ -246,27 +252,126 @@ app.delete(
           },
         },
       },
+      401: {
+        description: "認証されていない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "UNAUTHORIZED",
+              "Authentication is required.",
+            ),
+          },
+        },
+      },
+      403: {
+        description:
+          "有効なアカウントが存在しない、またはメッセージを削除する権限がない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            examples: {
+              ACCOUNT_NOT_FOUND: {
+                value: errorExample(
+                  "ACCOUNT_NOT_FOUND",
+                  "Active account is not found.",
+                ),
+              },
+              FORBIDDEN: {
+                value: errorExample(
+                  "FORBIDDEN",
+                  "Not authorized to delete this message.",
+                ),
+              },
+            },
+          },
+        },
+      },
+      404: {
+        description: "メッセージまたはチャンネルが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            examples: {
+              MESSAGE_NOT_FOUND: {
+                value: errorExample(
+                  "MESSAGE_NOT_FOUND",
+                  "Message is not found.",
+                ),
+              },
+              CHANNEL_NOT_FOUND: {
+                value: errorExample(
+                  "CHANNEL_NOT_FOUND",
+                  "Channel is not found.",
+                ),
+              },
+            },
+          },
+        },
+      },
       409: {
         description: "チャンネルがアーカイブ済み",
         content: {
           "application/json": {
             schema: resolver(errorResponseSchema),
-            example: errorExample(
-              "CHANNEL_ARCHIVED",
-              "チャンネルがアーカイブ済み",
-            ),
+            example: errorExample("CHANNEL_ARCHIVED", "Channel is archived."),
           },
         },
       },
     },
   }),
+  accountContextMiddleware,
   validator(
     "param",
     v.object({ channelId: channelIdSchema, messageId: messageIdSchema }),
   ),
   validator("json", deleteMessageRequestSchema),
-  async (_c) => {
-    throw new Error("Not implemented");
+  async (c) => {
+    const { channelId, messageId } = c.req.valid("param");
+    const result = await deleteMessageService.handle({
+      actor: Option.unwrap(c.get("accountId")),
+      channelId: channelId as ChannelId,
+      messageId: messageId as MessageId,
+    });
+
+    if (Result.isErr(result)) {
+      const error = Result.unwrapErr(result);
+      if (error.message === "Message not found") {
+        return c.json(
+          errorExample("MESSAGE_NOT_FOUND", "Message is not found."),
+          404,
+        );
+      }
+      if (error.message === "Channel not found") {
+        return c.json(
+          errorExample("CHANNEL_NOT_FOUND", "Channel is not found."),
+          404,
+        );
+      }
+      if (error.message === "Not authorized to delete this message") {
+        return c.json(
+          errorExample("FORBIDDEN", "Not authorized to delete this message."),
+          403,
+        );
+      }
+      if (error.message === "Cannot delete message in archived channel") {
+        return c.json(
+          errorExample("CHANNEL_ARCHIVED", "Channel is archived."),
+          409,
+        );
+      }
+
+      console.warn(
+        "[DELETE /channels/:channelId/messages/:messageId] failed to delete",
+        error,
+      );
+      return c.json(
+        errorExample("INTERNAL_ERROR", "Internal server error."),
+        500,
+      );
+    }
+
+    return c.json({});
   },
 );
 

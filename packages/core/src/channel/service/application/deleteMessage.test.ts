@@ -26,6 +26,7 @@ const mockedMessageRepository = {
   save: vi.fn(),
   findByChannelId: vi.fn(),
   findById: vi.fn(),
+  delete: vi.fn(),
 } as const satisfies MockedObject<MessageRepository>;
 
 const mockedChannelRepository = {
@@ -75,12 +76,11 @@ describe("DeleteMessageService", () => {
 
     mockedMessageRepository.findById.mockResolvedValue(Result.ok(message));
     mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
-    mockedMessageRepository.save.mockImplementation((m: Message) =>
-      Promise.resolve(Result.ok(m)),
-    );
+    mockedMessageRepository.delete.mockResolvedValue(Result.ok(undefined));
 
     const result = await service.handle({
       actor: actorId,
+      channelId: channel.getId(),
       messageId: message.getId(),
     });
 
@@ -88,7 +88,9 @@ describe("DeleteMessageService", () => {
     const events = message.pullEvents();
     expect(events).toHaveLength(1);
     expect(events[0].eventName).toBe("message.deleted");
-    expect(mockedMessageRepository.save).toHaveBeenCalledOnce();
+    expect(mockedMessageRepository.delete).toHaveBeenCalledExactlyOnceWith(
+      message.getId(),
+    );
   });
 
   it("投稿者でない場合はエラーを返す", async () => {
@@ -106,11 +108,12 @@ describe("DeleteMessageService", () => {
 
     const result = await service.handle({
       actor: otherActorId,
+      channelId: channel.getId(),
       messageId: message.getId(),
     });
 
     expect(Result.isErr(result)).toBe(true);
-    expect(mockedMessageRepository.save).not.toHaveBeenCalled();
+    expect(mockedMessageRepository.delete).not.toHaveBeenCalled();
   });
 
   it("アーカイブされたチャンネルのメッセージは削除できない", async () => {
@@ -128,11 +131,38 @@ describe("DeleteMessageService", () => {
 
     const result = await service.handle({
       actor: actorId,
+      channelId: channel.getId(),
       messageId: message.getId(),
     });
 
     expect(Result.isErr(result)).toBe(true);
-    expect(mockedMessageRepository.save).not.toHaveBeenCalled();
+    expect(mockedMessageRepository.delete).not.toHaveBeenCalled();
+  });
+
+  it("チャンネルが存在しない場合はエラーを返す", async () => {
+    const channel = createChannel();
+    const message = createMessage(channel);
+    message.pullEvents();
+
+    const service = new DeleteMessageService(
+      mockedMessageRepository,
+      new DeleteMessageDomainService(mockedChannelRepository),
+    );
+
+    mockedMessageRepository.findById.mockResolvedValue(Result.ok(message));
+    mockedChannelRepository.findById.mockResolvedValue(
+      Result.err(new Error("Channel not found")),
+    );
+
+    const result = await service.handle({
+      actor: actorId,
+      channelId: channel.getId(),
+      messageId: message.getId(),
+    });
+
+    expect(Result.isErr(result)).toBe(true);
+    expect(Result.unwrapErr(result).message).toBe("Channel not found");
+    expect(mockedMessageRepository.delete).not.toHaveBeenCalled();
   });
 
   it("存在しないメッセージの場合はエラーを返す", async () => {
@@ -147,11 +177,61 @@ describe("DeleteMessageService", () => {
 
     const result = await service.handle({
       actor: actorId,
+      channelId: idGenerator.encodeWithBase32<Channel>(),
       messageId: idGenerator.encodeWithBase32<Message>(),
     });
 
     expect(Result.isErr(result)).toBe(true);
     expect(mockedChannelRepository.findById).not.toHaveBeenCalled();
-    expect(mockedMessageRepository.save).not.toHaveBeenCalled();
+    expect(mockedMessageRepository.delete).not.toHaveBeenCalled();
+  });
+
+  it("指定したチャンネルに属さないメッセージは削除できない", async () => {
+    const channel = createChannel();
+    const message = createMessage(channel);
+    message.pullEvents();
+
+    const service = new DeleteMessageService(
+      mockedMessageRepository,
+      new DeleteMessageDomainService(mockedChannelRepository),
+    );
+
+    mockedMessageRepository.findById.mockResolvedValue(Result.ok(message));
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
+
+    const result = await service.handle({
+      actor: actorId,
+      channelId: idGenerator.encodeWithBase32<Channel>(),
+      messageId: message.getId(),
+    });
+
+    expect(Result.isErr(result)).toBe(true);
+    expect(Result.unwrapErr(result).message).toBe("Message not found");
+    expect(message.pullEvents()).toHaveLength(0);
+    expect(mockedMessageRepository.delete).not.toHaveBeenCalled();
+  });
+
+  it("リポジトリでの削除に失敗した場合はエラーを返す", async () => {
+    const channel = createChannel();
+    const message = createMessage(channel);
+
+    const service = new DeleteMessageService(
+      mockedMessageRepository,
+      new DeleteMessageDomainService(mockedChannelRepository),
+    );
+
+    mockedMessageRepository.findById.mockResolvedValue(Result.ok(message));
+    mockedChannelRepository.findById.mockResolvedValue(Result.ok(channel));
+    mockedMessageRepository.delete.mockResolvedValue(
+      Result.err(new Error("Failed to delete")),
+    );
+
+    const result = await service.handle({
+      actor: actorId,
+      channelId: channel.getId(),
+      messageId: message.getId(),
+    });
+
+    expect(Result.isErr(result)).toBe(true);
   });
 });

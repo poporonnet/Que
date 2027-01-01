@@ -113,4 +113,13 @@ export class DrizzleMessageRepository implements MessageRepository {
       return Result.err(e as Error);
     }
   }
+
+  async delete(messageId: MessageId): PromiseResult<Error, void> {
+    try {
+      await this.#db.delete(messageTable).where(eq(messageTable.id, messageId));
+      return Result.ok(undefined);
+    } catch (e) {
+      return Result.err(e as Error);
+    }
+  }
 }
