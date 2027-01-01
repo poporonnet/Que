@@ -60,6 +60,18 @@ export type GetAccountsOnlineStatusResponse = v.InferOutput<
   typeof getAccountsOnlineStatusResponseSchema
 >;
 
+// GET /accounts/@me
+
+export const getMeResponseSchema = v.object({
+  id: v.string(),
+  name: v.string(),
+  nickname: v.string(),
+  bio: v.string(),
+  active: v.boolean(),
+});
+
+export type GetMeResponse = v.InferOutput<typeof getMeResponseSchema>;
+
 // POST /accounts/@me/activate
 
 export const activateAccountRequestSchema = v.object({

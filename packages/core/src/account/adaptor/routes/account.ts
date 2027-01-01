@@ -13,6 +13,7 @@ import {
   getAccountResponseSchema,
   getAccountsOnlineStatusResponseSchema,
   getAccountsResponseSchema,
+  getMeResponseSchema,
   updateBioRequestSchema,
   updateBioResponseSchema,
   updateNicknameRequestSchema,
@@ -157,6 +158,88 @@ app.get(
 
     const account = Result.unwrap(result);
     return c.json({
+      id: account.getId(),
+      name: account.getUsername(),
+      nickname: Option.unwrapOr(account.getUsername())(account.getNickname()),
+      bio: account.getBio(),
+      active: account instanceof Account,
+    });
+  },
+);
+
+app.get(
+  "/@me",
+  describeRoute({
+    description: "",
+    responses: {
+      200: {
+        description: "",
+        content: {
+          "application/json": {
+            schema: resolver(getMeResponseSchema),
+            example: {
+              id: "AAAA33884574",
+              name: "Que",
+              nickname: "Que",
+              bio: "Hello, world",
+              active: true,
+            },
+          },
+        },
+      },
+      401: {
+        description: "認証されていない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample(
+              "UNAUTHORIZED",
+              "Authentication is required.",
+            ),
+          },
+        },
+      },
+      404: {
+        description: "アカウントが存在しない",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("ACCOUNT_NOT_FOUND", "Account is not found."),
+          },
+        },
+      },
+      500: {
+        description: "内部エラー",
+        content: {
+          "application/json": {
+            schema: resolver(errorResponseSchema),
+            example: errorExample("INTERNAL_ERROR", "Internal server error."),
+          },
+        },
+      },
+    },
+  }),
+  accountContextMiddleware,
+  async (c) => {
+    const accountIdRes = c.get("accountId");
+    if (Option.isNone(accountIdRes)) {
+      return c.json(
+        errorExample("UNAUTHORIZED", "Authentication is required."),
+        401,
+      );
+    }
+
+    const accountId = Option.unwrap(accountIdRes);
+    const accountRes = await fetchAccountService.fetchAccount({ accountId });
+    if (Result.isErr(accountRes)) {
+      return c.json(
+        errorExample("ACCOUNT_NOT_FOUND", "Account is not found."),
+        404,
+      );
+    }
+
+    const account = Result.unwrap(accountRes);
+    return c.json<v.InferOutput<typeof getMeResponseSchema>>({
       id: account.getId(),
       name: account.getUsername(),
       nickname: Option.unwrapOr(account.getUsername())(account.getNickname()),
